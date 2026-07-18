@@ -10,28 +10,46 @@ last_reviewed: 2026-07
 ## Question Categories
 
 ```mermaid
-mindmap
-  root(("Rapid Fire"))
-    ML Fundamentals
-      Bias-Variance
-      Regularization
-      Metrics
-    Deep Learning
-      Backprop
-      Transformers
-      Training
-    GenAI
-      LLM
-      RAG
-      Agents
-    System Design
-      Architecture
-      Serving
-      Monitoring
-    Coding
-      Python
-      NumPy
-      DSA
+flowchart LR
+    ROOT["Rapid Fire"]
+
+    subgraph SG0["ML Fundamentals"]
+        N0_0["Bias-Variance"]
+        N0_1["Regularization"]
+        N0_2["Metrics"]
+    end
+
+    subgraph SG1["Deep Learning"]
+        N1_0["Backprop"]
+        N1_1["Transformers"]
+        N1_2["Training"]
+    end
+
+    subgraph SG2["GenAI"]
+        N2_0["LLM"]
+        N2_1["RAG"]
+        N2_2["Agents"]
+    end
+
+    subgraph SG3["System Design"]
+        N3_0["Architecture"]
+        N3_1["Serving"]
+        N3_2["Monitoring"]
+    end
+
+    subgraph SG4["Coding"]
+        N4_0["Python"]
+        N4_1["NumPy"]
+        N4_2["DSA"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Rapid-Fire Questions

@@ -58,6 +58,8 @@ graph LR
     R[User Reports] --> M
     
     S[Content DB] --> T["Analytics &<br/>Policy Dashboard"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -276,7 +278,9 @@ Content upload (500K items/min ≈ 8.3K items/sec)
         G -->|Score > 0.95| H[Auto-Remove]
         G -->|Score < 0.10| I[Auto-Allow]
         G -->|0.10-0.95| J[Human Review]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     Text moderation uses XLM-RoBERTa-Large (550M params) with multi-label sigmoid heads — trained on 500M examples across 100+ languages. Image moderation uses EfficientNet-V2-L (120M params, ~15ms inference on GPU). OCR (Tesseract/PaddleOCR) extracts text from images for the text pipeline. Score fusion: `final_score[c] = α·text_score[c] + β·image_score[c] + γ·context_score[c]`. Thresholds are per-category (CSAM: 0.50, hate speech: 0.90).
 

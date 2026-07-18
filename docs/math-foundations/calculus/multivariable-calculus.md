@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multivariable calculus generalizes single-variable calculus to functions of several variables — the natural language of machine learning where loss surfaces depend on thousands or millions of parameters. Taylor expansions give local polynomial approximations that underpin optimization algorithms. Lagrange multipliers handle constrained optimization. Convexity tells you whether your optimization problem has a single global answer or many local traps.
+Single-variable calculus studies functions like "how does revenue change as price changes?" Multivariable calculus does the same for functions with many inputs — like "how does the loss change as we adjust all million weights simultaneously?" The key concepts: **gradient** tells you the direction of steepest increase in a multi-dimensional landscape. **Taylor expansion** lets you approximate any complex function near a point with a simple polynomial — the foundation of why gradient descent works. **Convexity** is a property that means there is only one valley in the landscape (guaranteed to find the best answer); most neural network problems are NOT convex, meaning there are many local valleys and getting stuck is possible.
 
 ## Foundational Intuition & Formal Theory
 
@@ -29,13 +29,14 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
         straight for the valley and waste no steps.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        **f(x) ≈ f(x₀) + ∇f(x₀)ᵀ(x − x₀)** says: wherever you are, pretend the landscape is a
-        tilted flat ramp matching the slope right under your feet. **f(x₀)** is your current height;
-        **∇f(x₀)** is the slope vector at that spot — which direction is uphill and how steep; and
-        **(x − x₀)** is the displacement vector to wherever you're asking about. The dot product
-        **∇f(x₀)ᵀ(x − x₀)** projects your step onto the slope, giving the height change. Gradient
-        descent exploits exactly this ramp: step in the direction **−∇f(x₀)**, which points maximally
-        downhill, take a small step **−η∇f(x₀)**, then rebuild the ramp at the new **x₀** and repeat.
+        The first-order Taylor expansion says: at your current location, pretend the landscape is a
+        tilted flat ramp that exactly matches the slope under your feet. Your current height is the
+        starting value; the slope (gradient) tells you which direction is uphill and how steep; and
+        multiplying the slope by the step you take gives you the predicted height change. This
+        approximation is only accurate for tiny steps — the further you move, the more the real
+        curved terrain departs from the flat ramp. Gradient descent exploits this ramp: step in the
+        downhill direction by a small amount, then re-measure the slope at the new location and
+        repeat. Each iteration you are working with a fresh flat-ramp approximation at the new point.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **f(x) ≈ f(x₀) + ∇f(x₀)ᵀΔx + ½ΔxᵀH(x₀)Δx** (where **Δx = x − x₀**) swaps the flat
@@ -108,6 +109,7 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \mathcal{L}_c = \{\mathbf{x} \in \mathbb{R}^n \mid f(\mathbf{x}) = c\}
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     A fundamental result: $\nabla f(\mathbf{x})$ is always **orthogonal** to the level set at $\mathbf{x}$. This means gradient descent moves perpendicular to the contour lines — directly toward the valley, not along the contour.
@@ -117,9 +119,9 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     **First-order Taylor expansion** around $\mathbf{x}_0$ — the best linear approximation to $f$ near $\mathbf{x}_0$:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0)
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
@@ -127,25 +129,25 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     **Second-order Taylor expansion** around $\mathbf{x}_0$ — adds curvature via the Hessian for a better fit:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0) + \frac{1}{2}(\mathbf{x} - \mathbf{x}_0)^\top H(\mathbf{x}_0) (\mathbf{x} - \mathbf{x}_0)
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $H(\mathbf{x}_0)$ is the **Hessian matrix**:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The Hessian captures the local curvature. Newton's method minimizes this quadratic approximation directly, giving the update:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     \mathbf{x} \leftarrow \mathbf{x} - H^{-1} \nabla f(\mathbf{x})
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Gradient descent and Newton represent the two extremes of a spectrum — first-order vs. second-order optimization, each with different trade-offs.
@@ -165,9 +167,9 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     To minimize $f(\mathbf{x})$ subject to equality constraint $g(\mathbf{x}) = 0$, we solve:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     \nabla f(\mathbf{x}) = \lambda \nabla g(\mathbf{x}), \qquad g(\mathbf{x}) = 0
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The scalar $\lambda$ is the **Lagrange multiplier**. Geometrically, at the optimum, the gradient of $f$ must be parallel to the gradient of the constraint — any component of $\nabla f$ tangent to the constraint surface would mean you could improve $f$ while staying feasible.
@@ -175,9 +177,9 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     **Lagrangian formulation:**
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     \mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \, g(\mathbf{x})
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ and $\nabla_{\lambda} \mathcal{L} = 0$ recovers the conditions above.
@@ -185,9 +187,9 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     **Inequality constraints** ($g(\mathbf{x}) \leq 0$) lead to the **KKT conditions**:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     \nabla f + \mu \nabla g = 0, \qquad \mu \geq 0, \qquad g(\mathbf{x}) \leq 0, \qquad \mu \, g(\mathbf{x}) = 0
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The last condition ($\mu g = 0$) is complementary slackness: either the constraint is active ($g = 0$, $\mu > 0$) or the multiplier is zero ($\mu = 0$, constraint inactive).
@@ -199,6 +201,7 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \min_{\mathbf{w}} \; L(\mathbf{w}) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2
     $$
+
     <!-- eli5-skip: explained in prose above -->
 
     **Equivalent constrained form:**
@@ -206,6 +209,7 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \min_{\mathbf{w}} \; L(\mathbf{w}) \quad \text{subject to} \quad \|\mathbf{w}\|_2^2 \leq t
     $$
+
     <!-- eli5-skip: explained in prose above -->
 
     **Proof of equivalence.** For the constrained problem, form the Lagrangian:
@@ -213,6 +217,7 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \mathcal{L}(\mathbf{w}, \mu) = L(\mathbf{w}) + \mu(\|\mathbf{w}\|_2^2 - t)
     $$
+
     <!-- eli5-skip: explained in prose above -->
 
     KKT conditions give $\nabla L(\mathbf{w}) + 2\mu \mathbf{w} = 0$, so:
@@ -220,6 +225,7 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \nabla L(\mathbf{w}) = -2\mu \mathbf{w}
     $$
+
     <!-- eli5-skip: explained in prose above -->
 
     At the optimal point, $\mu \geq 0$ acts as the regularization strength. For every $\lambda > 0$ in the penalty form, there exists a $t$ such that the constrained problem has the same solution (and vice versa) — this is a consequence of strong duality holding for convex problems, or more generally by the correspondence $\mu = \lambda / 2$.
@@ -231,9 +237,9 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     A function $f$ is **convex** if for all $\mathbf{x}, \mathbf{y}$ and $\alpha \in [0,1]$:
 
     $$
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
     f(\alpha \mathbf{x} + (1-\alpha)\mathbf{y}) \leq \alpha f(\mathbf{x}) + (1-\alpha) f(\mathbf{y})
     $$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Equivalently, the line segment between any two points on the graph lies above the graph.
@@ -292,6 +298,8 @@ flowchart TD
     style Convex fill:#e8f5e9,stroke:#43a047
     style NonConvex fill:#fce4ec,stroke:#e53935
     style Constrained fill:#e3f2fd,stroke:#1e88e5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -421,15 +429,19 @@ def taylor_second_order(f, x0, x):
 ## Common Follow-Up Questions
 
 **Q: What is the difference between convex and strictly convex?**
+
 A: A convex function satisfies $f(\alpha x + (1-\alpha)y) \leq \alpha f(x) + (1-\alpha)f(y)$. Strict convexity replaces $\leq$ with $<$ for $\alpha \in (0,1)$ and $x \neq y$. Strictly convex functions have at most one minimum; convex functions may have a flat region of minima (e.g., $f(x) = |x|$ near zero).
 
 **Q: Why does the Lagrange multiplier have economic interpretation as a shadow price?**
+
 A: The multiplier $\lambda$ tells you how much the optimal value of $f$ would improve if you relaxed the constraint by one unit: $\lambda = \frac{d f^*}{d t}$ where $t$ is the constraint bound. In ML, this connects to how much the loss would decrease if you allowed slightly larger weights.
 
 **Q: When does strong duality hold?**
+
 A: For convex problems with Slater's condition (strict feasibility exists: $\exists \mathbf{x}$ with $g(\mathbf{x}) < 0$ for all inequality constraints), strong duality holds — the primal and dual optimal values are equal. This is why the penalty/constrained equivalence works for L2 regularization on convex losses.
 
 **Q: Why do deep learning losses have so many saddle points?**
+
 A: In high dimensions, critical points where the Hessian has both positive and negative eigenvalues (saddles) vastly outnumber true local minima. The Hessian at a saddle always has a descent direction (along the negative-curvature eigenvector), so they are escapeable — unlike in low dimensions where getting "stuck" is more common.
 
 ## Common Mistakes & Misconceptions

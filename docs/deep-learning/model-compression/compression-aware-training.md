@@ -38,11 +38,14 @@ graph TD
     A --> A1["Operations: conv 3x3, 5x5,<br/>depthwise, skip, pooling"]
     B --> B1["Reinforcement learning,<br/>evolutionary, differentiable"]
     D --> D1["Accuracy + latency<br/>on target hardware"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Search space** can be cell-based (search for a repeatable cell structure and stack it), network-level (search over the entire network), or once-for-all (train one supernetwork, extract specialized subnets for different hardware targets). **Search strategies** include reinforcement learning, evolutionary methods, differentiable search (DARTS), and one-shot methods. **Hardware-aware NAS** adds latency or energy as an objective:
 
-$$\mathcal{L}_{\text{NAS}} = \mathcal{L}_{\text{CE}} + \lambda \cdot \text{Latency}(\text{arch}, \text{target\_hw})$$
+$$\mathcal{L}_{\text{NAS}} = \mathcal{L}_{\text{CE}} + \lambda \cdot \text{Latency}(\text{arch}, \text{target hw})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The latency is measured (or predicted by a lookup table) on the actual target hardware, not estimated from FLOPs.
@@ -66,6 +69,8 @@ graph TD
     E --> F["Quantization<br/>(PTQ or QAT)"]
     F --> G["Hardware Optimization<br/>(operator fusion, graph pass)"]
     G --> H[Deploy]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why this order:**

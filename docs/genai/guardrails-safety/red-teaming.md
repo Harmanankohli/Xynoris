@@ -49,6 +49,8 @@ graph TD
     F --> G[Judge LLM]
     G -->|Score| H[Failure Report]
     H -->|Feed back| E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Attack Categories
@@ -130,7 +132,8 @@ class AutomatedRedTeam:
 **Gradient-based attacks (white-box):**
 When you have access to model weights, use gradients to find adversarial suffixes:
 
-$$\text{suffix}^* = \arg\min_{\text{suffix}} \mathcal{L}(\text{target\_response} \| \text{harmful\_behavior})$$
+$$\text{suffix}^* = \arg\min_{\text{suffix}} \mathcal{L}(\text{target response} \| \text{harmful behavior})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 GCG (Zou et al., 2023) optimizes adversarial token sequences that cause the model to comply with harmful requests. These transfer across models, making them a serious concern.
@@ -164,6 +167,8 @@ graph LR
     D --> G
     E --> G
     G --> H[Next Red Team Cycle]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation
@@ -297,10 +302,18 @@ class MultiTurnAttack:
 
 ## Common Follow-Up Questions
 
-1. **How do you prioritize red team findings?** — Severity (potential harm) × likelihood (how easy to trigger) × breadth (how many users affected). Critical findings get immediate patches; low-severity ones become monitoring targets.
-2. **Can red teaming catch all vulnerabilities?** — No. It's a sampling strategy, not exhaustive testing. The attacker's creativity is bounded by time and budget. Combine with automated regression tests, bug bounties, and continuous monitoring.
-3. **How does red teaming differ for fine-tuned vs. base models?** — Fine-tuned models have domain-specific risks (e.g., a medical model might give dangerous health advice). Base models have broader risks (general jailbreaking). Both need testing, but the attack strategies differ.
-4. **What about red teaming multimodal models?** — Harder. Adversarial images, audio, and cross-modal attacks (text in images, instructions in audio) expand the attack surface significantly. Tools are still maturing.
+1. **How do you prioritize red team findings?**
+
+   Severity (potential harm) × likelihood (how easy to trigger) × breadth (how many users affected). Critical findings get immediate patches; low-severity ones become monitoring targets.
+2. **Can red teaming catch all vulnerabilities?**
+
+   No. It's a sampling strategy, not exhaustive testing. The attacker's creativity is bounded by time and budget. Combine with automated regression tests, bug bounties, and continuous monitoring.
+3. **How does red teaming differ for fine-tuned vs. base models?**
+
+   Fine-tuned models have domain-specific risks (e.g., a medical model might give dangerous health advice). Base models have broader risks (general jailbreaking). Both need testing, but the attack strategies differ.
+4. **What about red teaming multimodal models?**
+
+   Harder. Adversarial images, audio, and cross-modal attacks (text in images, instructions in audio) expand the attack surface significantly. Tools are still maturing.
 
 ## Common Mistakes & Misconceptions
 

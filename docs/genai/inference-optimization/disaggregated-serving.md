@@ -51,6 +51,8 @@ flowchart TD
         PF -->|fast TTFT| U1["Request A: first token ready"]
         DF -->|smooth ITL| U2["Request B: token 5 on time"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Disaggregated Architecture
@@ -68,6 +70,8 @@ flowchart LR
     DF1 -->|"generated tokens"| Client
     DF2 -->|"generated tokens"| Client
     DF3 -->|"generated tokens"| Client
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Prefill fleet**: Optimized for compute throughput. Uses GPUs with high FLOPS (H100, A100). Can use tensor parallelism for large models. Batches multiple prompts together to maximize utilization.
@@ -84,6 +88,7 @@ flowchart LR
 The KV cache for a single request can be large. For a 70B model with 80 layers, 64 heads, head dim 128, and 4K context length:
 
 $$\text{KV cache size} = 2 \times 80 \times 64 \times 128 \times 4096 \times 2 \text{ bytes (FP16)} \approx 10.7 \text{ GB}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Strategies to reduce transfer cost:
@@ -184,7 +189,9 @@ This is a key cost advantage: you don't need the same GPU type for both phases. 
 ## Key Equations
 
 **Prefill FLOPS for a prompt of length $n$**:
+
 $$\text{FLOPS}_{\text{prefill}} \approx 2 \times n \times d_{\text{model}}^2 \times L \times 3$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, and the factor of 3 accounts for QKV projections, attention, and FFN.
@@ -193,26 +200,34 @@ where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, a
     The key idea is that prefill does one big parallel crunch over the whole prompt, so it is limited by raw math speed. Imagine a restaurant kitchen preparing every dish at once. For a long prompt, each model layer multiplies every token's embedding through three big matrices — QKV projection, attention, FFN. That math adds up to trillions of operations for a 4K-token prompt on a 70B model — which is why prefill saturates the GPU's arithmetic units and is compute-bound.
 
 **Decode memory bandwidth per token**:
-$$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes\_per\_param}$$
+
+$$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes per param}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Every parameter must be read from HBM for each decoded token (no reuse across tokens in the batch dimension — each token's computation reads the full weight matrix).
 
 **KV cache transfer time**:
+
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The point is that shipping the KV cache between machines takes time proportional to its raw size divided by link speed. Think of moving a library between buildings: the KV cache is the books and the interconnect is the truck. Total cargo is proportional to the number of layers × number of attention heads × head width × number of tokens × bytes per element. Divide that by the truck's speed (bandwidth) and you get the transfer time. A fat pipe (RDMA at 400 Gbps) moves the library far faster than a slow van (TCP at 10 Gbps).
 
 **Prefill-decode interference (colocated)**:
+
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$
+
 <!-- eli5-skip: notation restatement -->
 
 The second term is the stall time imposed on in-flight decode requests by a concurrent prefill.
 
 **Optimal fleet ratio**:
-$$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg\_prefill\_time}}{\text{avg\_decode\_time}} \times \frac{\text{prefill\_throughput}}{\text{decode\_throughput}}$$
+
+$$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg prefill time}}{\text{avg decode time}} \times \frac{\text{prefill throughput}}{\text{decode throughput}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 This balances prefill and decode capacity so neither fleet becomes a bottleneck.

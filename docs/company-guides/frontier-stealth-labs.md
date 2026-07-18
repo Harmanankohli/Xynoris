@@ -23,6 +23,8 @@ flowchart LR
   C --> D[Founder Sessions]
   D --> E[Reference Checks]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

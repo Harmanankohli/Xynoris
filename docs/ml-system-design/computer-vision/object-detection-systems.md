@@ -65,6 +65,8 @@ flowchart TB
         Q --> S[Vehicle Control]
         R --> T[Quality Control Alert]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Model Architectures
@@ -109,6 +111,8 @@ flowchart TD
     G -->|Yes| H[Mask R-CNN / Mask2Former]
     G -->|No| I[Co-DETR / Cascade R-CNN]
     F -->|No| J[YOLOv8-m<br/>balanced speed/accuracy]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Real-Time Detection
@@ -267,6 +271,8 @@ flowchart LR
     C --> D[INT8 Calibration<br/>representative dataset]
     D --> E[Engine File<br/>platform-specific]
     E --> F[Embedded Deployment<br/>Jetson Orin / Qualcomm]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Platform Comparison

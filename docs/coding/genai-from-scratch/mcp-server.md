@@ -34,6 +34,8 @@ flowchart LR
     Tools --> Tool3["Tool C"]
     LLM -->|Call Tool| MCP
     MCP -->|Result| LLM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Intuition

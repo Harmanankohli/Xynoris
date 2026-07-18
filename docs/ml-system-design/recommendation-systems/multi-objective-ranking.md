@@ -74,6 +74,8 @@ graph LR
         N[Reports ↓]
         O[Bounce Rate ↓]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Multi-Task Learning Architectures
@@ -90,6 +92,8 @@ graph TB
     B --> E[Share Head<br/>MLP 128→64→sigmoid]
     B --> F[Watch Time Head<br/>MLP 128→64→linear]
     B --> G[Purchase Head<br/>MLP 128→64→sigmoid]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Limitation**: If tasks are dissimilar (e.g., predicting clicks vs. predicting purchases), the shared layers create **negative transfer** — the shared representation compromises on all tasks rather than excelling at any.
@@ -120,6 +124,8 @@ graph TB
     I --> J[Click Tower]
     I --> K[Like Tower]
     I --> L[Share Tower]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **How it works**: Each task has a **gate network** that produces a softmax distribution over the shared experts. The task-specific input to the tower is the weighted sum of expert outputs, where the weights are learned per-task.
@@ -154,6 +160,8 @@ graph TB
     C --> I
     E --> I
     G --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Advantage over MMoE**: Tasks that are highly dissimilar get their own dedicated experts, avoiding any interference. Shared experts capture cross-task signal. This is especially useful when one task (e.g., purchases) has much less data than another (e.g., clicks).
@@ -174,7 +182,8 @@ graph TB
 
 The simplest approach: combine task scores into a single ranking score.
 
-$$\text{score} = \alpha_1 \cdot P(\text{click}) + \alpha_2 \cdot P(\text{like}) + \alpha_3 \cdot P(\text{share}) + \alpha_4 \cdot E[\text{watch\_time}] + \alpha_5 \cdot P(\text{purchase})$$
+$$\text{score} = \alpha_1 \cdot P(\text{click}) + \alpha_2 \cdot P(\text{like}) + \alpha_3 \cdot P(\text{share}) + \alpha_4 \cdot E[\text{watch time}] + \alpha_5 \cdot P(\text{purchase})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Choosing weights**: This is the hardest part. Methods include:
@@ -225,6 +234,8 @@ graph LR
         D3["Engagement Boost: +5% for items with rising engagement"]
         D4["Diversity Penalty: -10% per duplicate category"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Calibration for Business Rules
@@ -279,7 +290,7 @@ LinkedIn optimizes for a unique set of objectives:
 
 Multi-objective ranking can still produce homogeneous results (all top items are similar). Diversity mechanisms:
 
-- **MMR (Maximal Marginal Relevance)**: Iteratively select items that maximize $\lambda \cdot \text{relevance} - (1-\lambda) \cdot \text{max\_similarity\_to\_selected}$.
+- **MMR (Maximal Marginal Relevance)**: Iteratively select items that maximize $\lambda \cdot \text{relevance} - (1-\lambda) \cdot \text{max similarity to selected}$.
 - **DPP (Determinantal Point Process)**: Probabilistic model that jointly optimizes relevance and diversity. Produces diverse sets without greedy iteration.
 - **Category caps**: Hard constraint — max N items per category in top-K.
 

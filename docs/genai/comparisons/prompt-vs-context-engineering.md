@@ -48,6 +48,8 @@ graph TD
     K --> L
     L -->|Yes| E
     L -->|No| M["All of the above iteratively"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Prompt Engineering"
@@ -108,7 +110,9 @@ graph TD
         F -->|Quality degrades over turns| H[Context rot + compaction]
         F -->|Wrong tools used| I[Harness engineering]
         F -->|State lost| J[Memory architecture]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Progression:** Start with prompt engineering. When you hit a ceiling (context bloat, multi-turn degradation, tool confusion), layer in context engineering. Best systems use both.
 

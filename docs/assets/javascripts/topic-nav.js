@@ -3,6 +3,20 @@
 
   var STORAGE_PREFIX = "topic_nav_";
 
+  // MkDocs use_directory_urls serves foo.md at foo/, which is one level deeper
+  // than the source path. Relative .md links need one extra ../ to compensate.
+  function resolveMkDocsUrl(url) {
+    if (!url || !url.endsWith(".md")) return url;
+    var rest = url;
+    var ups = 0;
+    while (rest.startsWith("../")) { ups++; rest = rest.slice(3); }
+    if (rest.startsWith("./")) rest = rest.slice(2);
+    rest = rest.slice(0, -3) + "/";
+    var prefix = "";
+    for (var i = 0; i < ups + 1; i++) prefix += "../";
+    return prefix + rest;
+  }
+
   function getPageKey() {
     return location.pathname.replace(/\/$/, "").split("/").pop() || "home";
   }
@@ -65,7 +79,7 @@
         if (node.id && completed[node.id]) {
           card.classList.add("topic-nav-card--done");
         }
-        card.href = node.url;
+        card.href = resolveMkDocsUrl(node.url);
         card.setAttribute("data-node-id", node.id || "");
 
         var check = document.createElement("span");
@@ -115,7 +129,7 @@
 
     var currentCard = document.createElement("a");
     currentCard.className = "topic-nav-card topic-nav-card--current";
-    currentCard.href = graph.current.url;
+    currentCard.href = resolveMkDocsUrl(graph.current.url);
 
     var currentLabel = document.createElement("span");
     currentLabel.className = "topic-nav-label";

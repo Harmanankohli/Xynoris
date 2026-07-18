@@ -66,6 +66,8 @@ flowchart TB
         O -->|Yes| P[Return Structured Data]
         O -->|No| Q[Human Review Queue]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## OCR Pipeline
@@ -111,6 +113,8 @@ flowchart LR
     C --> E[Line Items Region<br/>table of products/services]
     C --> F[Summary Region<br/>subtotal, tax, total]
     C --> G[Footer Region<br/>payment info, terms]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Layout Models
@@ -180,6 +184,8 @@ flowchart LR
     C --> D[Cell Content Recognition<br/>OCR per cell]
     D --> E[Table Reconstruction<br/>row-column mapping]
     E --> F[Structured Table<br/>CSV / JSON]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Table Extraction Models
@@ -234,6 +240,8 @@ flowchart LR
     G --> H{Match + Valid?}
     H -->|Yes| I[Approved]
     H -->|No| J[Manual Review]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Anti-Spoofing

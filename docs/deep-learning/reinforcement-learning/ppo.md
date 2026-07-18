@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-PPO (Proximal Policy Optimization) is the default policy gradient algorithm across most of modern RL. It improves training stability by constraining how far the policy can change in a single update. The clipped surrogate objective prevents large, destructive policy updates by penalizing moves that would change the probability ratio between the new and old policy beyond a small trusted region. PPO with Generalized Advantage Estimation (GAE) achieves state-of-the-art results on continuous control benchmarks. Beyond robotics and games, PPO is the RL algorithm used in RLHF (Reinforcement Learning from Human Feedback) to fine-tune large language models.
+**PPO (Proximal Policy Optimization)** is the go-to algorithm for training RL agents. The core problem it solves: when you update the policy to reinforce good behavior, if you change it too much at once, the new policy can be terrible. PPO adds a safety constraint — it caps how different the updated policy can be from the old one. Think of a juggling coach who says "try throwing the ball 5% higher, not 50% higher." Small, controlled improvements compound over time; wild swings just make you drop everything. This stability makes PPO reliable across many tasks, and it's the exact algorithm used in RLHF — the technique that fine-tunes language models to follow human instructions and be helpful.
 
 ## Intuition
 
@@ -28,6 +28,8 @@ graph TD
     G -->|No| I["Set π_old ← π_new, continue"]
     H --> I
     I --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -37,6 +39,7 @@ graph TD
 Trust region methods like TRPO (Trust Region Policy Optimization) enforce a constraint on the KL divergence between old and new policies:
 
 $$\max_\theta \mathbb{E}\left[\frac{\pi_\theta(a \mid s)}{\pi_{\theta_{\text{old}}}(a \mid s)} \hat{A}(s, a)\right] \quad \text{s.t.} \quad \bar{D}_{KL}(\pi_{\theta_{\text{old}}} \parallel \pi_\theta) \le \delta$$
+
 <!-- eli5-skip: explained in prose above -->
 
 TRPO solves this with a conjugate gradient + line search approach — effective but complex. PPO simplifies this by replacing the hard KL constraint with a soft penalty or, more commonly, with clipping.
@@ -54,6 +57,7 @@ TRPO solves this with a conjugate gradient + line search approach — effective 
 PPO's objective penalizes changes to the probability ratio $r_t(\theta)$ that move outside $[1 - \epsilon, 1 + \epsilon]$:
 
 $$L^{CLIP}(\theta) = \mathbb{E}_t \left[ \min\left( r_t(\theta) \hat{A}_t, \;\text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_t \right) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ is the probability ratio.
@@ -79,6 +83,7 @@ The $\min$ operator selects the more conservative of two options:
 The complete PPO loss combines the clipped policy objective with a value function loss and an entropy bonus:
 
 $$L^{PPO}(\theta) = \mathbb{E}_t \left[ L^{CLIP}(\theta) - c_1 L^{VF}(\theta) + c_2 S[\pi_\theta](s_t) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $L^{VF}(\theta) = \left(V_\theta(s_t) - V_t^{\text{target}}\right)^2$ is the value function MSE loss, and $S[\pi_\theta](s_t)$ is the entropy bonus for exploration.
@@ -95,6 +100,7 @@ where $L^{VF}(\theta) = \left(V_\theta(s_t) - V_t^{\text{target}}\right)^2$ is t
 GAE balances bias and variance in advantage estimation by exponentially weighting multiple TD errors:
 
 $$\hat{A}^{GAE(\gamma, \lambda)}_t = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ is the one-step TD error.
@@ -150,6 +156,7 @@ PPO is the RL algorithm used in the RLHF pipeline for fine-tuning large language
 The KL penalty in RLHF prevents the PPO-tuned model from diverging too far from the SFT model:
 
 $$r_{\text{total}} = r_{\text{RM}}(x, y) - \beta \, D_{KL}(\pi_{\text{PPO}} \parallel \pi_{\text{SFT}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This KL term serves a similar purpose to PPO's clipping — it constrains the policy update — but applied at the sequence level rather than per-token.

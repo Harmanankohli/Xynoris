@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Matrix calculus extends single-variable calculus to vectors and matrices, providing the notation and rules to compute gradients, Jacobians, and Hessians efficiently. It is the mathematical backbone of backpropagation, optimization, and every gradient-based ML algorithm. Mastering the common derivative identities — especially for quadratic forms and least squares — lets you derive closed-form solutions and understand what automatic differentiation does under the hood.
+In regular calculus, you measure how a single number changes when you nudge another single number. **Matrix calculus** does the same thing but for arrays of numbers: how does the loss change when you nudge an entire layer of weights at once? The key objects are: **gradient** (a list of slopes, one per weight — tells you which direction increases the loss fastest), **Jacobian** (a table of slopes — used when both inputs and outputs are vectors), and **Hessian** (a table of second-order slopes — describes the curvature of the loss surface). These are just the systematic rules for computing slopes when the formulas involve multiplying tables of numbers together.
 
 ## Foundational Intuition & Formal Theory
 
@@ -83,6 +83,7 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient collects each partial derivative into a column vector:
 
     $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
@@ -92,6 +93,7 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
 
     $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
@@ -101,6 +103,7 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
 
     $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
@@ -130,21 +133,25 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     The ordinary least squares objective measures the squared distance between predictions $\mathbf{X}\boldsymbol{\beta}$ and targets $\mathbf{y}$:
 
     $$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Expanding:
 
     $$L = \boldsymbol{\beta}^\top \mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{y}^\top \mathbf{X} \boldsymbol{\beta} + \mathbf{y}^\top \mathbf{y}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Taking the gradient and setting it to zero:
 
     $$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2\mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{X}^\top \mathbf{y} = \mathbf{0}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving:
 
     $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
@@ -154,6 +161,7 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
 
     $$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Each factor is a Jacobian matrix. Automatic differentiation computes these products efficiently in reverse order (reverse-mode AD = backpropagation), with cost proportional to evaluating $f$ itself.
@@ -163,6 +171,7 @@ Matrix calculus extends single-variable calculus to vectors and matrices, provid
     If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$ — the overall derivative is the product of the individual Jacobians:
 
     $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
@@ -182,6 +191,8 @@ graph TD
     J --> L["∂/∂x ||Ax-b||² = 2A^T(Ax-b)"]
     K --> M["Normal Equation:<br/>β = (X^T X)⁻¹ X^T y"]
     L --> M
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -319,15 +330,19 @@ print(f"Normal eq:   {beta_hat}")
 ## Common Follow-Up Questions
 
 **Q: When should you use the normal equation vs. gradient descent?**
+
 A: The normal equation $\hat{\beta} = (X^\top X)^{-1} X^\top y$ requires $O(d^3)$ for the matrix inversion and $O(nd^2)$ to form $X^\top X$. Gradient descent is $O(nd)$ per iteration. When $d$ is large (> 10,000), gradient descent is cheaper. When $n$ is small and $d$ is moderate, the normal equation is exact in one step.
 
 **Q: Why is the Hessian important for optimization?**
+
 A: The Hessian tells you the curvature of the loss surface. Second-order methods (Newton's method) use $\mathbf{x}_{t+1} = \mathbf{x}_t - \mathbf{H}^{-1} \nabla f$ to take curvature-aware steps. In high dimensions, the Hessian is $O(n^2)$ to store and $O(n^3)$ to invert, so methods like L-BFGS approximate it. The condition number of the Hessian determines how fast gradient descent converges.
 
 **Q: How does automatic differentiation relate to matrix calculus?**
+
 A: Automatic differentiation (autodiff) computes exact derivatives by decomposing functions into elementary operations and applying the chain rule. Reverse-mode autodiff (backpropagation) computes the gradient of a scalar with respect to all inputs in one backward pass. It's not symbolic differentiation (which builds expression trees) nor numerical differentiation (which uses finite differences). Autodiff gives exact gradients at machine precision, which is why frameworks like PyTorch and JAX use it.
 
 **Q: What's the derivative of the softmax function?**
+
 A: For softmax $p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$, the Jacobian is $\frac{\partial p_i}{\partial z_j} = p_i(\delta_{ij} - p_j)$, or in matrix form $\mathbf{J} = \text{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top$. This shows up in the gradient of cross-entropy loss.
 
 ## Common Mistakes & Misconceptions

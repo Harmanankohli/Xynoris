@@ -52,6 +52,8 @@ flowchart TD
     A --> H["Span: Tool Execution"]
     H --> I["Span: API Call"]
     A --> J["Span: Response Assembly"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each span captures:
@@ -275,30 +277,44 @@ def evaluate_response(question: str, answer: str, context: str) -> QualityScore:
 ## Interview Angle
 
 **Q: How do you detect quality degradation in LLM outputs?**
+
 A: Three complementary approaches: (1) **Automated metrics** — use LLM-as-judge to score a sample of outputs on faithfulness/helpfulness/safety, track trends. (2) **User feedback** — explicit (thumbs up/down) and implicit (retry rate, session abandonment). (3) **Ground truth evaluation** — maintain a golden dataset, run periodic evals, alert on score drops. No single metric is sufficient; combine them.
 
 **Q: What's the difference between tracing and logging?**
+
 A: Logging captures discrete events (a log line per request). Tracing captures the *causal chain* — which spans led to which, with timing and parent-child relationships. For LLM apps with retrieval, reranking, tool calls, and generation, tracing shows you *where* the latency and errors are. Logging just tells you something happened.
 
 **Q: How do you handle cost monitoring at scale?**
+
 A: Track tokens per request with model-specific pricing. Aggregate by user, feature, and time period. Set budget alerts. Use model routing to send simple queries to cheaper models. Sample expensive calls for quality review. Cache aggressively to reduce redundant calls.
 
 **Q: Why OpenTelemetry over vendor-specific tools?**
+
 A: Vendor lock-in. If you build on LangSmith today and want to switch to Langfuse tomorrow, you rewrite instrumentation. OpenTelemetry provides a vendor-neutral standard with GenAI semantic conventions. You instrument once, export to any backend (Jaeger, Grafana, Datadog, custom). Trade-off: more setup, no built-in LLM-specific UI.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **How do you monitor streaming responses?** — Log the assembled response after the stream completes, not individual chunks. Track TTFT and TPOT during streaming. Capture partial responses on error/cancellation.
+1. **How do you monitor streaming responses?**
 
-2. **What about PII in logs?** — Redact PII before logging. Use NER models or regex to detect emails, phone numbers, names. Log the redacted version with a flag indicating redaction occurred. Never log raw user input to production observability systems without filtering.
+   Log the assembled response after the stream completes, not individual chunks. Track TTFT and TPOT during streaming. Capture partial responses on error/cancellation.
 
-3. **How do you version prompts in production?** — Use a prompt registry with hash-based versioning. Store prompts as code (in version control), not in databases. Tag each LLM call with the prompt version hash for traceability.
+2. **What about PII in logs?**
 
-4. **Can you use Datadog/Grafana for LLM monitoring?** — Yes, via OpenTelemetry export. Datadog has LLM Observability features. Grafana can visualize LLM traces with custom dashboards. The GenAI semantic conventions map to standard APM concepts.
+   Redact PII before logging. Use NER models or regex to detect emails, phone numbers, names. Log the redacted version with a flag indicating redaction occurred. Never log raw user input to production observability systems without filtering.
 
-5. **How do you handle multi-provider monitoring?** — Normalize metrics across providers. OpenAI and Anthropic report tokens differently (Anthropic counts differently). Use a unified cost model. OpenTelemetry's `gen_ai.system` attribute distinguishes providers.
+3. **How do you version prompts in production?**
+
+   Use a prompt registry with hash-based versioning. Store prompts as code (in version control), not in databases. Tag each LLM call with the prompt version hash for traceability.
+
+4. **Can you use Datadog/Grafana for LLM monitoring?**
+
+   Yes, via OpenTelemetry export. Datadog has LLM Observability features. Grafana can visualize LLM traces with custom dashboards. The GenAI semantic conventions map to standard APM concepts.
+
+5. **How do you handle multi-provider monitoring?**
+
+   Normalize metrics across providers. OpenAI and Anthropic report tokens differently (Anthropic counts differently). Use a unified cost model. OpenTelemetry's `gen_ai.system` attribute distinguishes providers.
 
 ---
 

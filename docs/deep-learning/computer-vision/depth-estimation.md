@@ -27,6 +27,7 @@ Stereo depth is more mechanical. Two cameras separated by a baseline $B$ capture
 Given a calibrated stereo pair (baseline $B$, focal length $f$):
 
 $$Z = \frac{f \cdot B}{d}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $d = x_{\text{left}} - x_{\text{right}}$ is the disparity (shift in pixels between the two views).
@@ -50,6 +51,7 @@ Read this as: the disparity $d$ is inversely proportional to depth $Z$. A dispar
 Monocular depth cannot recover absolute scale (a photo of a toy car looks like a real car). Training uses a scale-invariant loss:
 
 $$\mathcal{L}(D, \hat{D}) = \frac{1}{n} \sum_{i} (d_i - \hat{d}_i)^2 - \frac{\lambda}{n^2} \left(\sum_{i} (d_i - \hat{d}_i)\right)^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $d_i = \log D_i$ and $\hat{d}_i = \log \hat{D}_i$ are the log depths.
@@ -104,6 +106,8 @@ graph TD
         H --> I[Disparity Map]
         J[Right Image] --> F
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

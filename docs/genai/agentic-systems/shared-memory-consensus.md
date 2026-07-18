@@ -43,6 +43,8 @@ flowchart TB
         CONSENSUS -->|"disagreed"| DEBATE["More evidence needed"]
         DEBATE --> BB
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -170,6 +172,8 @@ flowchart TD
     COUNT -->|"≥ threshold approve"| ACCEPT["Accepted"]
     COUNT -->|"< threshold approve"| REJECT["Rejected / Revision"]
     REJECT -->|"Revised proposal"| P
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 3. Byzantine Fault Tolerance for Agents
@@ -452,15 +456,25 @@ A: Value consensus is about agreeing on a number or string (e.g., "the temperatu
 
 ## Common Follow-Up Questions
 
-1. **What's the difference between strong and eventual consistency for agents?** — Strong consistency (Paxos, Raft): all agents see the same state at the same time. Higher latency but no conflicts. Eventual consistency (CRDTs, vector clocks): agents may see different states temporarily but converge over time. Lower latency but requires conflict resolution. Use strong consistency for critical state (balance, ownership); eventual for non-critical (status, preferences).
+1. **What's the difference between strong and eventual consistency for agents?**
 
-2. **How many Byzantine agents can a system tolerate?** — PBFT tolerates up to f = floor((N-1)/3) Byzantine agents. So N=4 tolerates 1, N=7 tolerates 2, N=10 tolerates 3. The 1/3 threshold is a fundamental limit for BFT systems.
+   Strong consistency (Paxos, Raft): all agents see the same state at the same time. Higher latency but no conflicts. Eventual consistency (CRDTs, vector clocks): agents may see different states temporarily but converge over time. Lower latency but requires conflict resolution. Use strong consistency for critical state (balance, ownership); eventual for non-critical (status, preferences).
 
-3. **What's a practical example of CRDTs in agent systems?** — A shared to-do list that multiple agents modify. Each agent adds/deletes items locally. When they sync, CRDT merge rules ensure the list converges — no items are lost, no conflicts to resolve. The list may temporarily show different states on different agents, but eventually all agents agree.
+2. **How many Byzantine agents can a system tolerate?**
 
-4. **How do you handle an agent that refuses to accept consensus?** — Force view change: the other agents vote to replace the primary agent. If the faulty agent is the minority, the system can proceed without it. If it causes persistent disruption, remove it from the consensus group and escalate to human operator.
+   PBFT tolerates up to f = floor((N-1)/3) Byzantine agents. So N=4 tolerates 1, N=7 tolerates 2, N=10 tolerates 3. The 1/3 threshold is a fundamental limit for BFT systems.
 
-5. **When would you use a coordinator vs. distributed consensus?** — A single coordinator (controller in blackboard, leader in Raft) is simpler but is a single point of failure and bottleneck. Distributed consensus (PBFT, FBA) is more robust but 3-10x slower. Use a coordinator when the system is trusted and failure-tolerant; use distributed consensus when you need resilience against malicious participants.
+3. **What's a practical example of CRDTs in agent systems?**
+
+   A shared to-do list that multiple agents modify. Each agent adds/deletes items locally. When they sync, CRDT merge rules ensure the list converges — no items are lost, no conflicts to resolve. The list may temporarily show different states on different agents, but eventually all agents agree.
+
+4. **How do you handle an agent that refuses to accept consensus?**
+
+   Force view change: the other agents vote to replace the primary agent. If the faulty agent is the minority, the system can proceed without it. If it causes persistent disruption, remove it from the consensus group and escalate to human operator.
+
+5. **When would you use a coordinator vs. distributed consensus?**
+
+   A single coordinator (controller in blackboard, leader in Raft) is simpler but is a single point of failure and bottleneck. Distributed consensus (PBFT, FBA) is more robust but 3-10x slower. Use a coordinator when the system is trusted and failure-tolerant; use distributed consensus when you need resilience against malicious participants.
 
 ---
 

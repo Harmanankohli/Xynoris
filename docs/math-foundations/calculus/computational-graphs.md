@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A computational graph is a directed acyclic graph (DAG) where each node represents an operation and each edge represents a data dependency. It is the data structure that makes automatic differentiation efficient: the forward pass evaluates the graph top-to-bottom, while the backward pass applies the chain rule bottom-to-top. Reverse-mode autodiff (backpropagation) computes all gradients in a single backward sweep with cost proportional to the forward pass — this is why training neural networks is feasible.
+A computational graph is a flowchart of operations: each box is a calculation (add, multiply, etc.) and each arrow shows which result feeds into the next calculation. Deep learning frameworks like PyTorch draw this flowchart automatically as you write code. When the network makes a wrong prediction, the framework walks backwards through the flowchart — tracing each step in reverse — to figure out how much each weight contributed to the mistake. This "walk backwards once" trick is why training neural networks is practical: it figures out the blame for every single weight in one pass, rather than testing each weight one by one.
 
 ## Foundational Intuition & Formal Theory
 
@@ -85,14 +85,16 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
 
     $$
     \dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
@@ -105,14 +107,16 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
 
     $$
     \bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
 
@@ -154,21 +158,24 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The gradient with respect to $w$ uses the same structure, but the chain rule travels through $x$ instead of $w$:
 
     $$
     \frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     And for the bias, the derivative of the add node passes the gradient through unchanged:
 
     $$
     \frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 
@@ -261,6 +268,8 @@ flowchart TB
 
     style Forward fill:#e8f5e9,stroke:#43a047
     style Backward fill:#e3f2fd,stroke:#1e88e5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -422,15 +431,19 @@ dot.render('computational_graph', format='png')
 ## Common Follow-Up Questions
 
 **Q: What happens if you call `.backward()` twice in PyTorch?**
+
 A: By default, PyTorch frees the computational graph after `.backward()` to save memory. A second call raises an error. Use `loss.backward(retain_graph=True)` if you need multiple backward passes (e.g., in GAN training where generator and discriminator share a graph).
 
 **Q: What is the difference between `torch.autograd.grad` and `.backward()`?**
+
 A: `.backward()` populates the `.grad` attribute of all leaf tensors (side-effect-based). `torch.autograd.grad(outputs, inputs)` returns the gradient as a tensor directly (functional). The functional form is cleaner for higher-order derivatives and for frameworks like `functorch`.
 
 **Q: How does PyTorch handle non-differentiable operations like ReLU at zero?**
+
 A: PyTorch uses subgradient conventions. For ReLU, the subgradient at 0 is defined as 0. For `argmax`, `round`, etc., gradients are zero or undefined — these operations create "discontinuities" in the graph. Straight-through estimators (STE) are used in quantization to bypass this.
 
 **Q: Can computational graphs have cycles?**
+
 A: Standard autodiff requires a DAG (no cycles). Recurrent networks unroll the graph through time, converting a cycle into a long chain. This is why RNNs have vanishing/exploding gradient problems — the chain rule multiplies many terms along the unrolled sequence.
 
 ## Common Mistakes & Misconceptions

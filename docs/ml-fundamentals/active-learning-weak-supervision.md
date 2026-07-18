@@ -15,7 +15,7 @@ Labeling data is expensive. Active learning selects the most informative samples
 
 ## TL;DR
 
-Labeling is the bottleneck in supervised ML, and two strategies break it open: active learning (label the most informative samples) and weak supervision (programmatic labeling via heuristics and LLMs). Active learning strategies — uncertainty sampling, margin sampling, query-by-committee — work well for moderate-sized pools but fail when the model is poorly calibrated. Weak supervision uses labeling functions (heuristic rules, pattern matches) to generate noisy labels programmatically, with a label model that learns their accuracies and correlations. LLMs have changed the economics: GPT-4/Claude label at near-human quality for a fraction of human cost.
+Getting labeled training data is expensive — humans have to look at each example and assign a label. Two strategies make this much cheaper. **Active learning**: instead of labeling data randomly, ask the model which examples it is most confused about, then only label those. You spend your annotation budget on the data that teaches the model the most. **Weak supervision**: write simple rules or use an LLM to automatically assign noisy labels to large amounts of data — instead of having a human label each example, you write "if this email contains the word 'invoice', label it as billing-related." The labels won't be perfect, but if you have enough of them, the model learns despite the noise. LLMs like GPT-4 or Claude have dramatically changed the economics here — they can label data at near-human quality for a tiny fraction of the human cost.
 
 ## Intuition
 
@@ -37,6 +37,8 @@ graph TD
     F --> G{Budget exhausted?}
     G -->|No| B
     G -->|Yes| H[Final model]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Query Strategies
@@ -44,7 +46,9 @@ graph TD
 **Uncertainty Sampling**: Select samples where the model is least confident.
 
 For classification:
+
 $$x^* = \argmax_{x \in U} H(p(y|x))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $H$ is the entropy of the predicted distribution. High entropy = high uncertainty.
@@ -57,6 +61,7 @@ For regression: Select samples with highest predictive variance.
 **Margin Sampling**: Select samples where the difference between the top-two predicted probabilities is smallest:
 
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,11 +72,13 @@ These are the samples the model finds hardest to distinguish between its top cho
 **Query-by-Committee (QBC)**: Train an ensemble of models. Select samples where they disagree most:
 
 $$x^* = \argmax_{x \in U} \text{KL}(p_i(y|x) \| p_{\text{avg}}(y|x))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 or simply vote entropy:
 
 $$x^* = \argmax_{x \in U} -\sum_c \frac{V(c)}{C} \log \frac{V(c)}{C}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -82,6 +89,7 @@ where $V(c)$ is the number of committee members voting for class $c$.
 **Diversity Sampling**: Pure uncertainty sampling can select redundant samples (all from the same region of the input space). Adding a diversity constraint ensures selected samples cover different parts of the data distribution:
 
 $$x^* = \argmax_{x \in U} \alpha \cdot \text{uncertainty}(x) + (1 - \alpha) \cdot \text{diversity}(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -133,6 +141,7 @@ Each LF can abstain (return -1) when it has no opinion. LFs are noisy — each m
 The label model learns the accuracies and correlations of the labeling functions without access to ground truth:
 
 $$P(\Lambda, y) = P(y) \prod_i P(\lambda_i | y, \text{deps}_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -143,6 +152,7 @@ where $\Lambda = (\lambda_1, \ldots, \lambda_m)$ are the LF outputs and $\text{d
 The label model estimates each LF's accuracy (probability of correct label when it doesn't abstain) and outputs probabilistic labels:
 
 $$\hat{P}(y = c | \Lambda) \propto P(y = c) \prod_i P(\lambda_i | y = c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -163,6 +173,8 @@ graph TD
     I[Pattern Matching] --> B
     J[External Resources] --> B
     K[Databases/Heuristics] --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Three-stage pipeline**:
@@ -219,6 +231,7 @@ Active learning and weak supervision are tools in the data-centric toolkit — t
 Select samples where the model's predicted class distribution has the highest entropy:
 
 $$x^* = \argmax_{x \in U} -\sum_c p(y=c|x) \log p(y=c|x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -231,6 +244,7 @@ High entropy means the model is unsure — labeling these samples is most inform
 Margin sampling looks at the gap between the top-two class probabilities:
 
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -243,6 +257,7 @@ A small margin means the model can't distinguish between the top choices.
 The label model combines sparse, noisy LF outputs into a single probabilistic label for each example. Under a Naive Bayes assumption, the LFs are treated as conditionally independent given the true label:
 
 $$P(y | \Lambda) \propto P(y) \prod_{i: \lambda_i \neq -1} P(\lambda_i | y)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -255,6 +270,7 @@ Aggregating multiple noisy LFs yields a training label that's more reliable than
 Expected model change selects samples whose gradient magnitude is largest.
 
 $$x^* = \argmax_{x \in U} \left\|\nabla_\theta \mathcal{L}(\theta; x, \hat{y})\right\|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

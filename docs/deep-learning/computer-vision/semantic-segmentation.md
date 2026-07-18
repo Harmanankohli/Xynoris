@@ -28,6 +28,7 @@ The fundamental insight of fully convolutional networks is elegant: any classifi
 The standard loss for segmentation treats each pixel as an independent classification:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{c=1}^{C} y_{i,c} \log(p_{i,c})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $N$ is the total number of pixels and $C$ is the number of classes. $y_{i,c} = 1$ if pixel $i$ belongs to class $c$, else 0.
@@ -50,6 +51,7 @@ Read this as: average the negative log-probability assigned to the correct class
 Common in medical imaging where class imbalance is severe:
 
 $$\text{Dice} = \frac{2 \sum_{i} y_i p_i}{\sum_i y_i + \sum_i p_i}, \quad \mathcal{L}_{\text{Dice}} = 1 - \text{Dice}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: measure overlap between prediction and ground truth, weighted by the harmonic mean of their sizes. Dice of 1 = perfect overlap; 0 = no overlap.
@@ -85,6 +87,8 @@ graph TD
         G --> H[UpConv + Skip → H/2]
         H --> I[Conv 1×1 → H]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 U-Net was designed for biomedical image segmentation where:

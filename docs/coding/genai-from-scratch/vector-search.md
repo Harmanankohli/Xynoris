@@ -36,6 +36,8 @@ flowchart LR
     BF --> Results["Top-k Results"]
     LSH --> Results
     HNSW --> Results
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -59,6 +61,7 @@ Build a multi-layer graph where each node connects to nearby nodes. Search start
 Cosine similarity measures the angle between two vectors, ignoring their magnitude.
 
 $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
@@ -71,6 +74,7 @@ A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 L2 distance measures the straight-line distance between two points in vector space.
 
 $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is the Euclidean distance from geometry, generalized to d dimensions.
@@ -83,6 +87,7 @@ This is the Euclidean distance from geometry, generalized to d dimensions.
 The hash function projects a vector onto a random hyperplane and records which side it lands on.
 
 $$h(v) = \text{sign}(r \cdot v)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.

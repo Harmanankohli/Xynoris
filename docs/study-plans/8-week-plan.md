@@ -26,6 +26,8 @@ graph TD
     ML --> SD[System Design]
     GenAI --> SD
     SD --> Beh[Behavioral & Mock]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Week-by-Week"

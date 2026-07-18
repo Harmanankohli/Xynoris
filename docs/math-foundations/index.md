@@ -72,26 +72,43 @@ graph TD
     style C fill:#d5e8f5,stroke:#1565c0
     style PS fill:#d5f5e3,stroke:#2e7d32
     style IT fill:#fff3d5,stroke:#f57f17
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```mermaid
-mindmap
-  root(Math Foundations)
-    Linear Algebra
-      Vectors
-      Matrices
-      Eigenvalues
-    Calculus
-      Derivatives
-      Gradients
-      Chain Rule
-    Probability
-      Bayes Theorem
-      Distributions
-      Estimation
-    Information Theory
-      Entropy
-      KL Divergence
+flowchart LR
+    ROOT["Math Foundations"]
+
+    subgraph SG0["Linear Algebra"]
+        N0_0["Vectors"]
+        N0_1["Matrices"]
+        N0_2["Eigenvalues"]
+    end
+
+    subgraph SG1["Calculus"]
+        N1_0["Derivatives"]
+        N1_1["Gradients"]
+        N1_2["Chain Rule"]
+    end
+
+    subgraph SG2["Probability"]
+        N2_0["Bayes Theorem"]
+        N2_1["Distributions"]
+        N2_2["Estimation"]
+    end
+
+    subgraph SG3["Information Theory"]
+        N3_0["Entropy"]
+        N3_1["KL Divergence"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Subsections

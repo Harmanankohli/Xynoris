@@ -29,6 +29,8 @@ flowchart TD
     Pop -->|No| Push["stack.append(i)"]
     Push --> Loop
     Loop -->|Done| Return["Return result"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use

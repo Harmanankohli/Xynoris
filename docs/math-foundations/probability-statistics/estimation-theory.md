@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Estimation theory answers: "Given data, what parameter values make this data most plausible?" Maximum Likelihood Estimation (MLE) finds the parameters that maximize the probability of the observed data. Maximum A Posteriori (MAP) adds a prior — and L2 regularization is exactly MAP with a Gaussian prior. The bias-variance decomposition (MSE = Bias² + Variance) explains why biased estimators like Ridge can outperform unbiased ones. The Cramér-Rao lower bound sets a fundamental floor on how accurate any unbiased estimator can be.
+**Estimation theory** is about finding the best guess for unknown quantities given observed data. **MLE (Maximum Likelihood Estimation)** asks: "What parameter values would make the data I actually observed as probable as possible?" For example, if you flip a coin 100 times and get 60 heads, MLE says the best guess for the coin's bias is 60%. **MAP** is MLE with a starting belief (prior): if you believed the coin was fair, you would adjust the 60% estimate back toward 50%. Surprisingly, adding L2 regularization to a neural network is mathematically equivalent to using a Gaussian (bell-curve) prior belief about the weights — regularization is not a hack, it is Bayesian reasoning.
 
 ## Foundational Intuition & Formal Theory
 
@@ -222,6 +222,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value.
 
     $$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The likelihood function captures how probable the observed data is for each parameter value.
@@ -237,11 +238,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     The **log-likelihood** converts the product to a sum, which is easier to work with and numerically stable:
 
     $$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
 
     $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For a Gaussian distribution, the MLE has a simple closed-form solution.
@@ -251,11 +254,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     For $x_i \sim \mathcal{N}(\mu, \sigma^2)$, the log-likelihood captures the fit via squared error:
 
     $$\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Setting the derivative w.r.t. $\mu$ to zero gives the sample mean — intuitively, the center of the data that minimizes total squared distance:
 
     $$\frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \implies \boxed{\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For $\mu = 5$, $\sigma = 2$, and $n = 100$ data points, $\hat{\mu}_{\text{MLE}}$ will be close to 5 with standard error $\sigma/\sqrt{n} = 0.2$.
@@ -263,6 +268,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     Setting the derivative w.r.t. $\sigma^2$ to zero gives the MLE variance — the average squared deviation from the mean:
 
     $$-\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0 \implies \boxed{\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the **biased** estimator (divides by $n$, not $n-1$). For $n=10$, it systematically underestimates the true variance by about 10%.
@@ -272,11 +278,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     For $x_i \sim \text{Bernoulli}(p)$, the log-likelihood sums the log-probabilities of each outcome:
 
     $$\ell(p) = \sum_{i=1}^n [x_i \log p + (1-x_i) \log(1-p)]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Differentiating and solving gives the sample proportion:
 
     $$\sum_{i=1}^n \frac{x_i}{p} - \frac{n - \sum x_i}{1-p} = 0 \implies \boxed{\hat{p}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     If 73 out of 100 users click, $\hat{p}_{\text{MLE}} = 0.73$.
@@ -286,11 +294,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     For $x_i \sim \text{Poisson}(\lambda)$, the log-likelihood involves a factorial term that's constant w.r.t. $\lambda$:
 
     $$\ell(\lambda) = \sum_{i=1}^n [x_i \log\lambda - \lambda - \log(x_i!)]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving $\frac{d\ell}{d\lambda} = 0$:
 
     $$\frac{\sum x_i}{\lambda} - n = 0 \implies \boxed{\hat{\lambda}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The MLE for all three distributions (Gaussian, Bernoulli, Poisson) is the sample mean — different distributions share this property when the mean is the parameter of interest. If the average page view count is 3.5 per day, the MLE rate is $\hat{\lambda} = 3.5$.
@@ -300,11 +310,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     MAP incorporates a prior $p(\theta)$, giving you the parameter value that's most probable given both data and prior knowledge:
 
     $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The posterior decomposes into log-likelihood plus log-prior (the evidence term is constant w.r.t. $\theta$ and drops out):
 
     $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The posterior decomposes into likelihood, prior, and a constant evidence term.
@@ -318,16 +330,19 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     The likelihood multiplies the independent Gaussian noise contributions:
 
     $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^T\mathbf{w}, \sigma^2)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Taking logs gives the familiar squared-error loss:
 
     $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
 
     $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The Gaussian prior places higher probability on weights closer to zero.
@@ -340,6 +355,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     The log-prior penalizes the squared L2 norm of the weights:
 
     $$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf{w}\|^2$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The log-prior penalizes the squared L2 norm of the weights:
@@ -347,16 +363,19 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
 
     $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Maximizing the posterior is equivalent to minimizing a regularized squared error.
 
     $$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Letting $\lambda = \sigma^2 / \tau^2$ gives the ridge regression objective with a closed-form solution:
 
     $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \lambda\|\mathbf{w}\|^2\right] = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$. For example, if $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$ — strong regularization.
@@ -370,6 +389,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     **Bias** — how far the estimator is from the truth on average:
 
     $$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
@@ -377,11 +397,13 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     **Variance** — how much the estimator bounces around from sample to sample:
 
     $$\text{Var}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \mathbb{E}[\hat{\theta}])^2]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Mean Squared Error** (bias-variance decomposition) combines both into one measure of total error:
 
     $$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}(\hat{\theta})^2 + \text{Var}(\hat{\theta})$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Estimator | Bias | Variance |
@@ -402,6 +424,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     The **Fisher information** quantifies how much information a single observation carries about $\theta$ — it's the curvature of the log-likelihood:
 
     $$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. A sharply peaked log-likelihood means high Fisher information — the data strongly constrains $\theta$.
@@ -409,6 +432,7 @@ Estimation theory answers: "Given data, what parameter values make this data mos
     **Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$, the minimum possible variance is bounded by the inverse Fisher information:
 
     $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
@@ -448,6 +472,8 @@ graph TD
     BIAS --> MSE
     VAR --> MSE
     CRLB -->|"lower bound on"| VAR
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations

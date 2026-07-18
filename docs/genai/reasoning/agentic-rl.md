@@ -46,6 +46,8 @@ graph TD
         TN --> DONE["Task complete or timeout"]
         DONE --> R2["Trajectory reward<br/>(outcome + process)"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key structural difference: RLVR generates one long sequence (model does all the work internally), while agentic RL generates an **interleaved sequence** of model tokens and environment tokens. The environment writes into the context between model turns.
@@ -67,11 +69,13 @@ A partially observable Markov decision process (POMDP) has seven components. For
 The belief state is the entire context — system prompt, conversation history, tool outputs. The LLM policy conditions on this context to produce the next action. This is why you can't separate context engineering from agentic RL: the quality of the belief state determines the ceiling on policy performance.
 
 $$b_t = (x, a_1, o_1, a_2, o_2, \ldots, a_{t-1}, o_{t-1})$$
+
 <!-- eli5-skip: notation restatement of belief state -->
 
 The policy acts on this belief:
 
 $$a_t \sim \pi_\theta(\cdot \mid b_t)$$
+
 <!-- eli5-skip: notation restatement of policy acting on belief -->
 
 ### Reward Design Over Trajectories
@@ -92,6 +96,7 @@ $$R_{\text{outcome}}(\tau) = \begin{cases}
 **Process rewards** assign credit to individual steps:
 
 $$R_{\text{process}}(\tau) = \sum_{t=1}^{T} r_t(a_t, o_t)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $r_t$ evaluates whether the agent made productive progress at step $t$: called the right tool, used the result correctly, stayed on task.
@@ -121,6 +126,8 @@ graph LR
         B --> C["Result added to context<br/>&lt;50ms"]
         C --> A
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Async and Parallel Rollouts
@@ -178,6 +185,7 @@ In agentic RL, you have a choice:
 **Turn-level advantage**: Each turn gets its own advantage based on whether that turn's action moved the trajectory toward success. Compute the reward for each turn (outcome or process), normalize within the group, and assign one advantage to all tokens in that turn.
 
 $$\hat{A}_{\text{turn}, t} = \frac{r_t - \text{mean}(\{r_t^{(g)}\}_{g=1}^{G})}{\text{std}(\{r_t^{(g)}\}_{g=1}^{G})}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Token-level advantage**: All tokens across all turns share a single trajectory-level advantage (based on final outcome). Simpler but noisier — tokens from early turns get credit for late-turn successes.

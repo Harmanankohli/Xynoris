@@ -64,6 +64,8 @@ graph LR
 
     M[Document Index] --> E
     M --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Lexical Retrieval (BM25)
@@ -226,6 +228,8 @@ graph TD
 
     H[Document Update] --> F
     I[Document Delete] --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Concern | BM25 Index | Vector Index |

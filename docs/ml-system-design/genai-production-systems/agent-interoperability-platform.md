@@ -105,6 +105,8 @@ graph TB
     OT --> DASH
     COST --> PG
     RT --> S3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -147,6 +149,8 @@ graph LR
     A[Agent] -->|exposes| B[Skills]
     B -->|uses| C[Tools]
     C -->|provided by| D[MCP Servers]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 An agent declares skills (e.g., "analyze-data", "generate-report") in its Agent Card. Internally, each skill may invoke multiple MCP tools (database query, chart generation, file writing).
@@ -334,6 +338,8 @@ graph LR
     E --> G
     G --> H[Rate Limiter]
     H --> I[Route to Backend]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Protocol Detection:**
@@ -390,6 +396,8 @@ graph TB
     H --> I[Collect Results]
     I --> J[Aggregate]
     J --> K[Final Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Task Decomposition:**

@@ -75,6 +75,8 @@ graph TB
     end
 
     FEAT_T -.->|"SAME feature,<br/>DIFFERENT values"| FEAT_S
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Example: A `purchase_count_7d` feature:
@@ -119,6 +121,8 @@ graph TB
     SERVE --> COMPARE[Compare Predictions]
     RECOMPUTE --> COMPARE
     COMPARE --> REPORT[Skew Report<br/>distribution of differences]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -275,6 +279,8 @@ graph TB
     end
 
     E_MODEL -.->|"Different context<br/>= different behavior"| P_MODEL
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 RAG systems are especially vulnerable: the evaluation may use 5 relevant documents, but production retrieval returns 20 documents of mixed relevance, diluting the model's attention.
@@ -310,10 +316,18 @@ Online-offline consistency comes up when discussing **production ML bugs**, **fe
 
 ## Common Follow-Up Questions
 
-1. **How do you detect skew in production?** — Periodically re-score production requests with the training pipeline and compare predictions. Large divergences indicate skew.
-2. **What is the most common source of skew?** — Null handling differences. Training replaces nulls with 0, serving replaces with -1, and the model treats these differently.
-3. **How do you handle skew in real-time systems?** — Use a feature store with streaming computation for both training and serving. Avoid separate code paths.
-4. **Is some skew acceptable?** — Minor floating-point differences (< 0.01%) are acceptable. Systematic differences in feature values (> 1%) must be fixed.
+1. **How do you detect skew in production?**
+
+   Periodically re-score production requests with the training pipeline and compare predictions. Large divergences indicate skew.
+2. **What is the most common source of skew?**
+
+   Null handling differences. Training replaces nulls with 0, serving replaces with -1, and the model treats these differently.
+3. **How do you handle skew in real-time systems?**
+
+   Use a feature store with streaming computation for both training and serving. Avoid separate code paths.
+4. **Is some skew acceptable?**
+
+   Minor floating-point differences (< 0.01%) are acceptable. Systematic differences in feature values (> 1%) must be fixed.
 
 ## Knowledge Check
 

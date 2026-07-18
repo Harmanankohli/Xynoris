@@ -96,6 +96,8 @@ flowchart TD
     SG →|Project Alpha → Team Beta → Sarah Chen| CS[Context Serialization]
     CS → LLM[LLM Generation]
     LLM → A["Sarah Chen manages Team Beta, which built Project Alpha."]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Entity extraction methods:

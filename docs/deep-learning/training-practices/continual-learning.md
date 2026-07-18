@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Continual learning (aka lifelong learning, incremental learning) solves one problem: neural networks forget. Train a model on task B and it overwrites the weights that were important for task A. Three strategy families combat this — **regularization-based** methods (EWC, SI) penalize weight changes with importance scores; **replay-based** methods (experience replay, generative replay) mix old data with new; **architecture-based** methods (progressive nets, PackNet, LoRA) isolate parameters per task. For LLMs, the stakes are high: fine-tuning on a new domain can destroy general capabilities (spurious forgetting). Production systems converge on hybrid approaches — replay buffers, KL regularization, and LoRA adapters — to maintain performance across continual updates.
+**Continual learning** solves one problem: neural networks forget. When you train a model on new data (task B), the training process overwrites the weights that were important for the old task (task A) — this is called **catastrophic forgetting**. Think of learning a new phone number and accidentally overwriting the old one in your memory. Three approaches fight this: (1) **Penalty-based** — identify which weights matter most for old tasks and apply extra resistance to changing those weights; (2) **Replay-based** — keep a small sample of old training data and mix it in while learning new things, like reviewing old flashcards while studying new material; (3) **Architecture-based** — dedicate separate parts of the network to each task so they don't interfere. For large language models, catastrophic forgetting is a real production problem — fine-tuning on a narrow domain can destroy the model's general knowledge.
 
 ## Intuition
 
@@ -45,6 +45,7 @@ Every continual learning method navigates this fundamental tension:
 - **Stability**: Ability to retain old tasks
 
 $$\text{Optimal} = \arg \max_\theta \left[ \frac{1}{T} \sum_{t=1}^T \text{Acc}_t(\theta) \right]$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\text{Acc}_t$ is accuracy on task $t$ after training on all $T$ tasks.
@@ -60,6 +61,7 @@ Add a penalty to the loss that discourages changing important parameters.
 **Elastic Weight Consolidation (EWC)** — Kirkpatrick et al., 2017:
 
 $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \sum_i F_i (\theta_i - \theta_A^*)^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -72,6 +74,7 @@ $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \sum_i F_i (\t
 The Fisher information is the expected squared gradient of the log-likelihood:
 
 $$F_i = \mathbb{E}_{x \sim D_A} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -88,7 +91,9 @@ Similar but computes importance online during training — measures how much eac
 **L2/KL-Anchoring**:
 
 Simpler alternative: just penalize the L2 distance from old parameters:
+
 $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \|\theta - \theta_A^*\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -109,6 +114,7 @@ Store or generate data from old tasks and mix it with new data during training.
 Maintain a memory buffer of old task examples. During training on task B, sample from the buffer:
 
 $$\mathcal{L} = \mathcal{L}_B(\theta) + \lambda \cdot \mathcal{L}_A(\theta, \text{Buffer}_A)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -128,6 +134,7 @@ Buffer size is typically 200-500 examples per task. The selection strategy matte
 Train a generative model (GAN, VAE) on old task data. When learning task B, sample synthetic old data from the generator, train on both real new data and synthetic old data, then update the generator.
 
 $$\mathcal{L} = \underbrace{\mathcal{L}_B(\theta)}_{\text{new task}} + \underbrace{\mathcal{L}_A(\theta, G_A(z))}_{\text{generated old data}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -159,6 +166,8 @@ flowchart LR
     end
     A1 -.->|lateral| B1
     A2 -.->|lateral| B2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each new task gets a new column with randomly initialized weights. Lateral connections from old columns provide knowledge transfer. Old columns are frozen — no forgetting.
@@ -227,6 +236,8 @@ flowchart TB
     style Replay fill:#a4a4,color:#fff
     style Architecture fill:#4aa4,color:#fff
     style Prompt fill:#aa44,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key trade-offs**:
@@ -257,6 +268,7 @@ LLMs present unique challenges and opportunities:
 Use the model's own outputs from before fine-tuning as soft supervision:
 
 $$\mathcal{L} = \mathcal{L}_{\text{new task}}(\theta) + \lambda \cdot \text{KL}\left(p_{\theta_{\text{old}}}(y|x) \parallel p_\theta(y|x)\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The KL term prevents the output distribution from drifting. Simple, effective, and widely used in RLHF pipelines (the KL penalty from the reference model is exactly this).
@@ -326,7 +338,9 @@ AI agents interact with environments over long horizons. They need to learn user
 ## Evaluation Metrics
 
 **Average Accuracy** (primary metric):
+
 $$A = \frac{1}{T} \sum_{t=1}^T a_{t,T}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -335,7 +349,9 @@ $$A = \frac{1}{T} \sum_{t=1}^T a_{t,T}$$
 where $a_{t,T}$ is accuracy on task $t$ after learning all $T$ tasks.
 
 **Backward Transfer (BWT)** — measures forgetting:
+
 $$\text{BWT} = \frac{1}{T-1} \sum_{t=1}^{T-1} (a_{t,T} - a_{t,t})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -344,7 +360,9 @@ $$\text{BWT} = \frac{1}{T-1} \sum_{t=1}^{T-1} (a_{t,T} - a_{t,t})$$
 Negative BWT = catastrophic forgetting. Zero BWT = perfect retention. Positive BWT (rare) = new tasks improved old task performance.
 
 **Forward Transfer (FWT)** — measures transfer to new tasks:
+
 $$\text{FWT} = \frac{1}{T-1} \sum_{t=2}^T (a_{t-1, t} - \bar{a}_{\text{init}, t})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -353,7 +371,9 @@ $$\text{FWT} = \frac{1}{T-1} \sum_{t=2}^T (a_{t-1, t} - \bar{a}_{\text{init}, t}
 where $\bar{a}_{\text{init}, t}$ is accuracy on task $t$ before any training on it. Positive FWT = learning earlier tasks helps with later ones.
 
 **Stability Gap**:
+
 $$\text{Stability Gap} = a_{t,t} - a_{t,T}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -362,7 +382,9 @@ $$\text{Stability Gap} = a_{t,t} - a_{t,T}$$
 How much task $t$ accuracy drops from the moment it was learned to the end. Captures forgetting more granularly than BWT.
 
 **Intransigence**:
+
 $$\mathcal{I} = \frac{1}{T-1} \sum_{t=2}^T (a_{\text{joint}, t} - a_{t,T})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

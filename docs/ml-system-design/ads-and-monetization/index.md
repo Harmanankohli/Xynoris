@@ -18,6 +18,8 @@ flowchart LR
     Serve --> Log["Log Events"]
     Log --> Train["Train / Update Models"]
     Train --> Rank
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Ads & Monetization
@@ -45,6 +47,8 @@ graph LR
     K --> L[Billing]
     L --> M[Feedback to Models]
     M --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Every stage in this pipeline involves ML models, optimization algorithms, and system design tradeoffs. The topics below cover each major component.
@@ -131,6 +135,8 @@ These patterns appear across all ad ML systems:
 graph LR
     A[Candidate Generation] --> B[Scoring / Ranking]
     B --> C[Selection]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Used for: ad retrieval, policy enforcement, creative selection. Fast first stage narrows candidates; accurate second stage makes final decisions.
@@ -145,6 +151,8 @@ graph TB
     B --> E[Model Serving]
     C --> E
     D --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Features at different freshness levels are combined for model input. Historical CTR features (near-real-time) are typically the most predictive.
@@ -158,6 +166,8 @@ graph LR
     C --> D[Label Generation]
     D --> E[Model Update]
     E --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Every ad system has a feedback loop. The key challenge is handling delayed feedback (conversions) and avoiding feedback loops that bias the model.
@@ -171,6 +181,8 @@ graph LR
     B --> D[Serving]
     D --> E[Monitoring]
     E --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Batch retraining provides stability; online learning provides freshness. Both are necessary.

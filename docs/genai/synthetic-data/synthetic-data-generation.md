@@ -43,6 +43,8 @@ graph TD
 
     I[Domain Expert] -.->|Review samples| F
     J[Task-Specific Metrics] -.->|Score| C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Self-Instruct (Wang et al., 2023)
@@ -317,10 +319,18 @@ class EvolInstruct:
 
 ## Common Follow-Up Questions
 
-1. **Can synthetic data fully replace real data?** — No. Synthetic data is useful for augmentation, bootstrapping, and covering rare scenarios, but it carries the biases and limitations of the generator model. Real data is still needed for grounding and validation.
-2. **How do you measure synthetic data diversity?** — Embedding-based clustering: generate embeddings, cluster, and measure coverage. The more clusters covered, the more diverse the data. Also measure lexical diversity (unique n-grams) and semantic diversity (topic coverage).
-3. **What about synthetic data for code generation?** — Works well because code has clear correctness criteria (does it compile? does it pass tests?). Generate code, execute it, keep only working examples. This is one of the strongest use cases for synthetic data.
-4. **How does synthetic data affect model evaluation?** — If you train on synthetic data and evaluate on synthetic data, you'll overestimate performance. Always evaluate on real, held-out data that the model hasn't seen during training.
+1. **Can synthetic data fully replace real data?**
+
+   No. Synthetic data is useful for augmentation, bootstrapping, and covering rare scenarios, but it carries the biases and limitations of the generator model. Real data is still needed for grounding and validation.
+2. **How do you measure synthetic data diversity?**
+
+   Embedding-based clustering: generate embeddings, cluster, and measure coverage. The more clusters covered, the more diverse the data. Also measure lexical diversity (unique n-grams) and semantic diversity (topic coverage).
+3. **What about synthetic data for code generation?**
+
+   Works well because code has clear correctness criteria (does it compile? does it pass tests?). Generate code, execute it, keep only working examples. This is one of the strongest use cases for synthetic data.
+4. **How does synthetic data affect model evaluation?**
+
+   If you train on synthetic data and evaluate on synthetic data, you'll overestimate performance. Always evaluate on real, held-out data that the model hasn't seen during training.
 
 ## Common Mistakes & Misconceptions
 

@@ -60,6 +60,8 @@ graph TD
     ALM --> ASR
     ALM --> TTS
     TTS --> SPK
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Audio fundamentals are the prerequisite for everything. ASR and TTS are the two primary tasks, each feeding into voice agents. Audio LMs represent the convergence — they can do ASR, TTS, and generation in a unified framework. Speaker recognition is a cross-cutting concern that plugs into voice agents for personalization.

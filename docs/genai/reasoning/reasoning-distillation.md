@@ -38,6 +38,8 @@ graph LR
     A[Math/Code Problems] --> B["Teacher: R1-671B"]
     B --> C[Generate N traces per problem]
     C --> D[Raw traces with reasoning]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 For each problem $x_i$, generate $N$ completions $\{y_i^{(1)}, \ldots, y_i^{(N)}\}$ from the teacher. Each completion includes the full chain-of-thought reasoning and the final answer.
@@ -54,6 +56,8 @@ graph TD
     C --> E[Filtered dataset]
     E --> F[Quality checks]
     F --> G[Final SFT data]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why filter?** The teacher makes mistakes too. Training the student on incorrect reasoning is worse than not training at all — it teaches wrong patterns. By filtering for correctness, every trace in the training set demonstrates successful reasoning.
@@ -68,6 +72,7 @@ graph TD
 Fine-tune the student model on the filtered traces:
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{(x, y) \in \mathcal{D}} \sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $y$ includes the full chain-of-thought reasoning, not just the final answer.
@@ -117,6 +122,8 @@ graph TD
     F --> G[RLVR with GRPO]
     G --> H[Final 7B model]
     H --> I[May exceed teacher on specific domains]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 1. **Distill** first to get a strong starting point.
@@ -131,6 +138,7 @@ This is the DeepSeek-R1-Distill recipe: SFT on teacher traces, then optional RL 
 In classic knowledge distillation (Hinton et al., 2015), the student learns from the teacher's **soft output probabilities**:
 
 $$\mathcal{L}_{\text{KD}} = \alpha \, \mathcal{L}_{\text{CE}}(y, \hat{y}_{\text{student}}) + (1 - \alpha) \, T^2 \, D_{\text{KL}}(p_{\text{teacher}}^{(T)} \| p_{\text{student}}^{(T)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $T$ is a temperature that softens the distributions.

@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-RoPE encodes position by rotating query and key vectors in 2D subspaces. It naturally produces relative position information through the dot product: $\langle R_m q, R_n k \rangle = \langle q, R_{n-m} k \rangle$. This makes it the position encoding of choice for LLaMA, Mistral, Qwen, and most modern open-weight LLMs.
+We implement RoPE (Rotary Position Embeddings) — the position encoding used by LLaMA, Mistral, Qwen, and most modern open-weight LLMs. A language model needs to know the position of each token in a sequence (word 1, word 2, etc.). RoPE encodes position by literally rotating the query and key vectors by an angle that depends on their position — word at position 5 gets rotated more than word at position 1. The elegant property: when two tokens compute their attention score (via dot product), the result naturally depends on the *gap* between their positions, not their absolute positions. This makes the model naturally good at generalizing to positions it hasn't seen during training, which is why RoPE is the standard approach for extending context windows.
 
 ## Intuition
 
@@ -38,6 +38,8 @@ flowchart LR
         RotQ
         RotK
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -47,6 +49,7 @@ flowchart LR
 For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +62,7 @@ The rotation matrix pairs dimensions and rotates them by $m\theta$.
 For a vector of dimension $d$, we split it into $d/2$ pairs and rotate each pair independently with a different frequency $\theta_i$:
 
 $$\theta_i = 10000^{-2i/d}, \quad i = 0, 1, \ldots, d/2 - 1$$
+
 <!-- eli5-skip: notation restatement of frequency formula; concept explained in preceding paragraph -->
 
 Each dimension pair rotates at a different frequency, giving a unique rotation pattern per position.
@@ -68,6 +72,7 @@ Each dimension pair rotates at a different frequency, giving a unique rotation p
 The dot product of rotated queries and keys:
 
 $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+
 <!-- eli5-skip: notation restatement of the relative position property; concept explained in preceding text and covered by ELI5 in Key Equations -->
 
 The result depends only on the relative position $n - m$, not on $m$ or $n$ individually.
@@ -77,16 +82,19 @@ The result depends only on the relative position $n - m$, not on $m$ or $n$ indi
 **Frequency base:**
 
 $$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000$$
+
 <!-- eli5-skip: notation restatement of frequency-base equation; covered by preceding ELI5 -->
 
 **Rotation matrix (block diagonal):**
 
 $$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0) & \cos(m\theta_0) & & \\ & & \cos(m\theta_1) & -\sin(m\theta_1) \\ & & \sin(m\theta_1) & \cos(m\theta_1) \\ & & & & \ddots \end{bmatrix}$$
+
 <!-- eli5-skip: notation restatement of block-diagonal rotation matrix; concept explained in preceding subsections -->
 
 **Complex number formulation** (equivalent but more efficient):
 
 $$f(x, m) = x \cdot e^{im\theta}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
@@ -301,6 +309,7 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
     When we compute $q^T k$ after RoPE, the rotation matrices cancel except for the relative rotation:
 
     $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+
     <!-- eli5-skip: notation restatement of relative position property; already covered in earlier sections -->
 
     This means the attention score naturally encodes relative distance without any explicit position bias.
@@ -344,15 +353,19 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
 The rotation can be written compactly using complex arithmetic. Treating each pair as $z = x_{2i} + x_{2i+1}j$:
 
 $$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Expanding:
+
 $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The imaginary part follows the same structure with swapped signs:
 
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -365,6 +378,7 @@ This matches the matrix rotation exactly.
 When extending to longer sequences than training, we can interpolate positions:
 
 $$\theta_i' = \theta_i \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+
 <!-- eli5-skip: notation restatement of position interpolation formula; concept explained in following prose -->
 
 This "squeezes" the position encoding into the range the model was trained on. For example, a model trained on 4K context can be extended to 16K by scaling frequencies by 4x.

@@ -28,6 +28,7 @@ OpenPose solves this with Part Affinity Fields (PAFs): for each body part connec
 PAFs encode both the location and orientation of body part connections. For a limb $k$ connecting part $j_1$ to part $j_2$, the ground truth PAF at pixel $\mathbf{p}$ is:
 
 $$\mathbf{L}_{k}^*(\mathbf{p}) = \begin{cases} \mathbf{v} & \text{if } \mathbf{p} \text{ on limb } k \\ 0 & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{v} = \frac{\mathbf{x}_{j_2} - \mathbf{x}_{j_1}}{\|\mathbf{x}_{j_2} - \mathbf{x}_{j_1}\|_2}$ is the unit vector from part $j_1$ to $j_2$ (the limb direction).
@@ -35,6 +36,7 @@ where $\mathbf{v} = \frac{\mathbf{x}_{j_2} - \mathbf{x}_{j_1}}{\|\mathbf{x}_{j_2
 A pixel $\mathbf{p}$ is on limb $k$ if:
 
 $$0 \leq \mathbf{v} \cdot (\mathbf{p} - \mathbf{x}_{j_1}) \leq l_k \quad \text{and} \quad |\mathbf{v}_\perp \cdot (\mathbf{p} - \mathbf{x}_{j_1})| \leq \sigma_k$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $l_k = \|\mathbf{x}_{j_2} - \mathbf{x}_{j_1}\|$ is the limb length and $\sigma_k$ is the limb width (in pixels).
@@ -59,11 +61,13 @@ Read this as: for each limb type (upper arm, lower leg, etc.), create a 2D vecto
 Each body part type $j$ gets a ground-truth heatmap $S_j^*$, a 2D Gaussian centered at the joint's location:
 
 $$S_j^*(\mathbf{p}) = \exp\left(-\frac{\|\mathbf{p} - \mathbf{x}_j\|_2^2}{\sigma^2}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The network predicts both heatmaps $S_j$ (where are the joints?) and PAFs $\mathbf{L}_k$ (how are they connected?). Loss is L2 between predictions and ground truth:
 
 $$\mathcal{L} = \sum_{j} \|S_j - S_j^*\|_2^2 + \sum_{k} \|\mathbf{L}_k - \mathbf{L}_k^*\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ## How It Works

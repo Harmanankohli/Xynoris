@@ -58,6 +58,8 @@ flowchart TD
     style FS fill:#4A90D9,color:#fff
     style T fill:#50B86C,color:#fff
     style S fill:#E8A838,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### User Features
@@ -145,6 +147,8 @@ flowchart LR
     style A fill:#D9534F,color:#fff
     style D fill:#4A90D9,color:#fff
     style E fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -196,6 +200,8 @@ flowchart TD
     style G fill:#4A90D9,color:#fff
     style E fill:#E8A838,color:#fff
     style B fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Store Comparison
@@ -269,6 +275,8 @@ flowchart TD
 
     style D fill:#4A90D9,color:#fff
     style G fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Skew Prevention Checklist
@@ -364,6 +372,8 @@ flowchart TD
     style C fill:#4A90D9,color:#fff
     style E fill:#E8A838,color:#fff
     style G fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

@@ -55,6 +55,8 @@ flowchart TD
     Test -->|Pass| Done["Task complete"]
     Test -->|Fail| Read
     Think -->|Need more context| Search
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Repo Context Strategies
@@ -75,6 +77,8 @@ graph TD
     B --> C["Relevant Files\n(search results)"]
     C --> D["Key Functions\n(compressed or full)"]
     D --> E["Edit Target\n(full context)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Best practice in practice**: Start with the error message or test failure. Search for relevant code (grep for function names, error strings). Read the most relevant files fully. If the issue spans multiple files, read each one. The agent should be "lazy" — only read what it needs, but read it fully when it does.
@@ -92,6 +96,8 @@ flowchart LR
     Test -->|Fail| Edit
     Int -->|Pass| Done["Done"]
     Int -->|Fail| Edit
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each layer catches different errors:
@@ -166,7 +172,9 @@ Domains like design, writing, or physical tasks lack most of these properties, w
 ## Key Equations
 
 **Agent iteration model** (probability of success after $k$ attempts):
+
 $$P(	ext{success by step } k) = 1 - (1 - p)^k$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p$ is the per-iteration success probability (depends on test feedback quality).
@@ -175,13 +183,17 @@ where $p$ is the per-iteration success probability (depends on test feedback qua
     Repeating an attempt eventually pays off, and the formula quantifies that. P is the chance you've succeeded by attempt k, built from the small per-try success chance p. Each new try is one more roll of the dice, so the probability of still failing keeps shrinking. Picture a coding agent working a bike lock it can't see: every edit-and-test run is one spin of the dials. Because it gets many rolls, P climbs toward 1, which is why giving an agent more iterations makes a correct fix almost certain.
 
 **Token budget**:
+
 $$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ are token counts per call.
 
 **Context utilization**:
+
 $$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens in context}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Higher utilization → better decisions per token → fewer iterations needed.

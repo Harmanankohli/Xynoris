@@ -39,6 +39,8 @@ flowchart TD
     Norm --> Head["LM Head<br>d_model → vocab_size"]
     Head --> Logits["Logits"]
     Logits --> Loss["Cross-Entropy Loss"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Configuration

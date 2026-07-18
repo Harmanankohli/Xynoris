@@ -26,6 +26,7 @@ Think of object detection as combining two tasks your brain does automatically: 
 The primary metric for evaluating box predictions:
 
 $$\text{IoU} = \frac{\text{Area of Overlap}}{\text{Area of Union}} = \frac{|B_p \cap B_{gt}|}{|B_p \cup B_{gt}|}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the ratio of the area where the predicted and ground-truth boxes overlap to the area they jointly cover. Perfect overlap = 1; no overlap = 0.
@@ -45,10 +46,15 @@ Read this as: the ratio of the area where the predicted and ground-truth boxes o
 YOLO's loss combines localization, objectness, and classification errors:
 
 $$\mathcal{L} = \lambda_{\text{coord}} \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{obj}} \left[(x_i - \hat{x}_i)^2 + (y_i - \hat{y}_i)^2 + (\sqrt{w_i} - \sqrt{\hat{w}_i})^2 + (\sqrt{h_i} - \sqrt{\hat{h}_i})^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$+ \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{obj}} (C_i - \hat{C}_i)^2 + \lambda_{\text{noobj}} \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{noobj}} (C_i - \hat{C}_i)^2$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$+ \sum_{i=0}^{S^2} \mathbb{1}_{i}^{\text{obj}} \sum_{c \in \text{classes}} (p_i(c) - \hat{p}_i(c))^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbb{1}_{ij}^{\text{obj}}$ is 1 if cell $i$'s $j$-th predictor is responsible for an object, and 0 otherwise. The square root on width/height reduces the penalty for large boxes — an offset of 5 pixels matters more for a 10×10 box than a 200×200 box.
@@ -105,6 +111,8 @@ graph TD
         G --> H[Detection Head]
         H --> I[Direct Box + Class Predictions]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

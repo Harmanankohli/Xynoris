@@ -47,6 +47,8 @@ flowchart TD
     KG → SYN
     API → SYN
     SYN → RESP[Grounded Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The classifier can be:
@@ -69,6 +71,8 @@ flowchart LR
     KG → MERGE
     API → MERGE
     MERGE → LLM[LLM Generation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Fusion is comprehensive but expensive — you pay the latency of the slowest source and the cost of all sources. Best when accuracy matters more than latency.

@@ -49,6 +49,8 @@ flowchart TD
     Q13 -->|No| Q14{Locally optimal?}
     Q14 -->|Yes| GR[Greedy]
     Q14 -->|No| OT["Other: Math, Bits, Stack"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## All 18 Patterns at a Glance

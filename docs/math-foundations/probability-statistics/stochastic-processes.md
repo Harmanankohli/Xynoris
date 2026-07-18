@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A stochastic process is a sequence of random variables evolving over time or space. Markov chains are the workhorse — the future depends only on the present, not the past. Random walks (a drunkard's path) are Markov chains that model diffusion, stock prices, and RL exploration. For reinforcement learning, the Markov decision process (MDP) formalizes how an agent interacts with an environment: state transitions depend on actions, and the goal is to maximize cumulative reward.
+A stochastic process is any system that evolves over time with randomness — like tomorrow's weather, a stock price, or a game character exploring a maze. The key simplifying assumption used almost everywhere in ML is the **Markov property**: the next state depends only on where you are right now, not how you got here. This is like a frog jumping between lily pads — where it lands next depends on which pad it's on, not its entire history of jumps. **Reinforcement learning** is built on this: an agent sees its current situation, takes an action, and moves to a new situation. The goal is to find a strategy (called a policy) that leads to the most reward over time.
 
 ## Intuition
 
@@ -36,6 +36,8 @@ graph LR
     B --> D
     C --> E
     C --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -45,6 +47,7 @@ graph LR
 A Markov chain is a sequence of random variables $X_0, X_1, X_2, \dots$ satisfying the Markov property:
 
 $$P(X_{t+1} = s' \mid X_t = s, X_{t-1}, \dots, X_0) = P(X_{t+1} = s' \mid X_t = s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The future is independent of the past given the present. The chain is defined by:
@@ -73,6 +76,7 @@ For irreducible (all states communicate) and aperiodic (no deterministic cycles)
 The stationary distribution satisfies the **detailed balance** condition (for reversible chains):
 
 $$\pi_s P_{ss'} = \pi_{s'} P_{s's}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is the principle behind MCMC — design a chain whose stationary distribution is your target.
@@ -82,6 +86,7 @@ This is the principle behind MCMC — design a chain whose stationary distributi
 A random walk in $\mathbb{R}^d$:
 
 $$X_{t+1} = X_t + \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, \Sigma)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 or on a graph: from node $i$, move to a random neighbor with equal probability.
@@ -107,11 +112,13 @@ An MDP extends Markov chains with actions and rewards, formalizing RL:
 The agent's behavior is a **policy** $\pi(a \mid s)$. The goal: maximize expected cumulative discounted reward:
 
 $$G_t = \sum_{k=0}^\infty \gamma^k R_{t+k+1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The **value function** $V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]$ satisfies the Bellman equation:
 
 $$V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) [r + \gamma V^\pi(s')]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is the core equation of RL — every value-based RL algorithm (Q-learning, DQN, etc.) is an approximate way to solve this.
@@ -121,6 +128,7 @@ This is the core equation of RL — every value-based RL algorithm (Q-learning, 
 The RL environment is a Markov chain conditioned on actions:
 
 $$P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \dots) = P(s_{t+1} \mid s_t, a_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The Markov property in RL means the state must capture everything relevant about the past — this is the **Markov state** assumption. If the state only includes the current frame of a video game (not past frames), it's not Markovian because velocity information is lost. This is why RL often stacks frames.
@@ -130,6 +138,7 @@ The Markov property in RL means the state must capture everything relevant about
 A Gaussian process is a distribution over functions where any finite set of function values has a multivariate Gaussian distribution:
 
 $$f(x) \sim \mathcal{GP}(m(x), k(x, x'))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Defined by a mean function $m(x)$ and a covariance kernel $k(x, x')$ (e.g., RBF kernel: $k(x, x') = \sigma^2 \exp(-\|x - x'\|^2 / 2\ell^2)$).
@@ -150,28 +159,32 @@ Used in modeling queueing systems, web traffic, and neural spike trains.
 
 1. **Markov Property** — the future depends only on the present:
 
-   $$P(X_{t+1} \mid X_t, X_{t-1}, \dots, X_0) = P(X_{t+1} \mid X_t)$$
+$$P(X_{t+1} \mid X_t, X_{t-1}, \dots, X_0) = P(X_{t+1} \mid X_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    This is the defining assumption that makes Markov chains tractable — the complete history is irrelevant beyond the current state.
 
 2. **Stationary Distribution** — the long-run equilibrium of a Markov chain:
 
-   $$\pi = \pi \mathbf{P}, \quad \sum_{s \in \mathcal{S}} \pi_s = 1, \quad \pi_s \geq 0$$
+$$\pi = \pi \mathbf{P}, \quad \sum_{s \in \mathcal{S}} \pi_s = 1, \quad \pi_s \geq 0$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The stationary distribution is the left eigenvector of $\mathbf{P}$ corresponding to eigenvalue 1. For irreducible aperiodic chains, it's unique and reached from any start.
 
 3. **Bellman Equation** — the recursive value relationship at the heart of RL:
 
-   $$V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) [r + \gamma V^\pi(s')]$$
+$$V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) [r + \gamma V^\pi(s')]$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The value of a state equals the expected immediate reward plus the discounted expected value of the next state, averaged over the policy and environment dynamics.
 
 4. **Random Walk Variance** — the spread of a random walk grows with time:
 
-   $$\text{Var}[X_t] = t \cdot \sigma^2 \quad \text{(for i.i.d. steps with variance $\sigma^2$)}$$
+$$\text{Var}[X_t] = t \cdot \sigma^2 \quad \text{(for i.i.d. steps with variance $\sigma^2$)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The standard deviation grows as $\sqrt{t}$, not $t$. This is the diffusion scaling — a random walk goes nowhere in expectation but spreads out over time.

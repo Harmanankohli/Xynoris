@@ -22,6 +22,8 @@ flowchart TD
     Loop --> Recur["dp[i] = dp[i-1] + dp[i-2]"]
     Recur --> Loop
     Loop --> Result["Return dp[n]"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Climbing Stairs (Easy)

@@ -322,10 +322,18 @@ The model registry comes up when discussing **deployment governance**, **reprodu
 
 ## Common Follow-Up Questions
 
-1. **How is a model registry different from experiment tracking?** — Experiment tracking records every training run (hundreds of trials). The registry only contains promoted candidates (a handful of versions). Tracking is for R&D; the registry is for deployment governance.
-2. **How do you handle model dependencies?** — Store the environment (requirements.txt, container image) alongside the artifact. On load, recreate the exact environment. Some registries support dependency validation on registration.
-3. **How do you manage multiple models that depend on each other?** — Use a deployment manifest or pipeline that specifies which versions of which models to deploy together. Treat the manifest as a versioned artifact.
-4. **What happens to the registry when you roll back?** — Transition the current production version back to staging (or archived) and re-transition the previous version to production. The serving layer fetches the new production version.
+1. **How is a model registry different from experiment tracking?**
+
+   Experiment tracking records every training run (hundreds of trials). The registry only contains promoted candidates (a handful of versions). Tracking is for R&D; the registry is for deployment governance.
+2. **How do you handle model dependencies?**
+
+   Store the environment (requirements.txt, container image) alongside the artifact. On load, recreate the exact environment. Some registries support dependency validation on registration.
+3. **How do you manage multiple models that depend on each other?**
+
+   Use a deployment manifest or pipeline that specifies which versions of which models to deploy together. Treat the manifest as a versioned artifact.
+4. **What happens to the registry when you roll back?**
+
+   Transition the current production version back to staging (or archived) and re-transition the previous version to production. The serving layer fetches the new production version.
 
 ---
 

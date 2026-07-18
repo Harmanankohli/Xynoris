@@ -31,6 +31,8 @@ flowchart LR
     ODE --> Straight["Straight Trajectory"]
     Straight --> Sample["Generated Sample"]
     Note["5-10 Steps<br>(vs 1000 DDPM)"] -.-> ODE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Intuition
@@ -49,16 +51,19 @@ This matters because:
 Given data point $x_1$ (drawn from data distribution) and noise point $x_0$ (drawn from Gaussian), define the linear interpolation:
 
 $$z_t = (1 - t) x_0 + t x_1, \quad t \in [0, 1]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The target velocity is the direction from noise to data:
 
 $$v = x_1 - x_0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Train a neural network $v_\theta(z_t, t)$ to predict this velocity:
 
 $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -69,6 +74,7 @@ $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
 At generation time, start from pure noise $x_0 \sim \mathcal{N}(0, I)$ and solve the ODE:
 
 $$dx = v_\theta(x, t) dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Using Euler's method with step size $\Delta t = 1 / N$:

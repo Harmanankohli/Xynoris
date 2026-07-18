@@ -45,6 +45,8 @@ graph TD
     D1 --> E[Need Scalable Oversight]
     D2 --> E
     D3 --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Approaches

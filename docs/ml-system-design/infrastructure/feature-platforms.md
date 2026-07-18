@@ -92,6 +92,8 @@ graph TB
     OFFLINE --> TRAIN
     ONLINE --> SERVE
     REGISTRY --> EXPLORE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -260,10 +262,18 @@ Feature platforms come up when discussing **training-serving skew**, **ML platfo
 
 ## Common Follow-Up Questions
 
-1. **When do you NOT need a feature platform?** — Small teams with one model, features trivially recomputed, or when your serving system runs the same transform code as training.
-2. **How do you handle feature versioning?** — Version feature definitions, not data. When a definition changes, create a new feature name (`purchase_count_7d_v2`) so existing models are unaffected.
-3. **Batch vs. streaming — how do you decide?** — If the feature's business value requires freshness under 1 hour, use streaming. Otherwise, batch is simpler and cheaper.
-4. **How do you prevent feature store from becoming a bottleneck?** — Cache at the serving layer, use read replicas, and design for graceful degradation (serve defaults if store is slow).
+1. **When do you NOT need a feature platform?**
+
+   Small teams with one model, features trivially recomputed, or when your serving system runs the same transform code as training.
+2. **How do you handle feature versioning?**
+
+   Version feature definitions, not data. When a definition changes, create a new feature name (`purchase_count_7d_v2`) so existing models are unaffected.
+3. **Batch vs. streaming — how do you decide?**
+
+   If the feature's business value requires freshness under 1 hour, use streaming. Otherwise, batch is simpler and cheaper.
+4. **How do you prevent feature store from becoming a bottleneck?**
+
+   Cache at the serving layer, use read replicas, and design for graceful degradation (serve defaults if store is slow).
 
 ## Knowledge Check
 

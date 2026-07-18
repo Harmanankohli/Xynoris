@@ -138,6 +138,8 @@ graph TD
     style C2 fill:#fff9c4
     style C5 fill:#c8e6c9
     style C7 fill:#e3f2fd
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Data Privacy

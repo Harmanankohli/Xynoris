@@ -61,6 +61,8 @@ graph TD
 
     D --> D1[Fixing AI errors quickly]
     D --> D2[Identifying root causes]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **AI Fluency:**

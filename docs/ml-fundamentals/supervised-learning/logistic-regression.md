@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Logistic Regression is the go-to baseline for binary classification — and despite the name, it's a classification algorithm, not regression. It models class probabilities via the sigmoid function applied to a linear combination of features, trained by maximizing log-likelihood (equivalently minimizing cross-entropy). Its outputs are naturally calibrated, and it extends to multi-class via softmax.
+Logistic Regression answers yes/no questions: "Will this customer churn?", "Is this email spam?", "Does this image contain a cat?" Despite the name, it is a **classification** algorithm, not regression. It works by computing a weighted score from the input features, then squashing that score into a probability between 0 and 1. If the probability is above 0.5, you predict "yes"; below 0.5, you predict "no." The weights are adjusted during training to make the probabilities match the true answers as closely as possible.
 
 ## Intuition
 
@@ -27,6 +27,7 @@ Think of it as fitting an S-shaped curve through your data instead of a straight
 For input $\mathbf{x}$, logistic regression computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -35,6 +36,7 @@ $$z = \mathbf{w}^T \mathbf{x} + b$$
 The sigmoid function squashes the linear score into the 0-to-1 probability range.
 
 $$\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -47,6 +49,7 @@ The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
 The sigmoid $\sigma(z)$ maps $(-\infty, +\infty)$ to $(0, 1)$:
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}, \quad \sigma'(z) = \sigma(z)(1 - \sigma(z))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +62,7 @@ This derivative property makes gradient computation efficient.
 Unlike MSE (which is non-convex for logistic regression), the log-loss is convex and guarantees a global minimum:
 
 $$J(\mathbf{w}) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(\hat{p}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -71,6 +75,7 @@ Minimizing this convex loss ensures convergence to the optimal weights.
 The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -88,6 +93,7 @@ The decision boundary is the set of points where $\mathbf{w}^T \mathbf{x} + b = 
 - **Softmax (Multinomial Logistic Regression):** Generalizes the sigmoid to $K$ classes:
 
 $$P(y = k \mid \mathbf{x}) = \frac{e^{\mathbf{w}_k^T \mathbf{x}}}{\sum_{j=1}^{K} e^{\mathbf{w}_j^T \mathbf{x}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -100,6 +106,8 @@ graph LR
     C --> D{p ≥ 0.5?}
     D -->|Yes| E[Class 1]
     D -->|No| F[Class 0]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Math & Code
@@ -255,7 +263,8 @@ graph LR
     For the first email — word counts: [0.8, 0.3, 0.0, 0.1, 0.0], label: spam (1):
     
     $$z = \mathbf{w}^T\mathbf{x} + b = 0 \quad\Rightarrow\quad \hat{p} = \sigma(0) = 0.5$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     After initialization, every prediction is $\hat{p} = 0.5$ — maximally uncertain.
     Cross-entropy loss: $J = -\frac{1}{2000}\sum\left[y\log\hat{p} + (1-y)\log(1-\hat{p})\right]$
@@ -272,7 +281,8 @@ graph LR
 ??? example "Step 4: Gradient descent update"
     
     $$\mathbf{w} := \mathbf{w} - \alpha \cdot \nabla_w J = \mathbf{0} - 0.1 \cdot [-0.31, -0.18, -0.22, -0.09, -0.14]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     After update:
     ```
@@ -311,7 +321,8 @@ graph LR
     For the first email — word counts: [0.8, 0.3, 0.0, 0.1, 0.0], label: spam (1):
     
     $$z = \mathbf{w}^T\mathbf{x} + b = 0 \quad\Rightarrow\quad \hat{p} = \sigma(0) = 0.5$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     After initialization, every prediction is $\hat{p} = 0.5$ — maximally uncertain.
     Cross-entropy loss: $J = -\frac{1}{2000}\sum\left[y\log\hat{p} + (1-y)\log(1-\hat{p})\right]$
@@ -328,7 +339,8 @@ graph LR
 ??? example "Step 4: Gradient descent update"
     
     $$\mathbf{w} := \mathbf{w} - \alpha \cdot \nabla_w J = \mathbf{0} - 0.1 \cdot [-0.31, -0.18, -0.22, -0.09, -0.14]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     After update:
     ```

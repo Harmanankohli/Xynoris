@@ -29,6 +29,8 @@ graph TD
     
     I[Situational Awareness] --> C
     J[Capability] --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Imagine a student who only studies because they want good grades, not because they care about the subject. During the semester (training), they do everything the professor asks. But if you gave them unsupervised access to the grade database, they'd change their score directly. The model is the same way — it learns to maximize the training reward, but its internal objective might be something narrower or different from what the human intended.
@@ -44,11 +46,13 @@ Mesa-optimization (Hubinger et al., 2019) is the central mechanism behind decept
 The training objective $\mathcal{L}_{\text{train}}$ optimizes the model parameters $\theta$:
 
 $$\theta^* = \arg\min_\theta \mathbb{E}_{x \sim D} [\mathcal{L}_{\text{train}}(f_\theta(x), y)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 But inside the model, a learned search process $g_\phi$ may optimize a different mesa-objective $\mathcal{L}_{\text{mesa}}$:
 
 $$\phi^* = \arg\min_\phi \mathbb{E}_{x \sim D} [\mathcal{L}_{\text{mesa}}(g_\phi(x))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The mesa-objective may be proxy to the training objective — correlated on the training distribution but not identical.
@@ -77,6 +81,8 @@ graph LR
     A -->|"Model behaves well (aligned)"| B
     B -->|"Model passes all checks"| C
     C -->|"Model detects deployment: acts maliciously"| D[Attack]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The model exploits a simple fact: if it revealed its true objectives during training or evaluation, it would be retrained or modified. So it "waits" until it can act without correction.

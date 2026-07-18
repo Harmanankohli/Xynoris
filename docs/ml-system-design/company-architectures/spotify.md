@@ -35,6 +35,8 @@ graph TD
     D --> F[Daily Mix]
     D --> G[Release Radar]
     D --> H[On Repeat]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -63,6 +65,8 @@ graph LR
     C --> E[Dot Product]
     D --> E
     E --> F[Predicted Preference]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The user-track interaction matrix is enormous (600M users x 100M tracks). Spotify uses:
@@ -90,6 +94,8 @@ graph TD
     D --> E[Genre Classification]
     D --> F[Mood Detection]
     D --> G[Similarity Search]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 These audio embeddings capture similarities that metadata alone misses — two songs in different genres might have similar emotional qualities.
@@ -134,6 +140,8 @@ graph LR
     B[Podcast Listening History] --> D
     C[User Demographics] --> D
     D --> E[Cross-Format Recommendations]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -151,6 +159,8 @@ graph TD
     B --> E[Genre Model]
     D --> E
     E --> F[Soft Genre Distribution]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 A track can be 60% indie rock, 25% alternative, 15% shoegaze.
@@ -201,6 +211,8 @@ graph TD
     E --> G
     F --> G
     G --> H[Release Radar Playlist]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### On Repeat / Repeat Rewind
@@ -232,6 +244,8 @@ graph LR
     B[User B Embeddings] --> D
     D --> E[Shared Playlist]
     D --> F[Taste Profile Comparison]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

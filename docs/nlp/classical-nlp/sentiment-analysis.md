@@ -30,6 +30,8 @@ graph TD
     F --> I["Predicted polarity"]
     G --> I
     H --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -41,6 +43,7 @@ Lexicon methods use a pre-built dictionary of words with sentiment scores. VADER
 The compound score normalizes the sum of word intensities to [-1, 1]:
 
 $$ \text{compound} = \frac{\sum \text{valence}(w_i)}{\sqrt{\sum \text{valence}(w_i)^2 + \alpha}} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -53,6 +56,7 @@ Thresholds: compound > 0.05 → positive, < -0.05 → negative, else neutral.
 Convert text to TF-IDF features (unigrams and bigrams) and train a classifier:
 
 $$ P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \exp(\mathbf{w}_{c'} \cdot \mathbf{x})} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,9 +67,11 @@ $$ P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} 
 Fine-tune a pre-trained transformer like BERT by adding a classification head on top of the `[CLS]` token:
 
 $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$P(y | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ### Aspect-Based Sentiment Analysis (ABSA)
@@ -79,6 +85,7 @@ Instead of predicting overall sentiment, ABSA identifies sentiment toward specif
 Minimize cross-entropy between predicted sentiment probabilities and true labels:
 
 $$\mathcal{L} = -\sum_{c=1}^{C} y_c \log P(y=c | \mathbf{x})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -89,6 +96,7 @@ $$\mathcal{L} = -\sum_{c=1}^{C} y_c \log P(y=c | \mathbf{x})$$
 When one sentiment class dominates (e.g., 80% positive reviews), accuracy is misleading. Macro F1 treats all classes equally:
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} \frac{2 \cdot \text{TP}_c}{2 \cdot \text{TP}_c + \text{FP}_c + \text{FN}_c}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ## Code Implementation

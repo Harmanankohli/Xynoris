@@ -9,28 +9,46 @@ last_reviewed: 2026-07
 ## Topics Overview
 
 ```mermaid
-mindmap
-  root(("Cheat Sheets"))
-    ML Algorithms
-      Supervised
-      Unsupervised
-      Ensemble
-    Evaluation Metrics
-      Classification
-      Regression
-      Ranking
-    Deep Learning
-      Architectures
-      Activation Functions
-      Optimizers
-    System Design
-      Serving
-      Feature Stores
-      Monitoring
-    Python Patterns
-      NumPy
-      Pandas
-      PyTorch
+flowchart LR
+    ROOT["Cheat Sheets"]
+
+    subgraph SG0["ML Algorithms"]
+        N0_0["Supervised"]
+        N0_1["Unsupervised"]
+        N0_2["Ensemble"]
+    end
+
+    subgraph SG1["Evaluation Metrics"]
+        N1_0["Classification"]
+        N1_1["Regression"]
+        N1_2["Ranking"]
+    end
+
+    subgraph SG2["Deep Learning"]
+        N2_0["Architectures"]
+        N2_1["Activation Functions"]
+        N2_2["Optimizers"]
+    end
+
+    subgraph SG3["System Design"]
+        N3_0["Serving"]
+        N3_1["Feature Stores"]
+        N3_2["Monitoring"]
+    end
+
+    subgraph SG4["Python Patterns"]
+        N4_0["NumPy"]
+        N4_1["Pandas"]
+        N4_2["PyTorch"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Cheat Sheets

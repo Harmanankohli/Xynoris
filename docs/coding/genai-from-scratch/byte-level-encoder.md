@@ -40,6 +40,8 @@ flowchart LR
     Patches --> Pool["Mean Pool"]
     Pool --> MLP["Projection MLP"]
     MLP --> Embed["Fixed Embeddings"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Concepts
@@ -49,6 +51,7 @@ flowchart LR
 Compute the entropy of the local byte distribution around each position. For a window of context $w$:
 
 $$H(i) = -\sum_{b=0}^{255} p_i(b) \log_2 p_i(b)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_i(b)$ is the probability of byte value $b$ in the window centered at position $i$.
@@ -63,6 +66,7 @@ A high-entropy regions means the bytes are diverse (low predictability). Low ent
 The patch boundary detector looks for large changes in entropy:
 
 $$\Delta H(i) = |H(i) - H(i-1)|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This signals a transition between different byte distributions — exactly where BPE would place a token boundary.
@@ -74,7 +78,8 @@ When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This s
 
 Each patch is a sequence of bytes of variable length $l$. We need to encode it to a fixed-dimension $d$:
 
-$$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots, \text{byte\_embedding}(p_l)))$$
+$$\text{embedding} = \text{MLP}(\text{pool}(\text{byte embedding}(p_1), \ldots, \text{byte embedding}(p_l)))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.

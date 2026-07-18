@@ -172,6 +172,8 @@ graph TD
 
     style C fill:#f9f,stroke:#333
     style I fill:#ff9,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Handling Irregular Time Series
@@ -230,6 +232,8 @@ graph LR
 
     style A fill:#e1f5fe
     style G fill:#e8f5e8
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key NLP Challenges
@@ -302,6 +306,8 @@ graph TD
     style H fill:#c8e6c9
     style K fill:#fff9c4
     style L fill:#ffcdd2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Four CDS Exemption Criteria (21st Century Cures Act)
@@ -373,6 +379,8 @@ graph TB
     style EHR fill:#e3f2fd
     style MODEL fill:#f3e5f5
     style BPA fill:#e8f5e8
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Alert Fatigue Mitigation

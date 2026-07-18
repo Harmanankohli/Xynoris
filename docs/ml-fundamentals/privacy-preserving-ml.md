@@ -15,7 +15,7 @@ Machine learning models can memorize and leak training data. Privacy-preserving 
 
 ## TL;DR
 
-Differential privacy guarantees that no single training example significantly affects the model's output, bounded by $\varepsilon$ (privacy budget) and $\delta$ (failure probability). DP-SGD clips per-sample gradients and adds calibrated noise. Federated learning trains models across decentralized devices — each device trains locally and shares only model updates. Membership inference and model inversion attacks show that standard models leak private data. LLMs memorize training data verbatim, enabling extraction attacks. The privacy-utility tradeoff is real: smaller $\varepsilon$ means stronger privacy but lower accuracy.
+Standard ML models can inadvertently memorize and leak private training data. Two main defenses: **Differential Privacy (DP)** — add carefully calibrated random noise to the training process, guaranteeing that no single person's data has a measurable effect on the final model. Think of it as statistical plausible deniability: even if someone has your model's outputs, they can't determine whether any specific person was in the training data. **Federated Learning** — instead of sending all user data to a central server, keep data on each user's device and only share the weight updates (which encode much less private information). Large language models pose a specific risk: they sometimes memorize verbatim text from training data, meaning a user can extract private information by crafting the right prompt. Stronger privacy always comes with some accuracy cost — there is no free lunch.
 
 ## Intuition
 
@@ -30,6 +30,7 @@ Federated learning is like asking 1000 people to each compute a summary of their
 A mechanism $\mathcal{M}$ satisfies $(\varepsilon, \delta)$-differential privacy if for all neighboring datasets $D, D'$ (differing in one record) and all subsets $S$:
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -46,6 +47,8 @@ graph LR
     B --> C["Output with noise"]
     D["Dataset D' (one record different)"] --> B
     E["Outputs are nearly indistinguishable"] --> F["Privacy guaranteed"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### The Privacy-Utility Tradeoff
@@ -57,6 +60,8 @@ graph TD
     D["Larger ε → Less Privacy"] --> E["Less noise added"]
     E --> F["Higher model accuracy"]
     G["Choice depends on sensitivity of data and task requirements"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 No free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
@@ -66,14 +71,18 @@ No free lunch: stronger privacy guarantees require more noise, which degrades mo
 DP-SGD (Abadi et al., 2016) is the standard method for training neural networks with differential privacy:
 
 1. **Per-sample gradient clipping**: Clip each sample's gradient to have norm at most $C$:
+
 $$\tilde{g}_i = g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The idea is to stop any one data point from shouting louder than the rest. Each point contributes a gradient **gᵢ**, but a rare outlier could whisper (or rather, shout) so loudly it dominates the update. Clipping caps every gradient at volume **C**: when **‖gᵢ‖** exceeds **C**, the formula scales it down so no single voice overwhelms the choir. Without the cap, the noise we later add would have to be tuned to the loudest whisper and would drown out everyone else.
 
 2. **Gaussian noise addition**: Add noise to the average gradient:
+
 $$\tilde{g} = \frac{1}{B}\left(\sum_i \tilde{g}_i + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -98,6 +107,8 @@ graph TD
     E --> F
     F --> G["Server: Aggregate updates"]
     G --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **FedAvg** (Federated Averaging):
@@ -162,6 +173,7 @@ Large language models memorize training data verbatim. Carlini et al. (2021) sho
 This is the core definition — the probability of any output changes by at most a factor of $e^\varepsilon$ when you add or remove one record:
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -174,6 +186,7 @@ This ensures individual records have negligible influence on the output.
 To achieve DP, add Gaussian noise calibrated to the function's sensitivity. The noise standard deviation scales with sensitivity and the desired privacy level:
 
 $$\mathcal{M}(D) = f(D) + \mathcal{N}\left(0, \sigma^2 I\right), \quad \sigma = \frac{\Delta f \sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -186,6 +199,7 @@ where $\Delta f = \max_{D, D'} \|f(D) - f(D')\|_2$ is the L2 sensitivity.
 The DP-SGD gradient clips each per-sample gradient, averages them, and adds Gaussian noise to hide individual contributions:
 
 $$\tilde{g} = \frac{1}{B}\left(\sum_i g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right) + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -198,6 +212,7 @@ The clipping bounds each sample's influence, and the noise hides individual cont
 FedAvg averages model updates from all devices, weighted by their data fractions:
 
 $$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -41,6 +41,8 @@ graph LR
         B3 --> B4["Step 3<br/>90% unmasked"]
         B4 --> B5["All tokens<br/>fully revealed"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 AR generation is a sequential chain: you can't start the $n$th token until you've finished the $(n-1)$th. Diffusion is a refinement schedule: every token gets attention at every step.
@@ -50,6 +52,7 @@ AR generation is a sequential chain: you can't start the $n$th token until you'v
 The forward (corruption) process replaces tokens with a special `[MASK]` token. Let $\mathbf{x}_0$ be a sequence of $N$ tokens. At each continuous timestep $t \in [0, 1]$, we independently mask each token with probability $t$:
 
 $$q(x_{t,i} \mid x_{0,i}) = \begin{cases} \delta_{[\text{MASK}]} & \text{with prob } t \\ \delta_{x_{0,i}} & \text{with prob } 1-t \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The masking probability increases linearly with $t$. At $t=0$ nothing is masked; at $t=1$ everything is masked.
@@ -73,6 +76,7 @@ Read this as: for each position independently, flip a coin with weight $t$. If h
 The model $p_\theta$ takes a corrupted sequence $\mathbf{x}_t$ and timestep $t$, and predicts the original tokens at **masked positions only**. The loss is the cross-entropy averaged over masked positions:
 
 $$\mathcal{L}_{\text{mask}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0} \left[ \frac{1}{|\mathcal{M}_t|} \sum_{i \in \mathcal{M}_t} -\log p_\theta(x_{0,i} \mid \mathbf{x}_t, t) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{M}_t = \{ i \mid x_{t,i} = [\text{MASK}] \}$ is the set of masked positions at timestep $t$.
@@ -126,6 +130,8 @@ graph TD
 
     AR4 --> AR5["Total ~O(N² + N)"]
     DL4 --> DL5["Total ~O(D × N²)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### The Lineage at Interview Depth

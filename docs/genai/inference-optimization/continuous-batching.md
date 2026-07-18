@@ -109,6 +109,7 @@ These are fundamentally different computation phases:
 **Why decode is memory-bound:** Each decode step loads the full KV cache from HBM to compute attention, but only does a tiny matrix-vector multiplication. The arithmetic intensity (FLOPs / bytes loaded) is very low:
 
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -162,6 +163,8 @@ graph LR
     P1 -->|KV Cache Transfer| D2
     P2 -->|KV Cache Transfer| D3
     P2 -->|KV Cache Transfer| D4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Rationale:**
@@ -189,6 +192,7 @@ Orca introduced iteration-level scheduling and proved its impact:
 **Throughput (tokens/sec):**
 
 $$\text{Throughput} = \frac{\sum_{i=1}^{B} \text{tokens}_i}{\text{time per iteration}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 With continuous batching, $B$ (batch size) is dynamic and fills available GPU memory.
@@ -196,6 +200,7 @@ With continuous batching, $B$ (batch size) is dynamic and fills available GPU me
 **Static batching efficiency:**
 
 $$\eta_{\text{static}} = \frac{\text{avg sequence length}}{\text{max sequence length in batch}} \leq 1$$
+
 <!-- eli5-skip: notation restatement -->
 
 With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
@@ -203,6 +208,7 @@ With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 **Time to First Token (TTFT):**
 
 $$\text{TTFT} = \frac{P \cdot 2 \cdot \text{params}}{C_{\text{GPU}}} + \text{queueing delay}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $P$ is prompt length in tokens. Chunked prefill reduces the first term by processing $P$ in chunks.
@@ -212,7 +218,8 @@ where $P$ is prompt length in tokens. Chunked prefill reduces the first term by 
 
 **Decode throughput (memory-bound):**
 
-$$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num\_layers}}$$
+$$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num layers}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For a 70B model on A100-80GB:
@@ -317,10 +324,18 @@ outputs = llm.generate(
 
 ## Common Follow-Up Questions
 
-1. **How does continuous batching interact with KV cache?** — Each request maintains its own KV cache. When a request enters the batch, its KV cache is allocated. When it leaves, the cache is freed. vLLM's PagedAttention manages this efficiently.
-2. **Can you batch requests with different sampling parameters?** — Yes. Temperature, top-p, and top-k are applied per-request after the forward pass. The forward pass is parameter-agnostic.
-3. **What about prefix caching?** — If multiple requests share a prefix (e.g., system prompt), the KV cache for the shared prefix can be computed once and reused. This is a prefill optimization that works naturally with continuous batching.
-4. **How do you prevent starvation of long requests?** — Use priority scheduling with aging. Requests that wait too long get priority. Or cap the number of decode iterations a request can monopolize before yielding.
+1. **How does continuous batching interact with KV cache?**
+
+   Each request maintains its own KV cache. When a request enters the batch, its KV cache is allocated. When it leaves, the cache is freed. vLLM's PagedAttention manages this efficiently.
+2. **Can you batch requests with different sampling parameters?**
+
+   Yes. Temperature, top-p, and top-k are applied per-request after the forward pass. The forward pass is parameter-agnostic.
+3. **What about prefix caching?**
+
+   If multiple requests share a prefix (e.g., system prompt), the KV cache for the shared prefix can be computed once and reused. This is a prefill optimization that works naturally with continuous batching.
+4. **How do you prevent starvation of long requests?**
+
+   Use priority scheduling with aging. Requests that wait too long get priority. Or cap the number of decode iterations a request can monopolize before yielding.
 
 ## Common Mistakes
 

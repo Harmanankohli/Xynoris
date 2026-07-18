@@ -14,20 +14,32 @@ last_reviewed: 2026-07
 This section covers system design patterns for deploying Generative AI in production. These case studies focus on the infrastructure, platform, and engineering challenges of making LLMs reliable, scalable, and cost-effective — not the models themselves.
 
 ```mermaid
-mindmap
-  ((GenAI Production Systems))
-    Foundation Patterns
-      LLM Evaluation Pipeline
-      Guardrail System
-      Fine-Tuning Platform
-    Orchestration
-      Multi-Agent Orchestration
-      Agent Interoperability
-    Applications
-      Conversational AI
-      Semantic Data Pipeline
-      AI-Powered Search
-      Personalized AI Assistant
+flowchart LR
+    ROOT["GenAI Production Systems"]
+
+    subgraph SG0["Foundation Patterns"]
+        N0_0["LLM Evaluation Pipeline"]
+        N0_1["Guardrail System"]
+        N0_2["Fine-Tuning Platform"]
+    end
+
+    subgraph SG1["Orchestration"]
+        N1_0["Multi-Agent Orchestration"]
+        N1_1["Agent Interoperability"]
+    end
+
+    subgraph SG2["Applications"]
+        N2_0["Conversational AI"]
+        N2_1["Semantic Data Pipeline"]
+        N2_2["AI-Powered Search"]
+        N2_3["Personalized AI Assistant"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 GenAI production systems share common architectural concerns that differ fundamentally from traditional ML systems:
@@ -56,6 +68,8 @@ graph LR
     B --> D[Anthropic]
     B --> E[Self-hosted]
     B --> F[Cache Layer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Any system calling multiple LLM providers, or when you need centralized observability and cost control.
@@ -73,6 +87,8 @@ graph LR
     D --> E
     E --> F[LLM]
     F --> G[Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Knowledge-intensive tasks where the LLM needs current or domain-specific information.
@@ -91,6 +107,8 @@ graph TB
     F --> E
     E --> C
     C --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Complex tasks requiring multi-step reasoning, external tool use, or adaptive behavior.
@@ -107,6 +125,8 @@ graph LR
     C --> E[Output Guardrails]
     E -->|Pass| F[Response]
     E -->|Fail| G[Fallback]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Any user-facing LLM application. Non-negotiable for production.
@@ -125,6 +145,8 @@ graph LR
     E --> F{Gate}
     F -->|Pass| G[Deploy]
     F -->|Fail| H[Block]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Any system where quality matters. Start here — write evals before changing anything.

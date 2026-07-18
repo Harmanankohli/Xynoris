@@ -61,6 +61,8 @@ graph TD
 
     Q[Cost Tracker] --> R[Billing DB]
     S[Observability<br/>Metrics + Logs] --> T[Dashboard]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

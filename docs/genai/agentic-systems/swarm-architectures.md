@@ -49,6 +49,8 @@ flowchart LR
         E2["Colony converges on optimal route"]
         E3["Adapts to obstacles (new paths form)"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Swarm architectures for LLM agents apply the same principle: agents explore solution spaces in parallel, share findings through a common signal (votes, scores, shared memory), and converge on the best solutions through reinforcement of successful patterns.
@@ -77,6 +79,8 @@ flowchart TD
     MOVE --> CONV
     CONV -->|"not converged"| EVAL
     CONV -->|"converged"| BEST["Return global best solution"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **PSO for LLM agent configuration**:
@@ -189,6 +193,8 @@ flowchart TB
 
         REFINE --> ROUND2["Next swarm round<br/>(informed by top solutions)"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key design decisions**:
@@ -228,6 +234,8 @@ graph LR
     style COORD fill:#4CAF50
     style EMERG fill:#FFC107
     style CHAOS fill:#F44336
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The art of swarm design is tuning the autonomy level so the system operates in the emergent regime — productive unplanned coordination — without tipping into chaos.
@@ -361,15 +369,25 @@ A: Specialization — even without assigned roles, agents naturally specialize (
 
 ## Common Follow-Up Questions
 
-1. **How does swarm size affect performance?** — More agents increase solution diversity but also cost. The optimal size depends on the problem's complexity. Start with 5-8 agents. Diminishing returns set in after 15-20 agents for most LLM tasks.
+1. **How does swarm size affect performance?**
 
-2. **What's the difference between a swarm and an ensemble?** — An ensemble runs models independently and aggregates results (one-shot). A swarm has multiple rounds with information sharing between rounds — agents can build on each other's work. Ensembles are for prediction; swarms are for exploration and refinement.
+   More agents increase solution diversity but also cost. The optimal size depends on the problem's complexity. Start with 5-8 agents. Diminishing returns set in after 15-20 agents for most LLM tasks.
 
-3. **How do you handle agent conflicts in a swarm?** — Conflicts are productive — they indicate genuine uncertainty. The arena mechanism resolves conflicts through voting or scoring. If conflicts persist, escalate to a meta-agent that analyzes the disagreement and proposes a synthesis.
+2. **What's the difference between a swarm and an ensemble?**
 
-4. **Can swarms be combined with other patterns?** — Yes. A common hybrid: use a swarm to explore solutions in the first phase, then a supervisor to orchestrate execution of the best solution. Or use a swarm within each worker of a supervisor pattern.
+   An ensemble runs models independently and aggregates results (one-shot). A swarm has multiple rounds with information sharing between rounds — agents can build on each other's work. Ensembles are for prediction; swarms are for exploration and refinement.
 
-5. **What's the computational cost of a swarm?** — Cost = agents × rounds × per-agent cost. An 8-agent swarm with 3 rounds costs 24× a single LLM call. For expensive models, this adds up fast. Use smaller/cheaper models for exploration and larger models for refinement.
+3. **How do you handle agent conflicts in a swarm?**
+
+   Conflicts are productive — they indicate genuine uncertainty. The arena mechanism resolves conflicts through voting or scoring. If conflicts persist, escalate to a meta-agent that analyzes the disagreement and proposes a synthesis.
+
+4. **Can swarms be combined with other patterns?**
+
+   Yes. A common hybrid: use a swarm to explore solutions in the first phase, then a supervisor to orchestrate execution of the best solution. Or use a swarm within each worker of a supervisor pattern.
+
+5. **What's the computational cost of a swarm?**
+
+   Cost = agents × rounds × per-agent cost. An 8-agent swarm with 3 rounds costs 24× a single LLM call. For expensive models, this adds up fast. Use smaller/cheaper models for exploration and larger models for refinement.
 
 ---
 

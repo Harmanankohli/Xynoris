@@ -19,6 +19,8 @@ flowchart LR
     Rank --> Match["Match / Assignment"]
     Match --> Price["Pricing & Incentives"]
     Price --> Fulfill["Fulfillment"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Overview

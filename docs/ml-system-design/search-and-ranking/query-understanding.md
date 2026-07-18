@@ -49,6 +49,8 @@ graph LR
     L --> H
     M[Query Log DB] --> C
     M --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Intent Classification
@@ -239,6 +241,8 @@ graph TD
     E --> G["Price: $25-50, $50-100, $100-200..."]
     E --> H["Feature: Noise Cancelling 60, Mic 85..."]
     E --> I["Rating: 4+ stars 120, 3+ stars 180..."]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Dynamic Facet Generation
@@ -297,6 +301,8 @@ graph LR
     C --> E[Structured query]
     D --> E
     E --> F[Retrieval]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Cost-latency tradeoff**: Run the LLM path for only the top 10-20% most complex queries. Use a lightweight classifier (logistic regression on query length, OOV rate, ambiguity score) to route.

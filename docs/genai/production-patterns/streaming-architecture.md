@@ -134,6 +134,8 @@ flowchart TD
     I --> J[Feed Result Back]
     J --> C
     E -->|Error| K[Stream Error Event]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -143,6 +145,7 @@ flowchart TD
 **Time to first token (TTFT)** — the latency the user perceives before seeing any output:
 
 $$\text{TTFT} = t_{\text{network}} + t_{\text{queue}} + t_{\text{prefill}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $t_{\text{prefill}}$ is the time to process the prompt through the model. Streaming doesn't change TTFT for the *first* token — it changes how quickly subsequent tokens arrive.
@@ -150,18 +153,21 @@ where $t_{\text{prefill}}$ is the time to process the prompt through the model. 
 **Perceived latency** — without streaming, the user waits for the full response:
 
 $$\text{Perceived}_{\text{batch}} = \text{TTFT} + n \cdot t_{\text{token}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 With streaming, perceived latency is approximately:
 
 $$\text{Perceived}_{\text{stream}} = \text{TTFT} + k \cdot t_{\text{token}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $k \ll n$ — the user starts reading after the first few tokens arrive, even while the rest stream in.
 
 **Backpressure threshold** — when the producer (LLM) outpaces the consumer (client):
 
-$$\text{buffer\_size} > B_{\max} \implies \text{pause producer or drop tokens}$$
+$$\text{buffer size} > B_{\max} \implies \text{pause producer or drop tokens}$$
+
 <!-- eli5-skip: notation restatement -->
 
 ---
@@ -340,30 +346,44 @@ async def stream_with_tools(messages: list, tools: list):
 ## Interview Angle
 
 **Q: Why SSE over WebSockets for LLM streaming?**
+
 A: SSE is simpler, HTTP-native, auto-reconnects, and works through proxies/CDNs without upgrade negotiation. LLM streaming is unidirectional — the server pushes tokens, the client doesn't need to send data mid-stream. WebSockets add complexity for a capability (bidirectional) we don't need. Use WebSockets only if you need client-to-server mid-stream events (like interruption or real-time correction).
 
 **Q: How do you handle cancellation?**
+
 A: The client sends an abort signal (AbortController in JS, closing the connection). The server detects the disconnect and stops the LLM stream. With OpenAI, you can also cancel the underlying API request. Important: cancellation saves tokens and cost — always implement it.
 
 **Q: What about backpressure when the client is slow?**
+
 A: The server buffers tokens in an async queue. If the buffer fills (client can't keep up), the producer blocks until the consumer catches up. This prevents memory exhaustion. Set a reasonable buffer size (50-100 tokens) and a timeout to detect dead clients.
 
 **Q: How does streaming interact with retries?**
+
 A: You can't retry mid-stream transparently — the client has already seen partial output. Strategies: (1) buffer a small window before sending, allowing silent retry within the window; (2) send an error event and let the client request continuation from the last received token; (3) use idempotency keys to resume from a checkpoint.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Do you need HTTP/2 for SSE?** — No, SSE works over HTTP/1.1. HTTP/2 multiplexes streams over one connection, which is more efficient for concurrent streams, but not required.
+1. **Do you need HTTP/2 for SSE?**
 
-2. **How do you test streaming code?** — Mock the LLM stream with a deterministic async generator. Test token accumulation, error handling, cancellation, and timeout behavior. Don't rely on real API calls in tests.
+   No, SSE works over HTTP/1.1. HTTP/2 multiplexes streams over one connection, which is more efficient for concurrent streams, but not required.
 
-3. **What about token rate limiting?** — Implement server-side throttling — yield tokens at a fixed rate (e.g., 50 tokens/sec) even if the LLM generates faster. Prevents overwhelming slow clients and smooths the UX.
+2. **How do you test streaming code?**
 
-4. **Can you cache streamed responses?** — Yes, but only after the stream completes. Cache the full assembled response. You can also cache partial prefixes for prompt caching (see Caching Strategies).
+   Mock the LLM stream with a deterministic async generator. Test token accumulation, error handling, cancellation, and timeout behavior. Don't rely on real API calls in tests.
 
-5. **How do you handle markdown/code in streams?** — Use a streaming markdown renderer (like `react-markdown` with plugins) that handles incremental updates. For code blocks, wait for the closing ``` before syntax highlighting to avoid flicker.
+3. **What about token rate limiting?**
+
+   Implement server-side throttling — yield tokens at a fixed rate (e.g., 50 tokens/sec) even if the LLM generates faster. Prevents overwhelming slow clients and smooths the UX.
+
+4. **Can you cache streamed responses?**
+
+   Yes, but only after the stream completes. Cache the full assembled response. You can also cache partial prefixes for prompt caching (see Caching Strategies).
+
+5. **How do you handle markdown/code in streams?**
+
+   Use a streaming markdown renderer (like `react-markdown` with plugins) that handles incremental updates. For code blocks, wait for the closing ``` before syntax highlighting to avoid flicker.
 
 ---
 

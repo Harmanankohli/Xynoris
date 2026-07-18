@@ -103,6 +103,7 @@ To improve reliability:
 Win rate counts how often a response is preferred, with ties contributing half a win.
 
 $$W_A = \frac{\text{count}(A \text{ wins}) + 0.5 \cdot \text{count}(\text{tie})}{\text{count}(\text{total comparisons})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -115,6 +116,7 @@ This gives a clean 0-to-1 score representing how often model A beats model B in 
 Cohen's $\kappa$ measures agreement between two judges, correcting for the agreement that would happen by chance alone.
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -127,6 +129,7 @@ where $P_o$ is observed agreement and $P_e$ is expected agreement by chance. A $
 This debiasing technique averages win rates across both orderings to cancel out position preference bias.
 
 $$W_A^{\text{debiased}} = \frac{1}{2}\left(W_{A,\text{first}} + W_{A,\text{second}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -139,6 +142,7 @@ where $W_{A,\text{first}}$ is the win rate when A is shown first. Running compar
 Spearman's rank correlation measures how well the LLM judge's rankings agree with human rankings, based on rank differences.
 
 $$\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -275,15 +279,25 @@ def _aggregate_debiased(results):
 
 ## Common Follow-Up Questions
 
-1. **"Can the judge be the same model as the one being evaluated?"** — This introduces self-preference bias. The judge should be from a different model family when possible. If you must use the same model, be aware that it may over-rate its own style.
+1. **"Can the judge be the same model as the one being evaluated?"**
 
-2. **"How do you validate the judge?"** — Compute agreement with human ratings on a labeled subset (typically 100-200 examples). Use Cohen's $\kappa$ or Spearman correlation. If agreement is low ($\kappa < 0.4$), refine the rubric or switch judges.
+   This introduces self-preference bias. The judge should be from a different model family when possible. If you must use the same model, be aware that it may over-rate its own style.
 
-3. **"Is LLM-as-Judge adversarially robust?"** — No. Models can learn to game the judge by including format patterns (bullet points, bold text, confident tone) that trigger high scores without actual quality. Adversarial evaluation of the judge itself is an open research problem.
+2. **"How do you validate the judge?"**
 
-4. **"What about cost?"** — A single judge call costs $0.01-$0.10 depending on model and length. For large-scale evaluation, use a smaller judge model for filtering and reserve expensive judges for borderline cases. Alternatively, distill judge decisions into a cheaper scoring model.
+   Compute agreement with human ratings on a labeled subset (typically 100-200 examples). Use Cohen's $\kappa$ or Spearman correlation. If agreement is low ($\kappa < 0.4$), refine the rubric or switch judges.
 
-5. **"How does this compare to reward models?"** — Reward models (RLHF) are trained pointwise scorers optimized for a specific preference dataset. LLM-as-Judge is a general-purpose evaluator that requires no training. Reward models are faster and cheaper at inference but less flexible and domain-specific.
+3. **"Is LLM-as-Judge adversarially robust?"**
+
+   No. Models can learn to game the judge by including format patterns (bullet points, bold text, confident tone) that trigger high scores without actual quality. Adversarial evaluation of the judge itself is an open research problem.
+
+4. **"What about cost?"**
+
+   A single judge call costs $0.01-$0.10 depending on model and length. For large-scale evaluation, use a smaller judge model for filtering and reserve expensive judges for borderline cases. Alternatively, distill judge decisions into a cheaper scoring model.
+
+5. **"How does this compare to reward models?"**
+
+   Reward models (RLHF) are trained pointwise scorers optimized for a specific preference dataset. LLM-as-Judge is a general-purpose evaluator that requires no training. Reward models are faster and cheaper at inference but less flexible and domain-specific.
 
 ## Common Mistakes
 

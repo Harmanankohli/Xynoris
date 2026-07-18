@@ -36,6 +36,8 @@ graph TD
         → Process → Translate back"]
     H -.-> I["Bottleneck: translation
         quality for low-resource"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -71,6 +73,7 @@ Before multilingual transformers, cross-lingual transfer used aligned word embed
 The simplest approach: translate all input to English, run a monolingual model, translate output back:
 
 $$P(y \mid x_{\text{low}}) \approx P(y \mid \text{Translate}_{\text{EN} \to \text{low}}^{-1}(\text{Model}_{\text{EN}}(\text{Translate}_{\text{low} \to \text{EN}}(x_{\text{low}}))))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This works well when translation quality is high but creates a bottleneck: errors in translation cascade to the downstream task. For low-resource languages with poor translation quality, this approach underperforms cross-lingual transfer.
@@ -82,6 +85,7 @@ This works well when translation quality is high but creates a bottleneck: error
 Multilingual language models learn a joint embedding space through shared parameters and vocabulary. For two languages $L_1$ and $L_2$, the model learns a single encoder $f_\theta$ such that:
 
 $$f_\theta(x_{L_1}) \approx f_\theta(\text{Translate}_{L_2 \to L_1}(x_{L_2}))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Alignment happens via shared subword vocabulary and joint training — not explicit alignment loss.
@@ -91,6 +95,7 @@ Alignment happens via shared subword vocabulary and joint training — not expli
 XLM-R is trained with masked language modeling on concatenated data from all languages. For a multilingual corpus $\mathcal{C} = \{C_1, C_2, \dots, C_n\}$ from $n$ languages:
 
 $$\mathcal{L}_{\text{MLM}} = -\mathbb{E}_{x \in \mathcal{C}} \left[ \sum_{m \in \mathcal{M}(x)} \log P(x_m \mid x_{\setminus \mathcal{M}}) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $\mathcal{M}(x)$ is the set of masked positions (15% of tokens).
@@ -107,9 +112,11 @@ Where $\mathcal{M}(x)$ is the set of masked positions (15% of tokens).
 Fine-tune on a labeled dataset $\mathcal{D}_{\text{EN}} = \{(x_i, y_i)\}$ in English. The fine-tuned model is then evaluated on a target language $L_t$ without any labeled data in that language:
 
 $$\theta^* = \arg\max_\theta \mathbb{E}_{(x, y) \in \mathcal{D}_{\text{EN}}} \log P_\theta(y \mid x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$\text{Accuracy}_{L_t} = \mathbb{E}_{x \in \mathcal{D}_{L_t}} \left[ \mathds{1}\{\hat{y} = y\} \right] \quad \text{where} \quad \hat{y} = \arg\max P_{\theta^*}(y \mid x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The assumption: since $f_\theta$ was pre-trained on $L_t$, the fine-tuned representations for English transfer to $L_t$.

@@ -27,6 +27,8 @@ flowchart LR
     DB --> Result
     Result --> LLM
     LLM --> User
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -153,6 +155,8 @@ flowchart LR
     G --> H{More tools needed?}
     H -->|Yes| D
     H -->|No| C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -255,27 +259,40 @@ result = completion.choices[0].message.parsed
 ## Interview Angle
 
 **Q: How does function calling work under the hood?**
+
 A: The model is fine-tuned to output special tokens (e.g., `<tool_call>` ... `</tool_call>`) when it decides to invoke a tool. The JSON arguments are generated token-by-token with schema constraints. The runtime intercepts these tokens, executes the function, and feeds results back as a new message with role `tool`.
 
 **Q: What's the difference between tool use and RAG?**
+
 A: RAG retrieves documents and injects them as context — the model still generates the answer. Tool use delegates *computation* to an external function. RAG is for knowledge retrieval; tool use is for action execution. They're complementary.
 
 **Q: How do you prevent hallucinated tool calls?**
+
 A: Validate the function name against the registered tools list. Validate arguments against the JSON Schema. Use `strict: true` mode (OpenAI) to enforce schema compliance at the decoding level. Log and monitor for repeated invalid calls.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **What happens when a tool call fails?** — You pass the error back as the tool result. The model sees the error and can retry with different arguments or explain the failure to the user.
+1. **What happens when a tool call fails?**
 
-2. **Can the model call multiple tools in parallel?** — Yes, most APIs support parallel tool calls in a single response (multiple `tool_calls` objects). The runtime executes them concurrently and returns all results.
+   You pass the error back as the tool result. The model sees the error and can retry with different arguments or explain the failure to the user.
 
-3. **How do you handle tool calls that the model invents?** — Validate against registered tool names. Reject unknown tools. Use system prompts to constrain when tools should be used.
+2. **Can the model call multiple tools in parallel?**
 
-4. **What about token costs with many tools?** — Each tool definition consumes context window tokens. With 50+ tools, consider dynamic tool selection — use a lightweight classifier to pick relevant tools per query, or group tools into categories.
+   Yes, most APIs support parallel tool calls in a single response (multiple `tool_calls` objects). The runtime executes them concurrently and returns all results.
 
-5. **Streaming and tool calls?** — Tool calls are streamed as deltas. You accumulate the partial JSON, then execute once complete. Some libraries handle this automatically.
+3. **How do you handle tool calls that the model invents?**
+
+   Validate against registered tool names. Reject unknown tools. Use system prompts to constrain when tools should be used.
+
+4. **What about token costs with many tools?**
+
+   Each tool definition consumes context window tokens. With 50+ tools, consider dynamic tool selection — use a lightweight classifier to pick relevant tools per query, or group tools into categories.
+
+5. **Streaming and tool calls?**
+
+   Tool calls are streamed as deltas. You accumulate the partial JSON, then execute once complete. Some libraries handle this automatically.
 
 ---
 

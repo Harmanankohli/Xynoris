@@ -43,6 +43,8 @@ graph TD
     D --> D1[Performance Gaps by Language]
     D --> D2[Performance Gaps by Dialect]
     D --> D3[Refusal Rate Disparities]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Representational bias**: The model portrays groups in stereotypical or harmful ways. Example: generating "The doctor walked in. He..." when gender is unspecified.
@@ -90,6 +92,7 @@ Traditional fairness metrics from classification need adaptation for generative 
 **Counterfactual fairness:** Does the output change when demographic attributes are swapped?
 
 $$\text{CF}(x) = |P(y | x, \text{group}=A) - P(y | x, \text{group}=B)|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For LLMs: prompt the model with the same scenario but swap gender/race/age and measure output divergence.
@@ -100,6 +103,7 @@ For LLMs: prompt the model with the same scenario but swap gender/race/age and m
 **Demographic parity:** Equal positive outcome rates across groups.
 
 $$P(\hat{Y} = 1 | A = 0) = P(\hat{Y} = 1 | A = 1)$$
+
 <!-- eli5-skip: notation restatement -->
 
 For LLMs applied to classification tasks (sentiment, toxicity), check if positive/negative rates differ across demographic mentions.
@@ -107,6 +111,7 @@ For LLMs applied to classification tasks (sentiment, toxicity), check if positiv
 **Equalized odds:** Equal true positive and false positive rates across groups.
 
 $$P(\hat{Y} = 1 | Y = y, A = a) = P(\hat{Y} = 1 | Y = y, A = b) \quad \forall y, a, b$$
+
 <!-- eli5-skip: notation restatement -->
 
 ```python
@@ -152,7 +157,8 @@ Augmented: "The businesswoman called her husband."
 
 **Fairness-aware RLHF:** Include fairness criteria in the reward model's evaluation.
 
-$$r_{\text{fair}}(x, y) = r_{\text{helpful}}(x, y) - \lambda \cdot \text{bias\_score}(y)$$
+$$r_{\text{fair}}(x, y) = r_{\text{helpful}}(x, y) - \lambda \cdot \text{bias score}(y)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Debiasing fine-tuning:** Fine-tune on curated, balanced datasets that explicitly counteract stereotypes.
@@ -182,6 +188,8 @@ graph LR
     E --> F["English: Well-Debiased"]
     E --> G["Chinese: Moderate Bias"]
     E --> H["Low-Resource: High Bias"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key issues:**
@@ -295,10 +303,18 @@ class CounterfactualAugmenter:
 
 ## Common Follow-Up Questions
 
-1. **Can you make a model completely unbiased?** — No. Bias is inherent in the training data and the definition of "fair" is context-dependent. The goal is to reduce harmful biases and ensure the model doesn't systematically disadvantage any group.
-2. **How do you handle conflicting fairness metrics?** — Demographic parity, equalized odds, and counterfactual fairness can conflict. Choose based on the application: hiring needs equalized odds, content generation needs counterfactual fairness. Document the choice and its trade-offs.
-3. **What about bias in embeddings?** — Word embeddings encode gender, racial, and other biases (Bolukbasi et al., 2016). Debiasing embeddings helps but doesn't eliminate bias in downstream models. It's one layer of a multi-layer solution.
-4. **How does bias manifest differently in different languages?** — Gendered languages (Spanish, French) have inherent gender markers. Collectivist cultures have different stereotype structures. Safety training in English doesn't transfer. Each language needs its own bias evaluation.
+1. **Can you make a model completely unbiased?**
+
+   No. Bias is inherent in the training data and the definition of "fair" is context-dependent. The goal is to reduce harmful biases and ensure the model doesn't systematically disadvantage any group.
+2. **How do you handle conflicting fairness metrics?**
+
+   Demographic parity, equalized odds, and counterfactual fairness can conflict. Choose based on the application: hiring needs equalized odds, content generation needs counterfactual fairness. Document the choice and its trade-offs.
+3. **What about bias in embeddings?**
+
+   Word embeddings encode gender, racial, and other biases (Bolukbasi et al., 2016). Debiasing embeddings helps but doesn't eliminate bias in downstream models. It's one layer of a multi-layer solution.
+4. **How does bias manifest differently in different languages?**
+
+   Gendered languages (Spanish, French) have inherent gender markers. Collectivist cultures have different stereotype structures. Safety training in English doesn't transfer. Each language needs its own bias evaluation.
 
 ## Common Mistakes & Misconceptions
 

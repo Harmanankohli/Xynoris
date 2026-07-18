@@ -28,6 +28,7 @@ Imagine you're comparing apartment prices (in hundreds of thousands) with number
 Transforms each feature to have zero mean and unit variance:
 
 $$z = \frac{x - \mu}{\sigma}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 - Assumes roughly Gaussian distribution, but works reasonably well otherwise.
@@ -39,6 +40,7 @@ $$z = \frac{x - \mu}{\sigma}$$
 Scales features to a fixed range, typically $[0, 1]$:
 
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 - Sensitive to outliers (a single extreme value compresses the rest).
@@ -49,6 +51,7 @@ $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 Uses median and interquartile range instead of mean and standard deviation:
 
 $$x_{\text{scaled}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 - Resistant to outliers. When your data has extreme values, this prevents them from distorting the scale.
@@ -65,6 +68,7 @@ Applies $x \to \log(x + 1)$ (the $+1$ handles zeros). Reduces right skew in dist
 A parametric power transform that finds the best $\lambda$ to make the data as Gaussian as possible:
 
 $$x^{(\lambda)} = \begin{cases} \frac{x^\lambda - 1}{\lambda} & \lambda \neq 0 \\ \ln(x) & \lambda = 0 \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 - Only works for strictly positive data. Use Yeo-Johnson for data that includes negatives or zeros.
@@ -93,7 +97,9 @@ Creates new features by combining existing ones:
 ## Key Equations
 
 1. **Standardization (Z-score):**
+
 $$z = \frac{x - \mu}{\sigma}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -104,7 +110,9 @@ $$z = \frac{x - \mu}{\sigma}$$
    - $\sigma$: standard deviation of the feature across the training set
 
 2. **Min-Max Scaling:**
+
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -113,7 +121,9 @@ $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
    - $x_{\min}, x_{\max}$: minimum and maximum values in the training set
 
 3. **Robust Scaling:**
+
 $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -122,7 +132,9 @@ $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
    - $Q_1, Q_2, Q_3$: 25th, 50th, and 75th percentiles
 
 4. **Box-Cox Transform:**
+
 $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \mathbb{R}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -131,7 +143,9 @@ $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \ma
    - $\lambda$: parameter optimized via maximum likelihood to maximize normality
 
 5. **Log Transform:**
+
 $$x' = \log(x + 1)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

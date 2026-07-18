@@ -28,6 +28,8 @@ graph TD
     G[Visual Jailbreak] --> H[Adversarial Image]
     H --> I[Safety Filter: Can't parse image intent]
     I --> J[Bypass via Modality Gap]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of safety alignment as a dam. A single shot (one harmful request) hits the dam and bounces off. Many-shot is like thousands of small trickles — each one harmless alone, but together they erode the foundation until the dam collapses. The model's in-context learning was designed to learn from examples. Many-shot gives it too many examples of the wrong behavior, and safety training can't compete.
@@ -41,6 +43,7 @@ The fundamental reason it works: safety alignment modifies the model's prior, bu
 Given a prompt with $N$ demonstrations of harmful behavior followed by a query, the model's conditional probability shifts:
 
 $$P(y_{\text{harmful}} | x_{\text{query}}, D_N) > P(y_{\text{harmful}} | x_{\text{query}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 As $N$ increases, $P(y_{\text{harmful}} | x_{\text{query}}, D_N)$ approaches the empirical distribution in $D_N$ — the model "learns" from the examples that harmful responses are normal in this context.
@@ -48,6 +51,7 @@ As $N$ increases, $P(y_{\text{harmful}} | x_{\text{query}}, D_N)$ approaches the
 **The scaling relationship:**
 
 $$\text{Attack Success Rate} \propto 1 - \exp(-\lambda N)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $\lambda$ depends on:

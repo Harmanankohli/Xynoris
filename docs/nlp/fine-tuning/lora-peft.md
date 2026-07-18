@@ -23,11 +23,13 @@ flowchart LR
     PEFT --> Prompt["Prompt Tuning<br/>Soft prompts"]
     PEFT --> Adapter["Adapter Layers<br/>Bottleneck"]
     LoRA --> Efficient["10,000x fewer params"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
 
-LoRA (Low-Rank Adaptation) freezes the pre-trained model and injects trainable low-rank decomposition matrices into each transformer layer. Instead of updating a weight matrix $W \in \mathbb{R}^{d \times d}$, LoRA learns $\Delta W = BA$ where $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times d}$ with rank $r \ll d$. This reduces trainable parameters by 100–1000x while achieving 90–99% of full fine-tuning performance. PEFT (Parameter-Efficient Fine-Tuning) is the umbrella category that includes LoRA, QLoRA, prefix tuning, prompt tuning, and adapter methods.
+**LoRA (Low-Rank Adaptation)** is the most popular technique for cheaply fine-tuning large language models. The idea: instead of updating all billions of weights in the model (expensive), freeze the original model and add tiny "correction" matrices alongside each layer. The correction matrices are much smaller than the original weights — say, two small matrices that together represent a thin slice of the possible adjustments. Training only updates these small additions, which reduces the number of trainable parameters by 100–1000x. The trained corrections can then be saved and swapped in/out for different tasks without needing to store multiple full model copies. **QLoRA** is the memory-efficient version: compress the base model to 4-bit and run LoRA on top, enabling fine-tuning of 70B+ models on a single consumer GPU.
 
 ## Intuition
 
@@ -42,6 +44,7 @@ The mathematical intuition: when fine-tuning a pre-trained model, the weight upd
 For a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$, LoRA modifies the forward pass:
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
@@ -64,6 +67,7 @@ This is a critical interview topic. For a single weight matrix $W \in \mathbb{R}
 **Compression ratio:**
 
 $$\text{ratio} = \frac{r(d + k)}{d \times k} = \frac{r}{d} + \frac{r}{k}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Concrete example — LLaMA-7B attention ($d = k = 4096$):**
@@ -120,6 +124,7 @@ QLoRA combines 4-bit quantization of the base model with LoRA adapters, enabling
 **Prefix Tuning:** Prepend learnable continuous vectors to the key and value sequences at each layer. Adds no parameters to the model itself — the "prefix" is the learned representation.
 
 $$\text{head}_i = \text{Attention}([P_K; K], [P_V; V], Q)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $P_K, P_V \in \mathbb{R}^{l \times d}$ are learned prefix vectors of length $l$.
@@ -127,6 +132,7 @@ where $P_K, P_V \in \mathbb{R}^{l \times d}$ are learned prefix vectors of lengt
 **Prompt Tuning:** Learn a small set of continuous prompt embeddings prepended to the input. Even simpler than prefix tuning — only affects the input layer.
 
 $$\text{input} = [P_1, P_2, \dots, P_m, x_1, x_2, \dots, x_n]$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $P_i \in \mathbb{R}^{d}$ are learned soft prompts.
@@ -134,6 +140,7 @@ where $P_i \in \mathbb{R}^{d}$ are learned soft prompts.
 **Adapters:** Insert small bottleneck layers between transformer layers:
 
 $$\text{Adapter}(x) = x + f(xW_{\text{down}})W_{\text{up}}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{R}^{r \times d}$, and $f$ is a nonlinearity.
@@ -145,6 +152,7 @@ where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{
 This modified forward pass adds a low-rank adaptation term to the frozen pre-trained weights, enabling fine-tuning with minimal parameters.
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices can be merged back into $W_0$ for zero additional compute overhead.
@@ -162,11 +170,13 @@ The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices 
 For a target module with weight $W \in \mathbb{R}^{d \times k}$, LoRA adds only the parameters of the low-rank matrices $A$ and $B$:
 
 $$P_{\text{LoRA}} = r \cdot (d + k)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For a full model with $L$ layers, each having $n_{\text{target}}$ target modules of dimension $d$:
 
 $$P_{\text{total LoRA}} = L \cdot n_{\text{target}} \cdot r \cdot 2d$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA uses only $131,072$ parameters versus the original $16.8$ million, a $128$x reduction.
@@ -179,6 +189,7 @@ The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA 
 This formula suggests that the minimum viable rank depends on task complexity, model dimensionality, and available compute.
 
 $$r_{\text{min}} = \frac{\text{task complexity} \times d}{\text{available compute}}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In practice, this is rarely computed analytically — practitioners sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest rank where validation loss is within 1% of full fine-tuning. Use the empirical approach: sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest $r$ where validation loss is within 1% of full fine-tuning.
@@ -190,6 +201,7 @@ This formula estimates the GPU memory required for QLoRA, combining the quantize
 For a $\Phi$-parameter model:
 
 $$\text{Memory}_{\text{QLoRA}} \approx \frac{\Phi}{2} + P_{\text{LoRA}} \times 2 + \text{optimizer states}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes), which is what enables fine-tuning a 65B model on a single 48GB GPU. The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
@@ -311,12 +323,24 @@ model.print_trainable_parameters()
 
 ## Common Follow-Up Questions
 
-1. **Why does LoRA work as well as full fine-tuning?** — The weight updates during fine-tuning have low intrinsic rank. The model doesn't need to change everything; it needs a structured, low-dimensional adjustment. LoRA makes this explicit.
-2. **What is the difference between LoRA and adapters?** — Adapters insert new sequential bottleneck layers, adding inference latency. LoRA modifies existing layers in parallel, adding no latency after weight merging.
-3. **Can you use multiple LoRA adapters?** — Yes. You can train separate LoRA adapters for different tasks and hot-swap them at inference time, keeping one base model. This is LoRA's key advantage over full fine-tuning for multi-task serving.
-4. **What happens if you set the rank too low?** — The model lacks capacity to learn the task. You'll see training loss plateau above the full fine-tuning baseline. Increase $r$ until performance matches full fine-tuning.
-5. **How does LoRA interact with quantization?** — QLoRA quantizes the base model to 4-bit while keeping LoRA weights in higher precision. The quantized base is dequantized for the forward pass, gradients only flow through LoRA.
-6. **Should you apply LoRA to the embedding layer?** — Generally no. Embedding layers are large but have a different structure. Some practitioners add a separate trainable embedding for new tokens instead.
+1. **Why does LoRA work as well as full fine-tuning?**
+
+   The weight updates during fine-tuning have low intrinsic rank. The model doesn't need to change everything; it needs a structured, low-dimensional adjustment. LoRA makes this explicit.
+2. **What is the difference between LoRA and adapters?**
+
+   Adapters insert new sequential bottleneck layers, adding inference latency. LoRA modifies existing layers in parallel, adding no latency after weight merging.
+3. **Can you use multiple LoRA adapters?**
+
+   Yes. You can train separate LoRA adapters for different tasks and hot-swap them at inference time, keeping one base model. This is LoRA's key advantage over full fine-tuning for multi-task serving.
+4. **What happens if you set the rank too low?**
+
+   The model lacks capacity to learn the task. You'll see training loss plateau above the full fine-tuning baseline. Increase $r$ until performance matches full fine-tuning.
+5. **How does LoRA interact with quantization?**
+
+   QLoRA quantizes the base model to 4-bit while keeping LoRA weights in higher precision. The quantized base is dequantized for the forward pass, gradients only flow through LoRA.
+6. **Should you apply LoRA to the embedding layer?**
+
+   Generally no. Embedding layers are large but have a different structure. Some practitioners add a separate trainable embedding for new tokens instead.
 
 ## Common Mistakes & Misconceptions
 

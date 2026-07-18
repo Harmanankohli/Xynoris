@@ -77,6 +77,8 @@ graph TB
     HARD[Ground Truth Labels] --> STUDENT[Small Student Model]
     SOFT --> STUDENT
     STUDENT --> OUTPUT[Student Output<br/>92% accuracy<br/>10x smaller]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Distillation Type | Description | Example |
@@ -157,6 +159,8 @@ graph TB
     UPDATE1 -->|upload gradients| SERVER
     UPDATE2 -->|upload gradients| SERVER
     UPDATE3 -->|upload gradients| SERVER
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Challenge | Solution |
@@ -226,6 +230,8 @@ graph TB
     COLLECT --> ANALYZE[Analysis]
     ANALYZE --> DECIDE{Winner?}
     DECIDE -->|v2| ROLLOUT[Rollout v2 to all]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Challenges: devices may be offline, metrics arrive delayed, and you cannot instantly switch models on all devices.
@@ -255,6 +261,8 @@ graph LR
     PCC -->|process| MODEL[Larger Model]
     MODEL -->|encrypted response| DEVICE
     PCC -.->|no data retention| AUDIT[Audit Log]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Property | Implementation |
@@ -310,10 +318,18 @@ Edge ML comes up when discussing **latency-sensitive applications**, **privacy-p
 
 ## Common Follow-Up Questions
 
-1. **How do you decide what to run on-device vs. cloud?** — Run on-device if latency < 10ms is needed, data is sensitive, or offline capability is required. Use cloud for complex models, batch processing, or when on-device accuracy is insufficient.
-2. **What is the most effective compression technique?** — Quantization (INT8) for the best size/accuracy trade-off. For LLMs, GPTQ/AWQ INT4 quantization.
-3. **How do you update models on millions of devices?** — Staged rollout (1% → 10% → 100%), monitor crash rates and quality metrics, support rollback.
-4. **Can you fine-tune on-device?** — Yes, but only the last layers or adapter layers. Full fine-tuning is too expensive for mobile hardware.
+1. **How do you decide what to run on-device vs. cloud?**
+
+   Run on-device if latency < 10ms is needed, data is sensitive, or offline capability is required. Use cloud for complex models, batch processing, or when on-device accuracy is insufficient.
+2. **What is the most effective compression technique?**
+
+   Quantization (INT8) for the best size/accuracy trade-off. For LLMs, GPTQ/AWQ INT4 quantization.
+3. **How do you update models on millions of devices?**
+
+   Staged rollout (1% → 10% → 100%), monitor crash rates and quality metrics, support rollback.
+4. **Can you fine-tune on-device?**
+
+   Yes, but only the last layers or adapter layers. Full fine-tuning is too expensive for mobile hardware.
 
 ## Knowledge Check
 

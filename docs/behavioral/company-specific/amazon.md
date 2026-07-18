@@ -20,16 +20,35 @@ Amazon's behavioral interview is the most structured of any big tech company. Ev
 ## Core Leadership Principles
 
 ```mermaid
-mindmap
-  root(("Amazon LPs"))
-    Customer Obsession
-    Ownership
-    Bias for Action
-    Dive Deep
-    Earn Trust
-    Have Backbone
-    Deliver Results
-    Learn and Be Curious
+flowchart LR
+    ROOT["Amazon LPs"]
+
+    SG0["Customer Obsession"]
+
+    SG1["Ownership"]
+
+    SG2["Bias for Action"]
+
+    SG3["Dive Deep"]
+
+    SG4["Earn Trust"]
+
+    SG5["Have Backbone"]
+
+    SG6["Deliver Results"]
+
+    SG7["Learn and Be Curious"]
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+    ROOT --> SG7
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Amazon Looks For

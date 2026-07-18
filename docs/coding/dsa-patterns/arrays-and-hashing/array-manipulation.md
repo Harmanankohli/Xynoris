@@ -21,6 +21,8 @@ flowchart TD
     Input["nums[]"] --> Left["Left Pass:\nresult[i] = product of nums[0..i-1]"]
     Left --> Right["Right Pass:\nMultiply by product of nums[i+1..n-1]"]
     Right --> Return["Return result"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 6. Product of Array Except Self (Medium)

@@ -50,6 +50,8 @@ graph LR
     
     K --> Q[Real-Time<br/>Feature Updates]
     Q --> M
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -298,7 +300,9 @@ Ad request (10B+ /day ≈ 120K QPS peak)
         G --> H[CTR Head<br/>Sigmoid]
         G --> I[Conversion Head]
         G --> J[Engagement Head]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     Primary model is DCN-V2 (~100M params, 10M embedding entries). Cross network learns explicit polynomial feature interactions up to order 4; deep network captures higher-order patterns. Multi-task heads share the bottom layers. Trained on 300B examples across 32 A100 GPUs with Adam optimizer. Retrained daily with incremental fine-tuning. Calibration via temperature scaling post-inference.
 

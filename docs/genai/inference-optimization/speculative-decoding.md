@@ -21,7 +21,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Speculative decoding accelerates autoregressive generation by using a cheap **draft model** to propose $k$ tokens in one shot, then verifying all $k$ against the expensive **target model** in a single forward pass. A clever acceptance/rejection sampling scheme guarantees the output distribution is *exactly* the same as if the target model had generated every token autoregressively — no quality loss. The speedup comes from the fact that verifying $k$ tokens costs roughly the same compute as generating one, because the target model processes all $k$ positions in parallel. The technique is most effective when the draft model's predictions agree with the target model frequently (high acceptance rate), and can *hurt* throughput when the draft is a poor match.
+**Speculative decoding** is a clever trick to make large language models generate text faster. LLMs generate tokens one at a time, and the big model (which produces the best quality) is slow. The trick: use a small, fast model to draft several tokens at once, then have the big model verify them all in a single pass (which is fast because checking is parallelizable, unlike generating). If the small model's drafts agree with what the big model would have generated, accept them — you've generated multiple tokens for the cost of one. If they disagree, reject them and fall back to the big model. Crucially, the math works out so that the final output is statistically identical to having the big model generate every token — no quality loss. This typically gives 2–3x speedup when the small and large models agree frequently.
 
 ## Intuition
 
@@ -51,6 +51,8 @@ flowchart LR
         R1["x₁, x₂, x₃'\n(+ original x₄..)"]
     end
     Draft --> Verify --> Result
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Draft-Verify Loop Detail
@@ -82,11 +84,13 @@ sequenceDiagram
 **Proof sketch (intuition level)**: For a single position, the probability that the draft token $x$ is accepted is:
 
 $$P(\text{accept } x) = \min\left(1, \frac{p(x)}{q(x)}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The joint probability that the draft proposes $x$ AND we accept it is:
 
 $$q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) = \min(q(x), p(x))$$
+
 <!-- eli5-skip: notation restatement -->
 
 This is exactly $p(x)$ truncated at $q(x)$. The "leftover" probability mass $p(x) - \min(q(x), p(x))$ is captured by the resampling step on rejection. Together, these two components reconstruct $p(x)$ exactly.
@@ -94,6 +98,7 @@ This is exactly $p(x)$ truncated at $q(x)$. The "leftover" probability mass $p(x
 Formally, the probability of outputting token $x$ is:
 
 $$P(\text{output } x) = \min(q(x), p(x)) + \left(1 - \sum_{x'} \min(q(x'), p(x'))\right) \cdot \frac{p(x) - \min(q(x), p(x))}{1 - \sum_{x'} \min(q(x'), p(x'))} = p(x)$$
+
 <!-- eli5-skip: notation restatement -->
 
 This holds position-by-position (with conditioning on previously accepted tokens), so the full joint distribution over the accepted sequence matches the target model exactly.
@@ -126,6 +131,7 @@ This means the marginal cost of verifying $k$ tokens is roughly the same as gene
 The effective speedup of speculative decoding depends on the acceptance rate $\alpha$ (probability that a draft token is accepted):
 
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -147,6 +153,8 @@ graph LR
     B --> G["Large speedup (2-3×)"]
     D --> H["Modest speedup (1.2-1.5×)"]
     F --> I["Negative speedup — hurts"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Interaction with Batching
@@ -162,18 +170,24 @@ In practice, serving frameworks like vLLM implement speculative decoding at the 
 ## Key Equations
 
 **Acceptance probability**:
+
 $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<i})}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A junior typist (**draft model**) rushes through a sentence and hands it to a senior editor (**target model**). The editor compares each word to what they would have written. If the junior's word is the same, it stays. If it is different, the editor **rejects** it and writes their own. The acceptance probability says: the more the junior's guess matches the editor's, the more words you keep — and the fewer times the editor has to type from scratch.
 
 **Resampling distribution on rejection**:
+
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Expected accepted tokens per round**:
+
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

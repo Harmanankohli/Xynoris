@@ -62,6 +62,7 @@ Think of prompting like giving instructions to a highly capable but literal-mind
 Few-shot prompting implements **in-context learning** (ICL): given a prompt with examples $\{(x_1, y_1), \ldots, (x_k, y_k)\}$ and a query $x_{k+1}$, the model computes:
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1})$$
+
 <!-- eli5-skip: notation restatement -->
 
 This is conditioning on the entire context — no gradient updates occur. The model effectively performs implicit Bayesian inference over task hypotheses consistent with the demonstrations.
@@ -69,6 +70,7 @@ This is conditioning on the entire context — no gradient updates occur. The mo
 For zero-shot, this simplifies to:
 
 $$P(y \mid \text{instruction}, x)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The "instruction" here is the natural language task description that replaces explicit examples.

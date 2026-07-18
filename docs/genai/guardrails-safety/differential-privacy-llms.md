@@ -13,7 +13,7 @@ DP-SGD for language model training, privacy-utility tradeoffs, and differential 
 
 ## TL;DR
 
-Differential privacy (DP) provides a mathematical guarantee that the inclusion or exclusion of any single training example does not significantly change the model's outputs. For LLMs, this is achieved through DP-SGD (Differentially Private Stochastic Gradient Descent): clip each per-example gradient to a maximum norm, add calibrated noise, then update. The privacy guarantee is measured by $\epsilon$ (epsilon) — lower values mean stronger privacy. The central challenge for LLMs: DP-SGD requires per-example gradients, which are memory-intensive (O(batch_size × model_size) instead of O(model_size)), and the added noise degrades model quality dramatically. At $\epsilon < 8$, most LLMs lose significant capability. This creates a privacy-utility trade-off that is far steeper for LLMs than for smaller models.
+**Differential privacy** gives a provable, mathematical guarantee: any single person's data can't significantly affect the trained model's outputs. The mechanism for LLMs is DP-SGD: limit how much any one training example can influence each weight update, then add random noise to blur the remaining influence. The strength of the guarantee is controlled by a parameter (epsilon): lower epsilon means stronger privacy but worse model quality. The challenge for large language models: the amount of noise required for strong privacy degrades the model so severely that most LLMs are basically unusable with strict privacy settings. The technique also requires far more GPU memory than normal training. This creates a very steep tradeoff — strong privacy nearly always means a substantially less capable model for LLMs specifically, more than for smaller classification models.
 
 ## Intuition
 
@@ -31,6 +31,8 @@ graph TD
     end
     
     H[Privacy Budget epsilon] --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of differential privacy like a pollster who promises not to reveal any individual's vote. They can tell you the election result with high accuracy, but you can't figure out how any specific person voted. DP-SGD works the same way: it tells the model general patterns from the training data while mathematically bounding how much any individual example can influence the final model.
@@ -46,6 +48,7 @@ DP-SGD modifies standard SGD in two ways: gradient clipping and noise addition.
 **Standard SGD update:**
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **DP-SGD update:**
@@ -55,16 +58,19 @@ $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\thet
 2. **Clip each gradient to maximum norm $C$:**
 
 $$\bar{g}_i = \frac{\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)}{\max\left(1, \frac{\|\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)\|_2}{C}\right)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 3. **Average clipped gradients and add Gaussian noise:**
 
 $$\tilde{g} = \frac{1}{B} \sum_{i=1}^{B} \bar{g}_i + \mathcal{N}(0, \sigma^2 C^2 \mathbb{I})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. **Update parameters:**
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \tilde{g}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -81,11 +87,13 @@ $$\theta_{t+1} = \theta_t - \eta_t \cdot \tilde{g}$$
 The privacy guarantee is tracked using Rényi Differential Privacy (RDP) or privacy loss distributions:
 
 $$\epsilon(\delta) = \text{Privacy Loss}(\text{mechanism}, \delta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For a DP-SGD run with $T$ steps, noise scale $\sigma$, and sampling rate $q = B/N$:
 
 $$\epsilon \approx q \cdot \sqrt{T \cdot \log(1/\delta)} / \sigma$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Parameter | Effect on Privacy | Effect on Utility |
@@ -288,6 +296,7 @@ The practical trade-off for LLMs:
 The trade-off equation for LLMs:
 
 $$\text{Quality Loss} \propto \frac{\text{Model Capacity}}{\epsilon \cdot \sqrt{\text{Data Size}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Larger models need either more data or more privacy budget to maintain quality.

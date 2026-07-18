@@ -20,28 +20,46 @@ Startup behavioral interviews are fundamentally different from big tech. There's
 ## Core Values
 
 ```mermaid
-mindmap
-  root(("Startup Values"))
-    Ownership Mentality
-      Founder mindset
-      Proactive
-      No task too small
-    Speed
-      Ship fast
-      v0 quickly
-      Iterate
-    Ambiguity
-      No spec
-      Define problems
-      Adapt
-    Generalist
-      ML + backend
-      Infrastructure
-      Customer
-    Scrappiness
-      80-20 rule
-      Resourceful
-      Creative
+flowchart LR
+    ROOT["Startup Values"]
+
+    subgraph SG0["Ownership Mentality"]
+        N0_0["Founder mindset"]
+        N0_1["Proactive"]
+        N0_2["No task too small"]
+    end
+
+    subgraph SG1["Speed"]
+        N1_0["Ship fast"]
+        N1_1["v0 quickly"]
+        N1_2["Iterate"]
+    end
+
+    subgraph SG2["Ambiguity"]
+        N2_0["No spec"]
+        N2_1["Define problems"]
+        N2_2["Adapt"]
+    end
+
+    subgraph SG3["Generalist"]
+        N3_0["ML + backend"]
+        N3_1["Infrastructure"]
+        N3_2["Customer"]
+    end
+
+    subgraph SG4["Scrappiness"]
+        N4_0["80-20 rule"]
+        N4_1["Resourceful"]
+        N4_2["Creative"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Startups Look For

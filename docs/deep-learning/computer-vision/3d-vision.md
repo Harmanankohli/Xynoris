@@ -27,6 +27,7 @@ Traditional 3D reconstruction (SfM, MVS) uses feature matching across multiple v
 NeRF represents a scene as a continuous function $F_\theta$ mapping a 5D coordinate to color $\mathbf{c}$ and density $\sigma$:
 
 $$F_\theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{x} = (x, y, z)$ is the 3D position and $\mathbf{d} = (\theta, \phi)$ is the viewing direction.
@@ -34,6 +35,7 @@ where $\mathbf{x} = (x, y, z)$ is the 3D position and $\mathbf{d} = (\theta, \ph
 For a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$, the expected color is computed via volumetric rendering:
 
 $$C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \cdot \sigma(\mathbf{r}(t)) \cdot \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right)$ is the accumulated transmittance along the ray.
@@ -58,6 +60,7 @@ Read this as: march along the ray from the near plane $t_n$ to the far plane $t_
 3D Gaussian Splatting represents the scene as a set of 3D Gaussians. Each Gaussian is defined by its mean $\mu$ (position) and covariance matrix $\Sigma$ (shape, orientation, scale):
 
 $$G(\mathbf{x}) = e^{-\frac{1}{2}(\mathbf{x} - \mu)^T \Sigma^{-1} (\mathbf{x} - \mu)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each Gaussian also has an opacity $\alpha$ and spherical harmonic coefficients for view-dependent color.
@@ -65,6 +68,7 @@ Each Gaussian also has an opacity $\alpha$ and spherical harmonic coefficients f
 The covariance matrix is decomposed for optimization as:
 
 $$\Sigma = R S S^T R^T$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $R$ is a rotation matrix (parameterized as a quaternion) and $S$ is a diagonal scaling matrix.
@@ -95,6 +99,7 @@ Key innovations:
 3. **Rendering:** For a given view, project all Gaussians to 2D (using a differentiable rasterizer), sort by depth, and alpha-composite front-to-back using:
 
 $$C = \sum_{i=1}^{N} \mathbf{c}_i \alpha_i T_i, \quad T_i = \prod_{j=1}^{i-1} (1 - \alpha_j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ### NeRF vs. Gaussian Splatting

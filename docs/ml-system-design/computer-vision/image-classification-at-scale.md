@@ -68,6 +68,8 @@ flowchart TB
     end
 
     M --> R[Product Catalog / PACS]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Model Selection
@@ -103,6 +105,8 @@ flowchart TD
     D -->|No| F{Domain shift<br/>from ImageNet?}
     F -->|Small| G[EfficientNet-B4<br/>+ transfer learning]
     F -->|Large| H[DINOv2 / CLIP<br/>self-supervised features]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Transfer Learning
@@ -228,6 +232,8 @@ flowchart LR
     E & F --> G[Labeled Data]
     G --> H[Model Retraining]
     H --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Sampling Strategies
@@ -263,6 +269,8 @@ flowchart LR
     C --> E[Confidence Score]
     D & E --> F[Radiologist Review UI<br/>show heatmap + prediction]
     F --> G[Diagnosis Report]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Evaluation

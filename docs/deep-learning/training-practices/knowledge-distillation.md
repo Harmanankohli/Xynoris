@@ -15,7 +15,7 @@ Knowledge distillation transfers the "knowledge" of a large, accurate model (tea
 
 ## TL;DR
 
-Distillation is a primary strategy for reducing serving costs — a 7B student that captures 80% of a 70B teacher's capability at 10× lower cost is often the right production choice. Classic knowledge distillation (Hinton et al., 2015) trains a student model to match the teacher's softened outputs, using a temperature-scaled softmax to reveal inter-class relationships ("dark knowledge"). The student loss combines cross-entropy on hard labels with KL divergence on the teacher's softened distribution. Beyond logit matching, feature and attention distillation transfer intermediate representations. In the LLM era, distillation takes new forms: SFT on teacher-generated outputs, on-policy sequence-level distillation, and logit-level distillation for proprietary models.
+**Knowledge distillation** is how you take a large, expensive model and compress its knowledge into a smaller, cheaper one. The large model is the "teacher"; the small model is the "student." Instead of just training the student on the raw data labels (which gives little signal), you train it to mimic the teacher's full output — including how confident the teacher is across all possible classes. A teacher saying "90% cat, 8% dog, 2% fox" is much more informative than just "cat" — it tells the student about the relationships between categories. The student learns to replicate that nuanced distribution, not just the final answer. The result: a small model that behaves much more like the big model than if you had trained the small model from scratch on the same data.
 
 ## Intuition
 
@@ -30,6 +30,7 @@ Temperature scaling amplifies these soft probabilities. At temperature $T=1$, th
 The student is trained with a combined loss:
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -56,6 +57,8 @@ graph LR
     G --> I
     F --> J["Combined Loss (α·CE + (1-α)·T²·KL)"]
     I --> J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Temperature Scaling
@@ -63,6 +66,7 @@ graph LR
 The softmax with temperature:
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -80,6 +84,7 @@ Typical values: $T \in [3, 20]$. Higher $T$ reveals more inter-class structure b
 Instead of matching only the final logits, match intermediate representations:
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|f_l^{\text{student}}(x) - g_l(f_l^{\text{teacher}}(x))\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -94,6 +99,7 @@ where $g_l$ is an adaptation layer (linear projection) to align dimensions betwe
 Transfer the teacher's attention patterns:
 
 $$\mathcal{L}_{\text{attn}} = \sum_l \|A_l^{\text{student}} - A_l^{\text{teacher}}\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -132,6 +138,8 @@ graph TD
     D --> D3["Avoids distribution shift"]
     E --> E1[DPO/KTO with teacher as preference]
     E --> E2["Aligns student to teacher behavior"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **SFT on teacher outputs**: Generate responses from the teacher (GPT-4, Claude), fine-tune the student on these (response, instruction) pairs. This is the approach behind Alpaca, Vicuna, and many open-source models. Simple but suffers from distribution shift — the student never sees its own errors during training.
@@ -159,6 +167,7 @@ Distillation closes much of the quality gap between teacher and student while pr
 The standard KD loss combines the hard label cross-entropy with a soft target KL divergence.
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -171,6 +180,7 @@ The temperature parameter controls how much the student focuses on fine-grained 
 The temperature-scaled softmax flattens or sharpens the probability distribution.
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -183,6 +193,7 @@ Higher temperatures produce softer probability distributions that reveal inter-c
 The KL divergence measures how much information is lost when using the student distribution to approximate the teacher.
 
 $$D_{\text{KL}}(p_t \| p_s) = \sum_i p_t^{(i)} \log \frac{p_t^{(i)}}{p_s^{(i)}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -195,6 +206,7 @@ This divergence is the core of the distillation loss, penalizing mismatches betw
 Feature distillation matches intermediate representations between student and teacher.
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|g_l(f_l^{\text{student}}(x)) - f_l^{\text{teacher}}(x)\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -207,6 +219,7 @@ The loss encourages the student's hidden states to align with the teacher's.
 In on-policy sequence-level KD, the student learns from the teacher's sampled outputs.
 
 $$\mathcal{L}_{\text{seq}} = -\sum_{t=1}^{T} \log p_{\text{student}}(y_t^{\text{teacher}} | y_{<t}^{\text{teacher}}, x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -369,8 +382,10 @@ for epoch in range(5):
     ```
     
     Softened probabilities at $T=4$:
+
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
     
@@ -426,8 +441,10 @@ for epoch in range(5):
     ```
     
     Softened probabilities at $T=4$:
+
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
     

@@ -33,6 +33,8 @@ flowchart LR
     style C fill:#50B86C,color:#fff
     style D fill:#E8A838,color:#fff
     style E fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Tier | Models | Strengths | Weaknesses | When to Use |
@@ -84,6 +86,8 @@ flowchart TD
     style GBDT fill:#50B86C,color:#fff
     style MED fill:#E8A838,color:#fff
     style LARGE fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Decision Factors
@@ -123,6 +127,8 @@ flowchart LR
     style I fill:#4A90D9,color:#fff
     style DOT fill:#E8A838,color:#fff
     style TOPK fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - User and item are encoded independently into embeddings.
@@ -176,6 +182,8 @@ flowchart LR
     style RR fill:#D9534F,color:#fff
     style PP fill:#D9534F,color:#fff
     style OUT fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Stage | Model | Latency Budget | Purpose |
@@ -267,6 +275,8 @@ flowchart TD
     style T1 fill:#50B86C,color:#fff
     style T2 fill:#50B86C,color:#fff
     style T3 fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Benefits:** Shared representations improve data efficiency, reduce model count, and enable knowledge transfer between tasks.
@@ -307,6 +317,8 @@ flowchart TD
     style LORA fill:#E8A838,color:#fff
     style FULL_FT fill:#E8A838,color:#fff
     style PRETRAIN fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Routing

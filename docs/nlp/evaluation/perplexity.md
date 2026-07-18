@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Perplexity measures how "surprised" a language model is by test data. Lower perplexity means the model assigns higher probability to the actual text, indicating better performance. It is the exponentiated average negative log-likelihood per token. A perfect model has perplexity 1; a random model over $V$ tokens has perplexity $V$.
+**Perplexity** is the standard metric for how well a language model predicts text. Think of it as "how surprised is the model by the actual next word?" A perplexity of 50 means the model was roughly as uncertain as if it were picking uniformly from 50 equally likely words. Lower is better: a model that's always confident and right has low perplexity; a model that's perpetually confused has high perplexity. A perfect model has perplexity 1 (always certain of the right word); a model guessing randomly among a vocabulary of 50,000 words would have perplexity 50,000. Perplexity is useful for comparing language models on the same benchmark, but it doesn't directly predict how useful a model is at generating helpful text.
 
 ## Intuition
 
@@ -26,6 +26,7 @@ Think of it like a multiple-choice test where the model gets to assign probabili
 Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns probability $P(w_i \mid w_{<i})$ to each token, perplexity is defined as:
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the exponentiation of the average cross-entropy loss over the test set.
@@ -35,6 +36,7 @@ This is the exponentiation of the average cross-entropy loss over the test set.
 Cross-entropy $H$ measures the average number of bits needed to encode the test data using the model:
 
 $$H(W) = -\frac{1}{N}\sum_{i=1}^{N}\log_2 P(w_i \mid w_{<i})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Perplexity is simply $\text{PP} = 2^{H}$ (when using log base 2) or equivalently $\exp(H)$ (when using natural log). They contain the same information — perplexity is just more interpretable.
@@ -69,6 +71,7 @@ Perplexity is the default intrinsic evaluation metric for language models. It is
 Perplexity exponentiates the average negative log-likelihood per token, converting it into an interpretable measure of model uncertainty.
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -81,6 +84,7 @@ A perplexity of $k$ means the model is as uncertain as if it were choosing unifo
 This form makes the relationship to cross-entropy explicit: perplexity is just exponentiated average negative log-likelihood.
 
 $$PP = \exp(\text{NLL} / N)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -93,6 +97,7 @@ Since NLL is the average per-token loss, this form clarifies that perplexity gro
 When using base-2 logarithms, perplexity relates directly to bits — the exponent of the average number of bits needed to encode each token.
 
 $$PP = 2^{H}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -105,6 +110,7 @@ A cross-entropy of 4 bits corresponds to a perplexity of 16, meaning the model i
 This formulation computes perplexity for a model that predicts each token independently, ignoring any context — useful as a baseline.
 
 $$PP = \exp\left(-\sum_{w} q(w) \log P(w)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -169,13 +175,21 @@ def compute_perplexity_manual(model, tokenizer, text, device="cpu"):
 
 ## Common Follow-Up Questions
 
-1. **"Can perplexity be used to compare models with different vocabularies?"** — Not directly. Different tokenizers produce different $N$ values, making perplexities incomparable. You need to convert to bits-per-character (BPC) for a fair comparison.
+1. **"Can perplexity be used to compare models with different vocabularies?"**
 
-2. **"What does infinite perplexity mean?"** — The model assigns probability 0 to some observed token. This means $\log P = -\infty$, so $\text{PP} = \infty$. Smoothing techniques or clipping are needed.
+   Not directly. Different tokenizers produce different $N$ values, making perplexities incomparable. You need to convert to bits-per-character (BPC) for a fair comparison.
 
-3. **"How does perplexity relate to downstream task performance?"** — It correlates with quality on many tasks but is an imperfect proxy. A model can achieve low perplexity through memorization without genuine understanding. Always validate on task-specific metrics.
+2. **"What does infinite perplexity mean?"**
 
-4. **"Why use exponentiation instead of just reporting average NLL?"** — Perplexity has a direct interpretation: "the model is confused among this many equally likely tokens at each step." NLL in nats or bits is less intuitive.
+   The model assigns probability 0 to some observed token. This means $\log P = -\infty$, so $\text{PP} = \infty$. Smoothing techniques or clipping are needed.
+
+3. **"How does perplexity relate to downstream task performance?"**
+
+   It correlates with quality on many tasks but is an imperfect proxy. A model can achieve low perplexity through memorization without genuine understanding. Always validate on task-specific metrics.
+
+4. **"Why use exponentiation instead of just reporting average NLL?"**
+
+   Perplexity has a direct interpretation: "the model is confused among this many equally likely tokens at each step." NLL in nats or bits is less intuitive.
 
 ## Common Mistakes
 

@@ -37,6 +37,8 @@ flowchart LR
     Retrieve --> Context["Context Window"]
     Context --> Gen["Generator"]
     Gen --> Answer["Answer"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What RAG Must Do

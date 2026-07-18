@@ -53,6 +53,7 @@ The two tracks communicate through attention: MSA attention updates pair represe
 **Key innovation — Triangle multiplicative updates**: The pair representation must satisfy geometric consistency. If residue $i$ is close to $j$, and $j$ is close to $k$, then $i$ should be close to $k$. The triangle update enforces this:
 
 $$z_{ij} \leftarrow z_{ij} + \text{MLP}(\sum_k \text{softmax}_k(\text{MLP}(z_{ik})) \odot \text{MLP}(z_{kj}))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -158,12 +159,14 @@ Cyclin-dependent kinase 20 — a target for hepatocellular carcinoma. No experim
 At recycling iteration $t$:
 
 $$z^{(t+1)}, m^{(t+1)} = \text{Evoformer}(z^{(t)}, m^{(t)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z^(t)** is the pair representation at recycling iteration **t** — an N_res × N_res matrix where each cell holds information about how residue **i** and residue **j** relate to each other (predicted distance, angles). **m^(t)** is the MSA representation — evolutionary information from hundreds of homologous sequences. The Evoformer block takes both, lets them communicate through cross-attention, and outputs refined versions **z^(t+1)** and **m^(t+1)** with better-resolved structural relationships.
 
 $$\text{structure}^{(t+1)} = \text{StructureModule}(z^{(t+1)}, m^{(t+1)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -176,12 +179,14 @@ where $z$ is the pair representation and $m$ is the MSA representation.
 For pair update at position $(i, j)$:
 
 $$z_{ij}' = z_{ij} + \text{MLP}\left( \sum_k a_{ik} \odot b_{kj} \right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_{ij}'** is the updated pair representation for residues **i** and **j**. The update is a residual: add a correction to the existing **z_{ij}** based on all triangle paths through intermediate residues **k**. **a_{ik} ⊙ b_{kj}** is the element-wise product of the **i-k** and **k-j** pair projections — capturing "if the **i-k** relationship and **k-j** relationship are both strong in some direction, there should be a corresponding signal in **i-j**." Summing over all **k** and passing through a final MLP produces the correction.
 
 $$a_{ik} = \text{MLP}(z_{ik}), \quad b_{kj} = \text{MLP}(z_{kj})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -194,6 +199,7 @@ This enforces geometric consistency: $z_{ij}$ is updated based on all paths $i \
 The Invariant Point Attention operates on 3D points $T_i$ (rotation + translation of residue $i$):
 
 $$\text{IPA}(Q, K, V, T) = \text{Attention}(Q, K, V) + \text{Attention}(T^{-1}_i Q, T^{-1}_j K, V)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -204,6 +210,7 @@ The second term is the "point attention" — it computes attention in a local fr
 ### Diffusion Loss (AlphaFold3)
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

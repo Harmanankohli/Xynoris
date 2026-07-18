@@ -60,6 +60,8 @@ flowchart TD
 
     style G fill:#f9f,stroke:#333
     style H fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -165,6 +167,8 @@ flowchart LR
     C --> E["P(B → A)"]
     D --> F["P(reciprocal match)"]
     E --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Why This Matters
@@ -311,6 +315,8 @@ flowchart LR
     D --> E[Diversity Injection]
     E --> F[Deduplication]
     F --> G[Final Feed]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Hard Filters

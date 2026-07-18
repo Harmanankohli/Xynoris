@@ -45,6 +45,8 @@ flowchart TD
     C --> FINAL
     R --> FINAL
     E --> FINAL
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Multi-agent evaluation is multi-dimensional because a system that produces perfect output through brute force (100 messages, 50 tool calls, lots of redundant work) is worse than a system that produces good output efficiently.
@@ -170,6 +172,8 @@ flowchart LR
         CA2["Option 2: Attribute to all agents equally<br/>(joint responsibility)"]
         CA3["Option 3: Counterfactual — what if each agent<br/>had perfect output?"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Solutions**:
@@ -419,15 +423,25 @@ A: Run multiple trials (10-20) and report distributions, not point estimates. Co
 
 ## Common Follow-Up Questions
 
-1. **What metrics would you use for a debate-style multi-agent system?** — Number of rounds to convergence, argument novelty (are agents repeating themselves?), position shift (do agents change their minds rationally?), judge consistency, and final answer quality.
+1. **What metrics would you use for a debate-style multi-agent system?**
 
-2. **How do you measure if a multi-agent system is better than a single agent?** — Compare on cost-adjusted quality: quality per dollar, quality per token, quality per second. If the single agent matches multi-agent quality at lower cost, the multi-agent system isn't justified. Also measure task types — multi-agent may be better on complex, multi-domain tasks while worse on simple ones.
+   Number of rounds to convergence, argument novelty (are agents repeating themselves?), position shift (do agents change their minds rationally?), judge consistency, and final answer quality.
 
-3. **What's the difference between intra-agent and inter-agent evaluation?** — Intra-agent evaluates a single agent's components (planning, tool use, memory). Inter-agent evaluates coordination between agents. A full multi-agent evaluation requires both: each agent must perform well individually, and the group must coordinate well.
+2. **How do you measure if a multi-agent system is better than a single agent?**
 
-4. **How do you create a multi-agent evaluation dataset?** — Tasks must have interdependent subtasks that require coordination. Single-agent tasks adapted by adding dependencies between steps. Example: Agent A must find information → Agent B needs that information to proceed → but A and B must agree on the format. The ground truth includes both the final output and the coordination path.
+   Compare on cost-adjusted quality: quality per dollar, quality per token, quality per second. If the single agent matches multi-agent quality at lower cost, the multi-agent system isn't justified. Also measure task types — multi-agent may be better on complex, multi-domain tasks while worse on simple ones.
 
-5. **What is pass@k for multi-agent systems?** — The fraction of tasks where the system succeeds in k out of k_runs attempts. Unlike single-agent pass@k (sample k responses, any correct = pass), multi-agent pass@k typically requires consistency: does the system succeed reliably across multiple runs? This matters because multi-agent systems have higher variance.
+3. **What's the difference between intra-agent and inter-agent evaluation?**
+
+   Intra-agent evaluates a single agent's components (planning, tool use, memory). Inter-agent evaluates coordination between agents. A full multi-agent evaluation requires both: each agent must perform well individually, and the group must coordinate well.
+
+4. **How do you create a multi-agent evaluation dataset?**
+
+   Tasks must have interdependent subtasks that require coordination. Single-agent tasks adapted by adding dependencies between steps. Example: Agent A must find information → Agent B needs that information to proceed → but A and B must agree on the format. The ground truth includes both the final output and the coordination path.
+
+5. **What is pass@k for multi-agent systems?**
+
+   The fraction of tasks where the system succeeds in k out of k_runs attempts. Unlike single-agent pass@k (sample k responses, any correct = pass), multi-agent pass@k typically requires consistency: does the system succeed reliably across multiple runs? This matters because multi-agent systems have higher variance.
 
 ---
 

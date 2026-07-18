@@ -49,6 +49,8 @@ graph TB
         C2 --> D2[Top-K Item Codes]
         D2 --> E2[Item Lookup via Code Table]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

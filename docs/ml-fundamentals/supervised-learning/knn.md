@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-KNN is the simplest non-parametric classifier: predict the label of a new point by looking at the $k$ closest training points and taking a majority vote (or average). No training — the entire dataset is the model. The distance metric controls everything: Euclidean for continuous features, Hamming for categorical, cosine for text embeddings. The curse of dimensionality means KNN breaks down when $d > 20$ unless you have enough data or do dimensionality reduction.
+KNN (K-Nearest Neighbors) is the simplest possible classifier: to predict the category of a new example, just look at the K training examples that are most similar (closest in distance) and take a majority vote. That is the entire algorithm — no training phase, no learned parameters. The entire dataset IS the model. The key choices: what value of K to use (small K = noisy, large K = smooth but may miss local patterns) and what "distance" means (straight-line distance, city-block distance, or cosine angle). KNN struggles when each example has many features (30+), because in high dimensions everything becomes roughly equidistant from everything else.
 
 ## Intuition
 
@@ -33,6 +33,8 @@ graph TD
     B --> C
     C --> D
     D --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -44,6 +46,7 @@ KNN requires three things: $k$ (number of neighbors), a distance metric, and a d
 **For classification:**
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{N}_k(\mathbf{x})$ is the set of $k$ nearest neighbors of $\mathbf{x}$.
@@ -51,6 +54,7 @@ where $\mathcal{N}_k(\mathbf{x})$ is the set of $k$ nearest neighbors of $\mathb
 **For regression:**
 
 $$\hat{y}(\mathbf{x}) = \frac{1}{k} \sum_{\mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})} y_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -91,6 +95,7 @@ All features should be standardized to zero mean and unit variance — otherwise
 Instead of majority vote, give closer neighbors more influence:
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{w_i \cdot y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 or with inverse distance weighting. This smooths the decision boundary and often improves accuracy for small $k$.
@@ -115,22 +120,26 @@ For large datasets, use approximate nearest neighbor (ANN) methods: HNSW, FAISS,
 
 1. **Euclidean Distance** — standard straight-line distance:
 
-   $$d(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{i=1}^d (x_i - y_i)^2}$$
+$$d(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{i=1}^d (x_i - y_i)^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 2. **Minkowski Distance** — general $L_p$ distance:
 
-   $$d(\mathbf{x}, \mathbf{y}) = \left(\sum_{i=1}^d |x_i - y_i|^p\right)^{1/p}$$
+$$d(\mathbf{x}, \mathbf{y}) = \left(\sum_{i=1}^d |x_i - y_i|^p\right)^{1/p}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 3. **Weighted KNN Prediction** — closer neighbors contribute more:
 
-   $$\hat{y}(\mathbf{x}) = \frac{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i \cdot y_i}{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2 + \epsilon}$$
+$$\hat{y}(\mathbf{x}) = \frac{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i \cdot y_i}{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2 + \epsilon}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. **Bias-Variance Decomposition of KNN** — expected error for $k$-NN:
 
-   $$\text{Err}(\mathbf{x}) = \sigma^2 + \left(f(\mathbf{x}) - \frac{1}{k}\sum_{i \in \mathcal{N}_k} f(\mathbf{x}_i)\right)^2 + \frac{\sigma^2}{k}$$
+$$\text{Err}(\mathbf{x}) = \sigma^2 + \left(f(\mathbf{x}) - \frac{1}{k}\sum_{i \in \mathcal{N}_k} f(\mathbf{x}_i)\right)^2 + \frac{\sigma^2}{k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Bias increases with $k$ (smoother estimate), variance decreases with $k$ (more averaging).

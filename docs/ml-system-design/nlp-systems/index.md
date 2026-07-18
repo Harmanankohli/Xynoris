@@ -21,6 +21,8 @@ flowchart LR
     C --> D[Model Inference<br/>classification, generation, extraction]
     D --> E[Post-Processing<br/>confidence filtering, normalization]
     E --> F[Serving<br/>API, webhook, database]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Every NLP system in production follows this pattern. The design decisions are in each stage:
@@ -145,6 +147,8 @@ flowchart TD
     E --> M{Budget?}
     M -->|Low cost needed| N[Few-shot with small LLM<br/>Llama, Mistral]
     M -->|Quality first| O[Few-shot with large LLM<br/>GPT-4, Claude]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## NLP Evaluation Cheat Sheet

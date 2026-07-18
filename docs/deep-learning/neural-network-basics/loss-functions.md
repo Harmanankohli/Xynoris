@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Choosing the wrong loss function is one of the most common silent failures in ML. The loss function tells the optimizer what "being wrong" means: squared errors for regression, cross-entropy for classification, ranking losses for recommendation. It quantifies how far predictions are from ground truth — and that choice determines whether your model converges to something useful.
+A **loss function** is the score that tells the model how badly it is doing. During training, the model adjusts its parameters to make this score as small as possible. Choosing the wrong loss function is like grading a student by the wrong rubric — the model optimizes hard for the metric you give it, not what you actually care about. For predicting numbers (house prices), you use a loss based on the size of the error. For classifying into categories (cat vs dog), you use a loss based on confidence — being confidently wrong gets penalized far more than being slightly uncertain.
 
 ## Intuition
 
@@ -29,6 +29,7 @@ A loss function is your model's report card. The model doesn't know if it's doin
 **Mean Squared Error (MSE):**
 
 $$\mathcal{L}_{\text{MSE}} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -39,6 +40,7 @@ The workhorse of regression. Penalizes large errors quadratically. Sensitive to 
 **Mean Absolute Error (MAE / L1 Loss):**
 
 $$\mathcal{L}_{\text{MAE}} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -49,6 +51,7 @@ More robust to outliers than MSE because it penalizes linearly. The gradient is 
 **Huber Loss:**
 
 $$\mathcal{L}_{\text{Huber}} = \begin{cases} \frac{1}{2}(y_i - \hat{y}_i)^2 & \text{if } |y_i - \hat{y}_i| \leq \delta \\ \delta|y_i - \hat{y}_i| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +66,7 @@ Best of both worlds: quadratic near zero (smooth gradients), linear for large er
 **Binary Cross-Entropy (BCE):**
 
 $$\mathcal{L}_{\text{BCE}} = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -73,6 +77,7 @@ For binary classification with sigmoid output $\hat{y}_i \in (0,1)$. Heavily pen
 **Categorical Cross-Entropy:**
 
 $$\mathcal{L}_{\text{CE}} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} y_{ik} \log(\hat{y}_{ik})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -83,6 +88,7 @@ For multi-class classification with softmax output. With one-hot labels, this si
 **Focal Loss:**
 
 $$\mathcal{L}_{\text{focal}} = -\frac{1}{n}\sum_{i=1}^{n} \alpha_t (1-p_t)^\gamma \log(p_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -99,6 +105,7 @@ where $p_t$ is the predicted probability for the true class. Down-weights easy e
 The triplet loss pulls an anchor closer to a positive example while pushing it away from a negative example.
 
 $$\mathcal{L}_{\text{triplet}} = \max\left(0, \|f(a) - f(p)\|^2 - \|f(a) - f(n)\|^2 + \alpha\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -111,6 +118,7 @@ This forces the anchor $a$ to be closer to the positive $p$ than to the negative
 **Contrastive Loss:**
 
 $$\mathcal{L}_{\text{contrastive}} = y \cdot d^2 + (1-y) \cdot \max(0, m - d)^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -123,6 +131,7 @@ where $d = \|f(x_1) - f(x_2)\|$ and $m$ is a margin. Pulls similar pairs togethe
 KL divergence measures the information lost when using $Q$ to approximate $P$.
 
 $$D_{\text{KL}}(P \| Q) = \sum_{k} P(k) \log \frac{P(k)}{Q(k)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

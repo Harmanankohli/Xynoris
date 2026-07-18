@@ -10,28 +10,46 @@ last_reviewed: 2026-07
 ## Categories
 
 ```mermaid
-mindmap
-  root(("Glossary"))
-    ML Basics
-      Algorithms
-      Metrics
-      Regularization
-    Deep Learning
-      Architectures
-      Optimizers
-      Regularization
-    GenAI
-      LLM
-      RAG
-      Agents
-    System Design
-      Serving
-      Data
-      Infrastructure
-    Math
-      Linear Algebra
-      Calculus
-      Probability
+flowchart LR
+    ROOT["Glossary"]
+
+    subgraph SG0["ML Basics"]
+        N0_0["Algorithms"]
+        N0_1["Metrics"]
+        N0_2["Regularization"]
+    end
+
+    subgraph SG1["Deep Learning"]
+        N1_0["Architectures"]
+        N1_1["Optimizers"]
+        N1_2["Regularization"]
+    end
+
+    subgraph SG2["GenAI"]
+        N2_0["LLM"]
+        N2_1["RAG"]
+        N2_2["Agents"]
+    end
+
+    subgraph SG3["System Design"]
+        N3_0["Serving"]
+        N3_1["Data"]
+        N3_2["Infrastructure"]
+    end
+
+    subgraph SG4["Math"]
+        N4_0["Linear Algebra"]
+        N4_1["Calculus"]
+        N4_2["Probability"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Glossary

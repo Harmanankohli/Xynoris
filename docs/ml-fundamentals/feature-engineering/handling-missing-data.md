@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Missing data is the reality of every production ML system — sensors fail, users skip fields, pipelines break. The strategy you choose (drop, impute, model) depends on *why* the data is missing, not just *how much* is missing. Naively dropping rows or filling zeros can introduce severe bias; understanding the missingness mechanism (MCAR, MAR, MNAR) is the first step to handling it correctly.
+Missing data is the reality of every production ML system — sensors fail, users skip form fields, database pipelines break. The right fix depends on **why** the data is missing, not just how much is missing. If data is missing randomly (some fields just occasionally blank out, regardless of the actual value), you can usually drop those rows or fill with averages without causing problems. But if data is missing for a reason related to the value itself — e.g., high-income people skip the income question, or patients with a certain disease refuse a specific test — then dropping those rows or filling with averages silently distorts your model's understanding of reality. Always investigate the pattern of missingness before choosing how to handle it.
 
 ## Intuition
 
@@ -68,20 +68,26 @@ For sequential data, forward-fill (carry the last known value forward) and backw
 ## Key Equations
 
 1. **Mean Imputation:**
+
 $$x_i = \bar{x} = \frac{1}{n_{\text{obs}}} \sum_{j: x_j \text{ observed}} x_j$$
+
 <!-- eli5-skip: explained in prose above -->
    - $\bar{x}$: mean of observed values
    - $n_{\text{obs}}$: number of non-missing observations
 
 2. **KNN Imputation (distance-weighted):**
+
 $$\hat{x}_i = \frac{\sum_{j \in \mathcal{N}(i)} w_j \, x_j}{\sum_{j \in \mathcal{N}(i)} w_j}$$
+
 <!-- eli5-skip: explained in prose above -->
    - $\mathcal{N}(i)$: set of $k$ nearest neighbors of sample $i$
    - $w_j = \frac{1}{d(i, j)}$: inverse distance weight
    - Distance computed on observed features only
 
 3. **MICE Regression Step (for feature $j$ with missing values):**
+
 $$\hat{x}_{i}^{(j)} = \beta_0 + \sum_{k \neq j} \beta_k \, x_i^{(k)} + \epsilon_i$$
+
 <!-- eli5-skip: explained in prose above -->
    - $x_i^{(k)}$: values of other features for sample $i$
    - $\beta$: regression coefficients estimated from observed rows

@@ -22,6 +22,8 @@ flowchart TD
     Decision --> Update["max_sum = max(max_sum, curr_sum)"]
     Update --> Loop
     Loop --> Result["Return max_sum"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Maximum Subarray (Medium)

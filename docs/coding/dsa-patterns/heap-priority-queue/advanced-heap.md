@@ -27,6 +27,8 @@ flowchart TD
     Check -->|No| Schedule
     RePush --> Time["Increment Time"]
     Time --> Heap
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 5. Task Scheduler (Medium)

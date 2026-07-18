@@ -94,6 +94,8 @@ graph TB
     STATS --> REPORT
     STATS --> GUARD
     GUARD --> EXP_DASHBOARD
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -146,6 +148,8 @@ graph LR
     L1 --> USERS[Users]
     L2 --> USERS
     L3 --> USERS
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Layer-Based Isolation
@@ -321,10 +325,18 @@ Experiment platforms come up when discussing **A/B testing**, **safe model rollo
 
 ## Common Follow-Up Questions
 
-1. **How long should you run an experiment?** — Until you reach sufficient power (typically 80%) for your minimum detectable effect. Smaller effects need longer runs.
-2. **What if your experiment has network effects?** — Use cluster randomization (randomize at the community/group level) or switchback designs (alternate treatment and control periods).
-3. **How do you experiment on ML models specifically?** — Same A/B infrastructure, but additional concerns: model latency as a guardrail, feature store consistency, and gradual rollout with auto-rollback on metric degradation.
-4. **Bayesian vs. frequentist for experiments?** — Frequentist for regulatory/compliance needs (clear error rate guarantees). Bayesian for faster decisions with prior knowledge. Most companies use frequentist for simplicity.
+1. **How long should you run an experiment?**
+
+   Until you reach sufficient power (typically 80%) for your minimum detectable effect. Smaller effects need longer runs.
+2. **What if your experiment has network effects?**
+
+   Use cluster randomization (randomize at the community/group level) or switchback designs (alternate treatment and control periods).
+3. **How do you experiment on ML models specifically?**
+
+   Same A/B infrastructure, but additional concerns: model latency as a guardrail, feature store consistency, and gradual rollout with auto-rollback on metric degradation.
+4. **Bayesian vs. frequentist for experiments?**
+
+   Frequentist for regulatory/compliance needs (clear error rate guarantees). Bayesian for faster decisions with prior knowledge. Most companies use frequentist for simplicity.
 
 ## Knowledge Check
 

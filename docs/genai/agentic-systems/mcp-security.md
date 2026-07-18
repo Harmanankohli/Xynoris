@@ -50,6 +50,8 @@ flowchart TB
     style TrustBoundary1 fill:#e1f5e1
     style TrustBoundary2 fill:#fff3e0
     style TrustBoundary3 fill:#fce4ec
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -123,6 +125,8 @@ flowchart LR
         G --> H["Rate limit check"]
         H --> I["Execute or reject"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### OAuth 2.1 for MCP
@@ -201,6 +205,7 @@ The three trust boundaries have different security properties:
 **Risk scoring for tool approval:**
 
 $$R = P_{compromise} \times (C_{data} + C_{action})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the risk of approving a tool is the probability of compromise multiplied by the sum of data sensitivity and action destructiveness. High-risk tools (delete, write, execute) with high data sensitivity need explicit user approval; low-risk tools (read, search) can auto-approve.
@@ -217,6 +222,7 @@ Read this as: the risk of approving a tool is the probability of compromise mult
 **Rate limiting formula:**
 
 $$T_{wait} = B \times 2^{attempts} + J(0, \sigma)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the wait time before retrying is the base delay multiplied by exponential backoff, plus jitter. Prevents thundering herd problems when a compromised server retries rapidly.

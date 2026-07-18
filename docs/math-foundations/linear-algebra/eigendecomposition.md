@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors, revealing the directions along which a linear transformation acts as pure scaling. It underpins PCA (finding directions of maximum variance), PageRank (the dominant eigenvector of the web graph), and optimization analysis (the Hessian's eigenvalues determine curvature).
+Every matrix (transformation) has a few special directions where the transformation does something simple: it just stretches or shrinks things in that direction without rotating them. These special directions are called **eigenvectors**, and the stretch factor is called the **eigenvalue**. Think of kneading dough: most directions get twisted and folded, but some directions just get pulled longer or squished shorter. Finding these directions reveals the "skeleton" of a transformation. This is used in PCA (find the directions data varies most), Google's PageRank (the "most important page" direction), and understanding how fast neural network training converges.
 
 ## Foundational Intuition & Formal Theory
 
@@ -22,6 +22,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     If $\mathbf{A}$ transforms $\mathbf{v}$ by only scaling it:
 
     $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     then $\mathbf{v}$ is an **eigenvector** and $\lambda$ is the corresponding **eigenvalue**.
@@ -63,6 +64,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     For a square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$, we seek scalars $\lambda$ and nonzero vectors $\mathbf{v}$ that satisfy the fundamental relationship — the matrix times the vector equals a scaled version of the same vector:
 
     $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Read this as: when $\mathbf{A}$ acts on $\mathbf{v}$, the direction stays the same; only the length changes by factor $\lambda$.
@@ -70,6 +72,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     Rearranging: $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. For a nontrivial solution, we need:
 
     $$\det(\mathbf{A} - \lambda \mathbf{I}) = 0$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lambda$ whose roots are the eigenvalues.
@@ -79,6 +82,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     If $\mathbf{A}$ has $n$ linearly independent eigenvectors, we can pack them into a matrix and express $\mathbf{A}$ as a product of three factors:
 
     $$\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where:
@@ -102,6 +106,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     Once decomposed, matrix powers become trivial:
 
     $$\mathbf{A}^k = \mathbf{Q} \boldsymbol{\Lambda}^k \mathbf{Q}^{-1}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Since $\boldsymbol{\Lambda}^k = \text{diag}(\lambda_1^k, \dots, \lambda_n^k)$, computing $\mathbf{A}^{100}$ reduces to raising scalars to the 100th power. This is the key insight behind PageRank.
@@ -111,6 +116,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered), the sample covariance matrix is:
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The eigenvectors of $\mathbf{C}$ are the **principal components** — orthogonal directions of maximum variance. The eigenvalues $\lambda_i$ equal the variance along each principal component. To reduce dimensionality to $k$ dimensions, project onto the top-$k$ eigenvectors.
@@ -136,12 +142,14 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     Principal Component Analysis (PCA) is the most direct ML application of eigendecomposition. Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered, meaning each feature has zero mean):
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The covariance matrix $\mathbf{C}$ is symmetric positive semi-definite (PSD). By the spectral theorem:
 
     $$\mathbf{C} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     where $\mathbf{Q}$'s columns are eigenvectors (principal directions) and $\boldsymbol{\Lambda}$ contains eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d \geq 0$.
 
@@ -150,12 +158,14 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     **Dimensionality reduction:** Keep the top $k$ eigenvectors. Project $\mathbf{X}$ onto $\mathbf{Q}_k$ (the first $k$ columns):
 
     $$\mathbf{X}_{\text{PCA}} = \mathbf{X} \mathbf{Q}_k \in \mathbb{R}^{n \times k}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The fraction of variance preserved is:
 
     $$\frac{\sum_{i=1}^k \lambda_i}{\sum_{i=1}^d \lambda_i}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Mini-example:** 2D data with variance 9 along $[1, 0]$ and variance 1 along $[0, 1]$. Covariance $\mathbf{C} = \text{diag}(9, 1)$. Eigenvectors are the standard basis with eigenvalues 9 and 1. Keeping $k=1$ preserves $9/10 = 90\%$ of variance.
 
@@ -224,6 +234,8 @@ graph TD
     G --> J["PageRank: Dominant<br/>Eigenvector of P"]
     G --> K["Hessian Analysis:<br/>Curvature at Optima"]
     G --> L["Matrix Powers:<br/>A^k = QΛ^k Q⁻¹"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -334,15 +346,19 @@ print(f"PageRank: {ranks}")
 ## Common Follow-Up Questions
 
 **Q: Why do we use the covariance matrix's eigenvectors for PCA instead of the data matrix directly?**
+
 A: The covariance matrix $\mathbf{C} = \frac{1}{n-1}\mathbf{X}^\top\mathbf{X}$ is $d \times d$ and symmetric. Its eigenvectors are orthogonal directions of maximum variance. The data matrix $\mathbf{X}$ is $n \times d$ — its SVD gives the same result, but framing it through the covariance makes the "maximum variance" interpretation clear. In practice, when $n < d$, using SVD of $\mathbf{X}$ is more efficient.
 
 **Q: What if a matrix is not diagonalizable?**
+
 A: A matrix with a repeated eigenvalue and insufficient eigenvectors (defective) cannot be diagonalized. Instead, we use the **Jordan normal form**. In ML, this almost never arises because we work with symmetric matrices (covariance, Hessian) which are always diagonalizable by the spectral theorem.
 
 **Q: How do eigenvalues relate to matrix conditioning?**
+
 A: The condition number $\kappa(\mathbf{A}) = |\lambda_{\max}| / |\lambda_{\min}|$ measures sensitivity to perturbation. A large condition number means the matrix is ill-conditioned — small input changes cause large output changes. This is why normal equations can be numerically unstable when features are correlated.
 
 **Q: Why does power iteration converge to the dominant eigenvector?**
+
 A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iterations: $\mathbf{A}^k \mathbf{r}^{(0)} = \sum c_i \lambda_i^k \mathbf{v}_i$. If $|\lambda_1| > |\lambda_2| \geq \cdots$, the $\lambda_1^k$ term dominates, and the direction converges to $\mathbf{v}_1$.
 
 ## Common Mistakes & Misconceptions

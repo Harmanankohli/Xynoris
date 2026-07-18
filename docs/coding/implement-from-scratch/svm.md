@@ -37,17 +37,25 @@ We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimiz
 ### The SVM Optimization Problem
 
 **Primal (hard-margin):**
+
 $$\min_{w, b} \frac{1}{2} ||w||^2 \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1, \forall i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Primal (soft-margin with slack):**
+
 $$\min_{w, b, \xi} \frac{1}{2} ||w||^2 + C \sum_i \xi_i \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1 - \xi_i, \xi_i \geq 0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Dual (soft-margin):**
+
 $$\max_{\alpha} \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j x_i \cdot x_j$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 === "Full Implementation"
@@ -585,8 +593,10 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
     - Most $\alpha_i$ go to zero — only support vectors matter
 
     The dual objective:
+
     $$L_d = \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j K(x_i, x_j)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Under the constraints $0 \leq \alpha_i \leq C$ and $\sum \alpha_i y_i = 0$.
 
@@ -595,11 +605,16 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
     An optimal solution satisfies the Karush-Kuhn-Tucker conditions:
 
     $$\alpha_i = 0 \implies y_i f(x_i) \geq 1 \quad \text{(correctly classified, not support vector)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$0 < \alpha_i < C \implies y_i f(x_i) = 1 \quad \text{(on margin boundary)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$\alpha_i = C \implies y_i f(x_i) \leq 1 \quad \text{(margin violation or error)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The SMO algorithm selects pairs that violate KKT and updates them.
 
@@ -622,7 +637,8 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
     The decision function for a new point $x$:
 
     $$f(x) = \sum_i \alpha_i y_i K(x_i, x) + b$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Only support vectors ($\alpha_i > 0$) contribute. The prediction is $\text{sign}(f(x))$.
 

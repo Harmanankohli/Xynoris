@@ -102,6 +102,7 @@ A vector database is like a library organized by meaning rather than alphabetica
 **HNSW search complexity**:
 
 $$O(\log N) \text{ per query (average case)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 with an edge factor $M$ (number of connections per node, typically 16-64).
@@ -109,6 +110,7 @@ with an edge factor $M$ (number of connections per node, typically 16-64).
 **IVF search complexity**:
 
 $$O\left(\frac{N}{k} \cdot D + k \cdot D\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$ is dimensionality.
@@ -116,6 +118,7 @@ where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$
 **Recall@k** (measures ANN quality vs. exact search):
 
 $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -124,6 +127,7 @@ $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 **PQ compression ratio**: If each sub-vector is quantized to 8 bits and there are $M$ sub-vectors:
 
 $$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Product quantization compresses vectors by encoding sub-vector residuals into compact codes.

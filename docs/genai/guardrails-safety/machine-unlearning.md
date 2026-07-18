@@ -49,6 +49,8 @@ graph TB
         N -->|No| O[Probably Forgotten]
         N -->|Yes| P[Not Forgotten]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -74,6 +76,7 @@ Cost: full training cost per deletion request. Since you need checkpoints at all
 Cost: K models to maintain. Training cost per deletion: $1/K$ of full retraining. Storage cost: K × model size.
 
 $$C_{\text{SISA}} = \frac{C_{\text{full}}}{K} + K \cdot M_{\text{model}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For K = 100, a deletion costs 1% of full retraining but requires 100× model storage.
@@ -93,6 +96,7 @@ For K = 100, a deletion costs 1% of full retraining but requires 100× model sto
 **Gradient ascent on the forget set.** Reverse the learning direction on the data you want to forget. Where gradient descent minimizes loss on the training set, gradient ascent maximizes loss on the forget set. The model becomes worse at predicting the forget data — effectively forgetting it.
 
 $$\theta' = \theta + \eta \nabla_\theta \mathcal{L}(D_f; \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -111,6 +115,7 @@ where $\eta$ is the unlearning learning rate (positive for ascent) and $D_f$ is 
 **Influence function corrections.** Influence functions estimate how a model's parameters would change if a training point were removed, without actually retraining. The influence of a training point $z_i = (x_i, y_i)$ on the parameters $\theta$ is:
 
 $$\mathcal{I}(z_i) = -H_{\theta}^{-1} \nabla_\theta \mathcal{L}(z_i; \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $H_{\theta}$ is the Hessian of the training loss. The approximate unlearned parameters are $\theta' = \theta - \mathcal{I}(z_i)$. This is exact to first order — linear approximation of the retraining result. In practice, the Hessian inversion is prohibitive for models with billions of parameters, so approximations use the empirical Fisher information matrix and conjugate gradient solvers.
@@ -134,6 +139,7 @@ The audit protocol:
 4. If the advantage is near zero, the unlearned model provides plausible deniability — the attacker cannot identify forget-set data better than random.
 
 $$ \text{MI advantage} = \text{Acc}_{\text{attack}}(\theta_{\text{orig}}) - \text{Acc}_{\text{attack}}(\theta_{\text{unlearned}}) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

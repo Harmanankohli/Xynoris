@@ -62,6 +62,8 @@ flowchart TB
         P --> Q[Contrastive Learning<br/>model improvement]
         Q --> C
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Visual Embeddings
@@ -88,6 +90,8 @@ flowchart TD
     D -->|No| F{Need visual details<br/>or semantic understanding?}
     F -->|Visual details| G[DINOv2<br/>self-supervised features]
     F -->|Semantic| H[CLIP<br/>text-aligned features]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Embedding Quality
@@ -156,6 +160,8 @@ flowchart LR
     B & C --> D[Training Dataset]
     D --> E[Contrastive Training<br/>with hard negative mining]
     E --> F[Embedding Model]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## ANN Indexing
@@ -179,6 +185,8 @@ flowchart TD
     B -->|50-300GB RAM| D[IVF-PQ<br/>product quantization]
     B -->|< 50GB RAM| E[IVF-PQ + OPQ<br/>aggressive compression]
     B -->|Disk-based| F[DiskANN<br/>SSD-backed]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Quantization
@@ -214,6 +222,8 @@ flowchart LR
     F --> G[Re-ranker<br/>optional fine-grained model]
     G --> H[Result Assembly<br/>images + metadata]
     H --> I[API Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Caching Strategy
@@ -256,6 +266,8 @@ flowchart TB
     E --> F[Visual Search Results<br/>similar products]
     F --> G[User clicks / buys]
     G --> H[Feedback Signal<br/>for model improvement]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Multimodal Search (Text + Image)

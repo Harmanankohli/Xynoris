@@ -19,11 +19,13 @@ flowchart LR
     Adam --> AdamW["AdamW<br/>Decoupled Decay"]
     AdamW --> LAMB["LAMB<br/>Large Batch"]
     AdamW --> AdaFactor["AdaFactor<br/>Memory Efficient"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
 
-Adam combines momentum (first moment) with per-parameter adaptive learning rates (second moment) to create an optimizer that works well out of the box on most problems. AdamW fixes Adam's incorrect weight decay implementation, and LAMB enables large-batch training for transformers. These adaptive methods trade generalization ability for faster convergence compared to plain SGD.
+**Adam** is the most widely used optimizer for training neural networks. While SGD uses the same step size for every weight, Adam gives each weight its own personal step size that adapts based on history: weights with large, consistent gradients get smaller steps (they are already moving fast); weights with small or noisy gradients get larger steps (they need more encouragement). It tracks a running average of gradients (for direction) and a running average of squared gradients (for step size). **AdamW** fixes a bug in Adam's weight penalty (regularization). **LAMB** scales Adam to very large batch sizes used in training large language models.
 
 ## Intuition
 
@@ -43,6 +45,7 @@ Adam maintains two exponential moving averages per parameter:
 The first moment tracks the running average of gradients, acting like momentum:
 
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -51,6 +54,7 @@ $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
 The second moment tracks the squared gradient magnitude, telling Adam how large each parameter’s past gradients have been:
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +63,7 @@ $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 Since $m_0 = 0$ and $v_0 = 0$, these estimates are biased toward zero in early steps. Bias correction compensates:
 
 $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,6 +72,7 @@ $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_
 The parameter update:
 
 $$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -89,6 +95,7 @@ Standard Adam implements weight decay as L2 regularization: adding $\lambda \the
 AdamW fixes this by applying weight decay directly to the parameters, decoupled from the gradient-based update:
 
 $$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -103,6 +110,7 @@ LAMB extends AdamW for large-batch training of transformers (e.g., BERT). The pr
 LAMB adds a layer-wise trust ratio:
 
 $$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -111,6 +119,7 @@ $$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
 The trust ratio normalizes the update magnitude per layer, preventing any single layer from dominating:
 
 $$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\right) \cdot r_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -123,8 +132,10 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
 === "Math"
 
     **Adam first and second moments:**
+
     $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **m_t** is the first moment — a smoothed, exponentially weighted average of past gradients. **g_t** is the gradient at step **t**. **β₁** (default 0.9) controls how much to trust the old average vs. the new gradient: 90% old, 10% new. This smooths out noisy gradients while tracking the general direction of descent.
@@ -132,7 +143,8 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
     The second moment estimates the uncentered variance of gradients:
 
     $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **v_t** is the second moment — a smoothed average of squared gradients **g_t²**. **β₂** (default 0.999) makes it change very slowly, accumulating a long memory of how large the gradient has been. **√v_t** estimates the typical gradient scale for this parameter. Dividing by √v_t in the Adam update normalizes each parameter by its own historical gradient magnitude — parameters that have seen consistently large gradients take smaller effective steps.
@@ -142,22 +154,28 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
     - $\beta_2$: second moment decay (default 0.999)
 
     **Bias correction:**
+
     $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Both moments start at zero at **t = 0**, so early estimates are biased toward zero. At step **t**, the bias factor is **1 − β^t** — for β₁ = 0.9 at t=1, that's 0.1, meaning **m₁** is only 10% of the true running average. Dividing by **(1 − β₁^t)** corrects this: **m̂_t = m_t / (1 − β₁^t)** inflates the early estimates to their true scale. As **t** grows large, **β^t → 0** and the correction factor approaches 1 — no adjustment needed once enough steps have passed.
 
     **Adam update:**
+
     $$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **θ_t** are the current parameters. The step direction is **m̂_t** (bias-corrected gradient direction). The step size is scaled by **1/(√v̂_t + ε)** — dividing by the typical gradient magnitude gives each parameter an effective learning rate proportional to **η / typical_gradient_scale**. Parameters with historically small gradients take bigger steps; those with large gradients take smaller ones. **ε** (typically 10⁻⁸) prevents division by zero.
 
     **AdamW update (with decoupled weight decay):**
+
     $$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         AdamW adds **λθ_t** directly to the parameter update — weight decay that's independent of the gradient. In standard Adam + L2, the L2 gradient gets absorbed into the adaptive scaling (divided by √v̂_t), shrinking the effective weight decay for parameters with large gradients. AdamW bypasses that by adding **λθ_t** separately — every parameter shrinks by **ηλ** per step regardless of its gradient history. **λ** is the weight decay coefficient (typically 0.01–0.1).
@@ -165,8 +183,10 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
     - $\lambda$: weight decay coefficient
 
     **LAMB trust ratio:**
+
     $$\theta_{t+1} = \theta_t - \eta \cdot \frac{\|\theta_t\|_2}{\|r_t\|_2} \cdot r_t$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         LAMB replaces Adam's fixed **η** with a per-layer trust ratio **‖θ_t‖₂ / ‖r_t‖₂**. **r_t** is the AdamW-style update vector (gradient direction scaled by adaptive rates + weight decay). **‖r_t‖₂** is the size of the proposed step. **‖θ_t‖₂** is the current parameter magnitude. The ratio limits how much any layer can change relative to its current scale — if **r_t** is 100× larger than **θ_t**, the ratio damps it back to 1× the weight scale. This makes large-batch training stable because it prevents any single layer's parameters from exploding.
@@ -268,13 +288,21 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
 
 ## Common Follow-Up Questions
 
-1. **Why is bias correction needed in Adam but not in SGD+momentum?** — Momentum's velocity starts at zero but the learning rate is applied directly to it. In Adam, $v_t$ appears in the denominator — a near-zero $v_t$ would cause a division-by-near-zero explosion. Bias correction prevents this early-training instability.
+1. **Why is bias correction needed in Adam but not in SGD+momentum?**
 
-2. **What happens if $\beta_2 = 0$?** — The second moment becomes just $g_t^2$, so the update is $g_t / |g_t|$ — a sign-based optimizer that takes unit steps. This is similar to RProp and loses all gradient magnitude information.
+   Momentum's velocity starts at zero but the learning rate is applied directly to it. In Adam, $v_t$ appears in the denominator — a near-zero $v_t$ would cause a division-by-near-zero explosion. Bias correction prevents this early-training instability.
 
-3. **Is AdamW actually different from Adam + weight_decay in PyTorch?** — Yes. `torch.optim.Adam(weight_decay=0.01)` adds $\lambda\theta$ to the gradient *before* the adaptive scaling, so the effective decay is $\lambda\theta / \sqrt{\hat{v}_t}$. `torch.optim.AdamW(weight_decay=0.01)` applies $\lambda\theta$ *after* the Adam step, making the decay consistent.
+2. **What happens if $\beta_2 = 0$?**
 
-4. **Why doesn't LAMB's trust ratio cause instability?** — The ratio $\|\theta\| / \|r\|$ is bounded because $r$ includes the weight decay term $\lambda\theta$, which prevents $r$ from becoming too small relative to $\theta$.
+   The second moment becomes just $g_t^2$, so the update is $g_t / |g_t|$ — a sign-based optimizer that takes unit steps. This is similar to RProp and loses all gradient magnitude information.
+
+3. **Is AdamW actually different from Adam + weight_decay in PyTorch?**
+
+   Yes. `torch.optim.Adam(weight_decay=0.01)` adds $\lambda\theta$ to the gradient *before* the adaptive scaling, so the effective decay is $\lambda\theta / \sqrt{\hat{v}_t}$. `torch.optim.AdamW(weight_decay=0.01)` applies $\lambda\theta$ *after* the Adam step, making the decay consistent.
+
+4. **Why doesn't LAMB's trust ratio cause instability?**
+
+   The ratio $\|\theta\| / \|r\|$ is bounded because $r$ includes the weight decay term $\lambda\theta$, which prevents $r$ from becoming too small relative to $\theta$.
 
 ## Common Mistakes & Misconceptions
 

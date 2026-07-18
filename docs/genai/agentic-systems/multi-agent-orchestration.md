@@ -42,6 +42,8 @@ flowchart LR
     A2 -->|Analysis| A3[Writer Agent]
     A3 -->|Draft| A4[Reviewer Agent]
     A4 -->|Final| O[Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Use case**: Content generation (research → draft → review), data processing pipelines.
@@ -60,6 +62,8 @@ flowchart TD
     A2 --> C
     A3 --> C
     C --> O[Merged Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Use case**: Debate patterns, ensemble analysis, multi-perspective evaluation.
@@ -81,6 +85,8 @@ flowchart TD
 
     W2 -->|Sub-subtask| W2a[Specialist X]
     W2a --> W2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Use case**: Software engineering tasks, complex research, project planning.
@@ -100,6 +106,8 @@ flowchart TD
     A2 --> O
     A3 --> O
     A4 --> O
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Use case**: Customer support, multi-domain assistants, tool selection.
@@ -140,6 +148,8 @@ flowchart TD
     D -->|Round 2| A2
     D -->|After N rounds| J[Judge Agent]
     J --> O[Balanced Answer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Use case**: Decision-making, code review, fact-checking.
@@ -305,27 +315,40 @@ result = crew.kickoff()
 ## Interview Angle
 
 **Q: When should you use multi-agent vs. a single agent with more tools?**
+
 A: Use multi-agent when: (1) the task requires genuinely different expertise or system prompts, (2) sub-tasks are independent and can parallelize, (3) you need separation of concerns for reliability. Use a single agent when the task is sequential, the tools overlap, or coordination overhead would exceed the benefit.
 
 **Q: How do agents share state in multi-agent systems?**
+
 A: Three patterns: (1) shared state object (LangGraph approach — all nodes read/write a common state dict), (2) message passing (agents communicate via messages, like AutoGen), (3) blackboard pattern (shared memory space that agents read/write). LangGraph's approach is most common because it's explicit and debuggable.
 
 **Q: What's the main failure mode of multi-agent systems?**
+
 A: Coordination failure. Agents can: (1) loop — A delegates to B, B delegates back to A, (2) lose context — state isn't properly forwarded, (3) produce inconsistent outputs — agents disagree without resolution, (4) cost explosion — too many agents making too many calls.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **How do you debug multi-agent systems?** — Trace every LLM call with full context. Log routing decisions. Use LangSmith or similar observability tools. Add checkpointing so you can replay from any node.
+1. **How do you debug multi-agent systems?**
 
-2. **What about streaming in multi-agent?** — LangGraph supports node-level streaming. You can stream the current agent's output to the user while other agents work in the background.
+   Trace every LLM call with full context. Log routing decisions. Use LangSmith or similar observability tools. Add checkpointing so you can replay from any node.
 
-3. **How do you handle agent failure?** — Retry with exponential backoff. Route to a fallback agent. Escalate to human. In LangGraph, use try/except in node functions and update state with error information.
+2. **What about streaming in multi-agent?**
 
-4. **Crew AI vs. LangGraph?** — Crew AI is higher-level (define agents, tasks, and go). LangGraph is lower-level (define nodes, edges, and state explicitly). Use Crew AI for rapid prototyping; use LangGraph for production systems where you need fine-grained control.
+   LangGraph supports node-level streaming. You can stream the current agent's output to the user while other agents work in the background.
 
-5. **How many agents is too many?** — Rule of thumb: 3-5 agents for most tasks. Beyond that, coordination overhead dominates. If you need more, use hierarchical delegation to group agents into teams.
+3. **How do you handle agent failure?**
+
+   Retry with exponential backoff. Route to a fallback agent. Escalate to human. In LangGraph, use try/except in node functions and update state with error information.
+
+4. **Crew AI vs. LangGraph?**
+
+   Crew AI is higher-level (define agents, tasks, and go). LangGraph is lower-level (define nodes, edges, and state explicitly). Use Crew AI for rapid prototyping; use LangGraph for production systems where you need fine-grained control.
+
+5. **How many agents is too many?**
+
+   Rule of thumb: 3-5 agents for most tasks. Beyond that, coordination overhead dominates. If you need more, use hierarchical delegation to group agents into teams.
 
 ---
 

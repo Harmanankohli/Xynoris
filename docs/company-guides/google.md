@@ -22,6 +22,8 @@ flowchart LR
   D --> E[Hiring Committee]
   E --> F[Team Match]
   F --> G[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

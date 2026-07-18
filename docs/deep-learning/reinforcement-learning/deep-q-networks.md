@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Deep Q-Networks (DQN) scaled Q-learning to high-dimensional state spaces by replacing the Q-table with a neural network function approximator. The breakthrough was the combination of two stabilization techniques — an experience replay buffer decorrelates training samples, and a target network provides a fixed bootstrap target. Subsequent advances improved on the original: Double DQN reduces overestimation bias by decoupling action selection from evaluation, Dueling DQN separates state-value and advantage streams for more efficient learning, and prioritized replay focuses computation on high-error transitions. DQN remains the canonical deep RL algorithm for discrete action spaces.
+**DQN (Deep Q-Networks)** is what made RL work for complex inputs like raw game pixels. Basic Q-learning needs a separate score stored for every possible situation — impossible when situations are images with billions of possible pixel combinations. DQN's solution: use a neural network to estimate those scores instead of storing them in a table. The network sees a game frame and outputs the estimated score for each possible button press. Two tricks made this stable: (1) **experience replay** — save past experiences in memory and train on random samples from it, so the network isn't just chasing the most recent thing that happened; (2) **target network** — keep a slow-updating copy of the network to provide stable training targets. DQN was the first deep RL system to master Atari games directly from pixels.
 
 ## Intuition
 
@@ -30,6 +30,8 @@ graph TD
         I --> J["Every N steps: copy θ → θ⁻"]
         J --> A
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -49,6 +51,7 @@ DQN introduces two mechanisms to address these: the **experience replay buffer**
 Store transitions $(s, a, r, s')$ in a fixed-size buffer $\mathcal{D}$ (typically $10^5$ to $10^6$ transitions). During training, sample random mini-batches uniformly from $\mathcal{D}$:
 
 $$\text{Loss}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -75,6 +78,7 @@ Without a target network, the TD target $r + \gamma \max_{a'} Q(s', a'; \theta)$
 The target network breaks this loop by fixing the target for $C$ steps:
 
 $$L(\theta) = \mathbb{E}\left[\left(\underbrace{r + \gamma \max_{a'} Q(s', a'; \theta^{-})}_{\text{fixed target}} - Q(s, a; \theta)\right)^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -107,6 +111,7 @@ For episode = 1 to M:
 Standard DQN suffers from **overestimation bias**: the $\max$ operator uses the same Q-network to both select and evaluate the best action, systematically overestimating Q-values. Double DQN decouples selection from evaluation:
 
 $$y_t = r_t + \gamma Q(s_{t+1}, \arg\max_{a} Q(s_{t+1}, a; \theta); \theta^{-})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The current network $\theta$ selects the best action; the target network $\theta^{-}$ evaluates it. This simple change reduces overestimation and often improves performance.
@@ -126,6 +131,7 @@ The current network $\theta$ selects the best action; the target network $\theta
 The Dueling architecture splits the Q-network into two streams that are recombined at the output:
 
 $$Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \left(A(s, a; \theta, \alpha) - \frac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -147,6 +153,7 @@ The advantage stream is **centered** by subtracting the mean advantage across ac
 Not all transitions are equally useful. Some have high TD error (the network was surprised) and contain more learning signal. Prioritized replay samples transitions with probability proportional to their TD error:
 
 $$P(i) = \frac{p_i^\alpha}{\sum_k p_k^\alpha}, \quad p_i = |\delta_i| + \epsilon$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\delta_i$ is the TD error for transition $i$, $\alpha$ controls how much prioritization to use ($\alpha=0$ is uniform), and $\epsilon$ ensures non-zero probability for all transitions.
@@ -154,6 +161,7 @@ where $\delta_i$ is the TD error for transition $i$, $\alpha$ controls how much 
 Since prioritization introduces bias toward high-error transitions, importance sampling weights correct for this:
 
 $$w_i = \left(\frac{1}{N} \cdot \frac{1}{P(i)}\right)^\beta$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\beta$ is annealed from 0.4 to 1.0 during training.

@@ -16,7 +16,7 @@ Self-supervised learning (SSL) trains models on data-derived supervisory signals
 
 ## TL;DR
 
-Self-supervised learning (SSL) is the default pretraining paradigm — nearly every large model today uses some form of it. SSL creates supervisory signals from the data itself: predicting masked tokens (BERT/MAE), matching augmented views of the same image (SimCLR/MoCo), or aligning image-text pairs (CLIP). Contrastive methods learn by pulling positive pairs together and pushing negatives apart in embedding space. Non-contrastive methods (BYOL, DINO) avoid explicit negatives using momentum encoders and stop-gradient. The InfoNCE loss is the workhorse of contrastive learning, connecting to mutual information estimation. For embedding models used in retrieval, hard negative mining and in-batch negatives are critical for quality.
+**Self-supervised learning (SSL)** is how modern foundation models get their general knowledge before any fine-tuning. The key idea: create training labels automatically from the data itself, without any human annotation. For example, take a sentence, hide some words, and train the model to predict the hidden words — the "labels" are the original hidden words, no human needed. Or take an image, crop it two different ways, and train the model to recognize that both crops came from the same image. These self-generated tasks force the model to understand the structure of data deeply. BERT, GPT, CLIP, and almost every large pretrained model today uses some form of this. The result: a model with rich, general representations that can then be quickly adapted to many specific tasks with very little labeled data.
 
 ## Intuition
 
@@ -53,6 +53,7 @@ Contrastive learning learns an embedding space where similar (positive) pairs ar
 **InfoNCE loss** (van den Oord et al., 2018):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -78,6 +79,8 @@ graph TD
     F --> G
     G --> H["InfoNCE Loss"]
     H --> I["Pull positives together, push negatives apart"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### SimCLR
@@ -103,6 +106,7 @@ Momentum Contrast (He et al., 2020) addresses SimCLR's batch size requirement:
 - **Two branches**: One augmented view goes through the online encoder; the other through the momentum encoder
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}, \quad m = 0.999$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -123,6 +127,7 @@ This allows effective contrastive learning with much smaller batch sizes (256 vs
 CLIP (Radford et al., 2021) extends contrastive learning to image-text pairs:
 
 $$\mathcal{L}_{\text{CLIP}} = \frac{1}{2}\left(\mathcal{L}_{\text{img→txt}} + \mathcal{L}_{\text{txt→img}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -146,6 +151,7 @@ Embedding models for search and retrieval (e.g., text embeddings for RAG) use SS
 **Mined hard negatives loss** (e.g., InfoNCE with hard negatives):
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(q, d^+) / \tau)}{\exp(\text{sim}(q, d^+) / \tau) + \sum_{d^- \in \mathcal{N}} \exp(\text{sim}(q, d^-) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -165,6 +171,7 @@ where $\mathcal{N}$ includes both in-batch negatives and mined hard negatives.
 The InfoNCE loss maximizes similarity between positive pairs relative to all negative pairs in the batch.
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -177,6 +184,7 @@ InfoNCE is a lower bound on the mutual information between the two views. Maximi
 The mutual information between a sample and its positive pair is bounded below by the InfoNCE loss.
 
 $$I(x; x^+) \geq \log(N) - \mathcal{L}_{\text{InfoNCE}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -191,6 +199,7 @@ MoCo uses a momentum encoder to maintain a consistent representation of negative
 The momentum encoder parameters are updated as an exponential moving average of the online encoder.
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -205,6 +214,7 @@ CLIP extends contrastive learning to the vision-language setting with a symmetri
 CLIP uses a symmetric contrastive loss that matches images to texts and texts to images.
 
 $$\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\left[\log \frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_j \exp(\text{sim}(I_i, T_j)/\tau)} + \log \frac{\exp(\text{sim}(T_i, I_i)/\tau)}{\sum_j \exp(\text{sim}(T_i, I_j)/\tau)}\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

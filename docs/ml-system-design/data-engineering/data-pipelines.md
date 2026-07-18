@@ -228,10 +228,18 @@ Frame your answer around: source → ingest → transform → validate → store
 
 ## Common Follow-Up Questions
 
-1. **How do you handle late-arriving data?** — Use watermarks in streaming (drop data older than threshold) or reprocess windows in batch (set a lookback period).
-2. **How do you test data pipelines?** — Unit test transforms on small fixtures, integration test with sample data in a staging environment, and add data validation checks in production.
-3. **How do you choose between Airflow and Dagster?** — Airflow is mature and widely adopted; Dagster offers software-defined assets and better local development. Dagster treats data assets as first-class citizens, while Airflow focuses on task orchestration.
-4. **What happens if a pipeline step takes 10x longer than expected?** — Profile the step (data skew? bad join?), add timeouts and alerts, and consider breaking it into smaller parallel tasks.
+1. **How do you handle late-arriving data?**
+
+   Use watermarks in streaming (drop data older than threshold) or reprocess windows in batch (set a lookback period).
+2. **How do you test data pipelines?**
+
+   Unit test transforms on small fixtures, integration test with sample data in a staging environment, and add data validation checks in production.
+3. **How do you choose between Airflow and Dagster?**
+
+   Airflow is mature and widely adopted; Dagster offers software-defined assets and better local development. Dagster treats data assets as first-class citizens, while Airflow focuses on task orchestration.
+4. **What happens if a pipeline step takes 10x longer than expected?**
+
+   Profile the step (data skew? bad join?), add timeouts and alerts, and consider breaking it into smaller parallel tasks.
 
 ---
 

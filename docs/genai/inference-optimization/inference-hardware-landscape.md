@@ -28,6 +28,7 @@ NVIDIA dominates because CUDA is the platform every framework targets, and their
 The roofline model plots FLOP/s against arithmetic intensity (FLOP/byte):
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes transferred}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Training**: Large matmuls ($d_{model} \times N \times d_{ff}$) have high arithmetic intensity — each byte is re-used many times. You're on the "compute roof" (FLOPS-limited).
@@ -46,6 +47,8 @@ graph LR
         C[Weight × Single Token<br/>Low Arithmetic Intensity] --> D[Memory Roof<br/>Bandwidth Bound]
     end
     E[Prefill Phase] --> F[Moderate Arithmetic Intensity<br/>Between Roofs]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key implication**: Doubling FLOPS barely helps inference. Doubling memory bandwidth directly improves tokens/second. This is why H200 (4.8 TB/s) sees ~40% faster inference than H100 (3.35 TB/s) despite similar FLOPS — the extra HBM3e bandwidth is the only difference.
@@ -183,6 +186,8 @@ graph TD
         Q[Photonic] --> R[Speed-of-light, prototype stage]
         S[Analog] --> T[Ultimate efficiency, noise-limited]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Decision Framework

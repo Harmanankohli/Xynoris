@@ -48,6 +48,8 @@ graph TD
     D --> D1[ListNet<br/>Permutation probability]
     D --> D2[SoftRank<br/>Differentiable NDCG]
     D --> D3[ApproxNDCG<br/>Direct NDCG optimization]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Pointwise Approach
@@ -138,6 +140,8 @@ graph LR
     E --> F[CLS embedding]
     F --> G[Linear head]
     G --> H["Relevance score: 0.94"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why cross-encoders are more accurate**: Full attention between every query token and every document token. Bi-encoders can only compare pre-computed representations — they miss token-level interactions.
@@ -205,6 +209,8 @@ graph TD
     B --> B1[User scans top-to-bottom<br/>Clicks first relevant result]
     C --> C1[P click = P examine × P relevant<br/>P examine depends on position]
     D --> D2[P click = P attract × P examine<br/>Both learned from data]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Model | Assumption | Parameters |

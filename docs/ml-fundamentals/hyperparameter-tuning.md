@@ -90,6 +90,7 @@ For large search spaces, early stopping-based methods allocate resources efficie
 **Expected Improvement**:
 
 $$EI(x) = \begin{cases} (\mu(x) - f^+) \Phi(z) + \sigma(x) \phi(z) & \text{if } \sigma(x) > 0 \\ 0 & \text{if } \sigma(x) = 0 \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -286,10 +287,18 @@ def bayesian_search(X, y, model_class, param_distributions, n_iter=30, k_folds=5
 
 ## Common Follow-Up Questions
 
-1. **How many trials for random search?** — Typically 50–100 for a first pass. More if the search space is large and each trial is cheap.
-2. **How do you handle conditional hyperparameters?** — Some hyperparameters only apply when others have specific values (e.g., `max_depth` only for tree-based models). Bayesian optimization handles this naturally; grid/random search needs custom logic.
-3. **What about multi-fidelity optimization?** — Methods like Hyperband and ASHA allocate small budgets to many configurations and only give more resources to the most promising ones. Very effective for deep learning.
-4. **Can you tune and evaluate on the same data?** — No — this overfits to the validation set. Use a separate test set or nested CV for the final estimate.
+1. **How many trials for random search?**
+
+   Typically 50–100 for a first pass. More if the search space is large and each trial is cheap.
+2. **How do you handle conditional hyperparameters?**
+
+   Some hyperparameters only apply when others have specific values (e.g., `max_depth` only for tree-based models). Bayesian optimization handles this naturally; grid/random search needs custom logic.
+3. **What about multi-fidelity optimization?**
+
+   Methods like Hyperband and ASHA allocate small budgets to many configurations and only give more resources to the most promising ones. Very effective for deep learning.
+4. **Can you tune and evaluate on the same data?**
+
+   No — this overfits to the validation set. Use a separate test set or nested CV for the final estimate.
 
 ## Common Mistakes & Misconceptions
 

@@ -51,6 +51,8 @@ graph TB
 
     G --> K
     E --> J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -72,22 +74,24 @@ Three generations of approaches:
 For implicit feedback, standard regression on ratings is inappropriate. Instead, use **weighted matrix factorization**:
 
 $$\min_{U, V} \sum_{(i,j)} w_{ij} (r_{ij} - u_i^T v_j)^2 + \lambda (\|U\|^2 + \|V\|^2)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $w_{ij} = 1 + \alpha \cdot \text{confidence}(r_{ij})$ — higher weight for stronger signals (completed a series vs. clicked and abandoned).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Collaborative filtering fills in a giant, mostly-empty spreadsheet of user-movie reactions. Picture the sheet: users are rows, movies are columns, and most cells are blank because nobody watches everything. Each user gets a secret recipe vector **u_i** and each movie a flavor vector **v_j**; their dot product **u_i^T v_j** predicts how much user **i** will like movie **j**. Stronger signals — finishing a whole series versus a quick click — get a higher weight **w_ij**, so the model takes them more seriously. The formula minimizes the gap between predicted and actual engagement, while the **λ** term keeps the vectors small so the model learns general taste instead of memorizing noise.
+    Collaborative filtering fills in a giant, mostly-empty spreadsheet of user-movie reactions. Picture the sheet: users are rows, movies are columns, and most cells are blank because nobody watches everything. Each user gets a secret "taste" vector and each movie gets a secret "flavor" vector. Multiplying them gives a predicted match score — if the taste and flavor vectors point in the same direction, the user will probably like the movie. Stronger engagement signals — finishing a whole series vs. a quick click — get higher weight, so the model takes them more seriously. A small penalty is added to keep the vectors from becoming unrealistically large — this forces the model to learn general patterns instead of memorizing noise.
 
 Alternative: **BPR (Bayesian Personalized Ranking)** for pairwise optimization — rank observed items above unobserved:
 
 $$\mathcal{L}_{BPR} = -\sum_{(i,j,k)} \ln \sigma(\hat{r}_{ij} - \hat{r}_{ik}) + \lambda \|\Theta\|^2$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $j$ is a positive item and $k$ is a sampled negative.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    BPR skips guessing exact ratings and just ranks what the user picked above what they didn't. Instead of predicting a score, it asks: did this user prefer the movie they actually watched (**j**) over a random one they didn't (**k**)? The loss **ln σ(r̂_ij − r̂_ik)** pushes the liked item's score **r̂_ij** above the unliked item's score **r̂_ik**. The sigmoid **σ** turns that gap into a probability. This pairwise view fits implicit data well — you rarely know *how much* someone liked something, only that they chose it over the alternatives.
+    BPR skips guessing exact ratings and just learns to rank what the user picked above what they didn't. Instead of predicting a score, it asks: "did this user prefer the movie they actually watched over a random movie they didn't watch?" The training signal is pairs: one item the user chose (positive) and one they didn't (negative). The model learns to score the chosen item higher than the unchosen one. This pairwise approach fits real-world data well — you rarely know *how much* someone liked something, only that they chose it over the alternatives they had access to.
 
 ## Step 2: Matrix Factorization Methods
 
@@ -112,6 +116,7 @@ while not converged:
 SVD++ extends standard SVD by incorporating **implicit feedback signals** into the factorization:
 
 $$\hat{r}_{ij} = \mu + b_i + b_j + q_j^T \left( p_i + |N(i)|^{-0.5} \sum_{k \in N(i)} y_k \right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $N(i)$ is the set of items user $i$ has interacted with, and $y_k$ are item-side implicit factors. The term $|N(i)|^{-0.5} \sum y_k$ captures the user's implicit taste profile without requiring explicit ratings.
@@ -126,6 +131,7 @@ where $N(i)$ is the set of items user $i$ has interacted with, and $y_k$ are ite
 FMs generalize matrix factorization to arbitrary feature vectors:
 
 $$\hat{y}(x) = w_0 + \sum_{i} w_i x_i + \sum_{i=1}^{n} \sum_{j=i+1}^{n} \langle v_i, v_j \rangle x_i x_j$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Why FMs matter**: They can incorporate side information (user demographics, item metadata, context) that pure MF cannot. The pairwise interaction term $\langle v_i, v_j \rangle$ is equivalent to MF when the features are just user/item IDs, but extends naturally to rich feature vectors.
@@ -162,6 +168,8 @@ graph LR
     E --> J[Concatenate]
     I --> J
     J --> K["Output Layer<br/>σ → P(click)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **GMF (Generalized Matrix Factorization)**: Element-wise product of user and item embeddings — captures linear interaction, equivalent to traditional MF.

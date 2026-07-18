@@ -26,6 +26,8 @@ flowchart TD
     Children --> Record["Record Level Values"]
     Record --> Loop
     Loop -->|Yes| Result["Return Levels"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 7. Binary Tree Level Order Traversal (Medium)

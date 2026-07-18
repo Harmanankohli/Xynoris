@@ -44,6 +44,8 @@ graph TD
     D --> D1[Permission bypass]
     E --> E1[Ranking manipulation]
     F --> F1[Context overflow]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Knowledge Base Manipulation

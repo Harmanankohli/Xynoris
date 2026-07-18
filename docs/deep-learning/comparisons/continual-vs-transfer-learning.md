@@ -74,7 +74,9 @@ Continual learning is like running a hundred marathons back to back, and you nee
         PT[Pre-training] --> SFT[SFT] --> RLHF[RLHF / DPO] --> Prod[Production]
         Prod --> Update1[Domain Update]
         Prod --> Update2[Capability Update: LoRA]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Hybrid scenario (most common in production):**
     1. Pre-train on the internet → foundation model (transfer)

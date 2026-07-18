@@ -275,10 +275,18 @@ Experiment tracking comes up when discussing **reproducibility**, **collaboratio
 
 ## Common Follow-Up Questions
 
-1. **How do you track data versions?** — Hash the dataset (or a sample), store the hash alongside the run. For large datasets, track the pipeline run ID that produced the data. Tools like DVC provide data versioning.
-2. **How do you handle distributed training?** — Log from the rank-0 process only. Aggregate metrics across workers before logging. MLflow and W&B handle this natively.
-3. **How do you compare experiments across different metrics?** — Use parallel coordinates plots or a comparison table. Rank by primary metric, filter by secondary constraints (latency < 50ms, model size < 100MB).
-4. **How do you prevent experiment bloat?** — Tag runs with purpose (baseline, ablation, production-candidate). Archive or delete abandoned runs. Set retention policies.
+1. **How do you track data versions?**
+
+   Hash the dataset (or a sample), store the hash alongside the run. For large datasets, track the pipeline run ID that produced the data. Tools like DVC provide data versioning.
+2. **How do you handle distributed training?**
+
+   Log from the rank-0 process only. Aggregate metrics across workers before logging. MLflow and W&B handle this natively.
+3. **How do you compare experiments across different metrics?**
+
+   Use parallel coordinates plots or a comparison table. Rank by primary metric, filter by secondary constraints (latency < 50ms, model size < 100MB).
+4. **How do you prevent experiment bloat?**
+
+   Tag runs with purpose (baseline, ablation, production-candidate). Archive or delete abandoned runs. Set retention policies.
 
 ---
 

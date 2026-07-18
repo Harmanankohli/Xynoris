@@ -23,6 +23,8 @@ flowchart TD
     A --> R["Result<br/>Outcome & learning"]
     R --> Review["Review & Adapt"]
     Review --> S
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What STAR Stands For

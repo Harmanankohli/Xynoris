@@ -37,6 +37,8 @@ flowchart LR
     Accept --> Output["Output Sequence"]
     Reject --> Draft
     Note["2-3x speedup<br>Exact distribution"] -.-> Verify
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## The Distribution-Preserving Acceptance Rule
@@ -46,11 +48,13 @@ The rule that makes this exact (not approximate) is:
 For each drafted token $x_i$ with draft probability $q(x_i)$ and target probability $p(x_i)$:
 
 $$\text{Accept with probability } \min\left(1, \frac{p(x_i)}{q(x_i)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 If rejected, sample from the adjusted distribution:
 
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This ensures the final output distribution is exactly $p$, not $q$.
@@ -405,6 +409,7 @@ This ensures the final output distribution is exactly $p$, not $q$.
     For drafted token $x_i$:
 
     $$\text{Accept if } u < \min\left(1, \frac{p(x_i)}{q(x_i)}\right)$$
+
     <!-- eli5-skip: notation restatement of the acceptance rule; covered by ELI5 in earlier section -->
 
     where $u \sim \text{Uniform}(0,1)$. If $q(x_i) \geq p(x_i)$, the token is always accepted (draft is conservative). If $q(x_i) < p(x_i)$, acceptance is proportional to the ratio.
@@ -463,6 +468,7 @@ This ensures the final output distribution is exactly $p$, not $q$.
     When a token is rejected, resample from:
 
     $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
+
     <!-- eli5-skip: notation restatement of the resampling distribution; covered by ELI5 in earlier section -->
 
     This is the "leftover" probability mass after accounting for the draft's proposals. It ensures the final distribution is exactly $p$.
@@ -517,7 +523,8 @@ This ensures the final output distribution is exactly $p$, not $q$.
     The proof: the probability of generating token $x$ is:
 
     $$P(x) = q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) + \left(1 - \sum_{x'} q(x') \min\left(1, \frac{p(x')}{q(x')}\right)\right) \cdot p'(x)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The proof shows two ways of landing on the final word, and they add up to the expert's true distribution. Picture you and a friend guessing the next word: your friend (**q**) blurts suggestions and you (**p**) check each. The chance **P(x)** that the final word is **x** has two parts. First, your friend says **x** and you accept it — **q(x) × min(1, p(x)/q(x))**. Second, your friend says something else, you reject, and you draw from the leftover bucket — the rejection probability times the leftover **p'(x)**. Adding both paths simplifies to exactly **p(x)**, as if you had consulted the expert directly; the draft model's influence cancels out completely, leaving only the target distribution. That is the proof that speculative decoding is exact, not approximate.
@@ -572,6 +579,7 @@ This ensures the final output distribution is exactly $p$, not $q$.
     The expected number of tokens per speculative step is:
 
     $$E[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
+
     <!-- eli5-skip: speedup formula explained in the following prose with concrete example -->
 
     where $\alpha$ is the per-token acceptance rate. For $\alpha = 0.8$ and $\gamma = 5$, this gives ~3.7 tokens per step — a 3.7x speedup over autoregressive decoding.

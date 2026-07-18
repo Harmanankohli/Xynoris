@@ -50,6 +50,8 @@ flowchart TD
     style A fill:#D9534F,color:#fff
     style E fill:#50B86C,color:#fff
     style F fill:#4A90D9,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Functional Requirements

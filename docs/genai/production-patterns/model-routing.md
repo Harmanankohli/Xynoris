@@ -103,6 +103,8 @@ flowchart LR
     D -->|Error| E[claude-sonnet-4-20250514]
     E -->|Success| C
     E -->|Error| F["Fallback: cached / error"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -139,6 +141,8 @@ flowchart TD
     D --> G
     E --> G
     F --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 4. LLM Gateway Pattern
@@ -156,6 +160,8 @@ flowchart LR
     C --> H[Anthropic]
     C --> I[Google]
     C --> J[Local Models]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Gateway | Type | Key Features |
@@ -172,6 +178,7 @@ flowchart LR
 **Routing cost optimization** — the router minimizes expected cost subject to a quality constraint:
 
 $$\min_{r} \sum_{i} P(r(q_i) = m) \cdot \text{cost}(m) \quad \text{s.t.} \quad \mathbb{E}[\text{quality}(r(q), q)] \geq \tau$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $r(q)$ is the routing function, $m$ is a model, and $\tau$ is the minimum quality threshold.
@@ -179,6 +186,7 @@ where $r(q)$ is the routing function, $m$ is a model, and $\tau$ is the minimum 
 **Classifier accuracy impact** — if the router has accuracy $a$ on the "needs-expensive-model" class:
 
 $$\text{Cost savings} = (1 - a) \cdot C_{\text{cheap}} + a \cdot C_{\text{expensive}} - C_{\text{always-expensive}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 68%.
@@ -186,6 +194,7 @@ With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 
 **Latency budget** — the router's inference time must fit within the latency budget:
 
 $$t_{\text{router}} + t_{\text{cheap}} \leq t_{\text{expensive}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Otherwise routing adds latency without benefit.
@@ -308,30 +317,44 @@ def assess_confidence(response: str) -> float:
 ## Interview Angle
 
 **Q: How would you design a model router for a production system?**
+
 A: Three layers. First, a rule-based pre-filter for trivially simple queries (short, factual) — zero latency overhead. Second, a lightweight classifier (distilled BERT, ~10ms) for the remaining queries, trained on historical complexity labels. Third, a confidence check on the output — if the cheap model's response has high uncertainty (hedging language, low structured output confidence), cascade to the expensive model. Monitor routing accuracy and cost savings continuously.
 
 **Q: What's the difference between routing and cascading?**
+
 A: Routing decides *before* the call which model to use. Cascading decides *after* the call whether to retry with a better model. Routing is proactive (saves cost). Cascading is reactive (saves quality). Combine both: route optimistically, cascade on low confidence.
 
 **Q: How do you handle provider outages?**
+
 A: Multi-provider fallback chains. Health checks on each provider (lightweight ping every 30s). Circuit breaker pattern: if a provider fails 3x in 60s, skip it for the next 5 minutes. Route to alternative providers automatically. LiteLLM and Portkey handle this out of the box.
 
 **Q: How do you evaluate router quality?**
+
 A: Run the router on a labeled dataset where you know the optimal model for each query. Measure: routing accuracy (did it pick the right model?), cost savings vs. always-expensive baseline, quality delta (compare cheap vs. expensive model outputs on the same queries). Track in production with A/B testing.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Doesn't the router add latency?** — A rule-based router adds ~0ms. A classifier adds ~10ms. An LLM-as-router adds ~300ms. The key constraint: `router_latency + cheap_model_latency < expensive_model_latency`. For GPT-4o-mini vs GPT-4o, the latency difference is often 500ms+, so even an LLM router can break even.
+1. **Doesn't the router add latency?**
 
-2. **How do you train the classifier?** — Collect production queries, run them through both cheap and expensive models, label which model's output was acceptable. Train a binary classifier (cheap-sufficient vs. needs-expensive). Use the expensive model's output quality as the ground truth label.
+   A rule-based router adds ~0ms. A classifier adds ~10ms. An LLM-as-router adds ~300ms. The key constraint: `router_latency + cheap_model_latency < expensive_model_latency`. For GPT-4o-mini vs GPT-4o, the latency difference is often 500ms+, so even an LLM router can break even.
 
-3. **What about streaming + routing?** — Route before streaming starts. Once a stream begins, you can't switch models mid-stream. If the first model's stream looks bad, you can cancel and restart with a better model, but the user sees the interruption.
+2. **How do you train the classifier?**
 
-4. **Can you route by modality?** — Yes. Route text to text models, images to vision models, code to code-specialized models. Modality-based routing is simpler than complexity-based routing.
+   Collect production queries, run them through both cheap and expensive models, label which model's output was acceptable. Train a binary classifier (cheap-sufficient vs. needs-expensive). Use the expensive model's output quality as the ground truth label.
 
-5. **How do gateways handle rate limits?** — Load balancing across multiple API keys and providers. If OpenAI rate-limits you, the gateway transparently retries on Azure OpenAI or Anthropic. LiteLLM supports this with `model_list` fallbacks.
+3. **What about streaming + routing?**
+
+   Route before streaming starts. Once a stream begins, you can't switch models mid-stream. If the first model's stream looks bad, you can cancel and restart with a better model, but the user sees the interruption.
+
+4. **Can you route by modality?**
+
+   Yes. Route text to text models, images to vision models, code to code-specialized models. Modality-based routing is simpler than complexity-based routing.
+
+5. **How do gateways handle rate limits?**
+
+   Load balancing across multiple API keys and providers. If OpenAI rate-limits you, the gateway transparently retries on Azure OpenAI or Anthropic. LiteLLM supports this with `model_list` fallbacks.
 
 ---
 

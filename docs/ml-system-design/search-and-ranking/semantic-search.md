@@ -49,6 +49,8 @@ graph LR
 
     L[Feature Store] --> J
     M[Query Understanding] --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Dense Retrieval Fundamentals

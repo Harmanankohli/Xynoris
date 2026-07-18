@@ -46,6 +46,7 @@ The big insight: most production traffic follows a power law. 80% of queries are
 **Cost per request:**
 
 $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
+
 <!-- eli5-skip: notation restatement -->
 
 The total cost scales linearly with the number of input and output tokens.
@@ -76,6 +77,8 @@ graph LR
         C --> D1[Process only<br/>new tokens]
         C --> D2[Process only<br/>new tokens]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Savings:** If system prompt is 2K tokens and query is 200 tokens, caching saves ~90% of prefill compute for subsequent requests. API providers (OpenAI, Anthropic) offer automatic prompt caching with 50-90% discounts on cached input tokens.
@@ -139,6 +142,8 @@ graph TD
     B -->|Moderate reasoning| D[70B model<br/>$0.35/1M tokens]
     B -->|Complex/hard| E[Frontier model<br/>$2.50/1M tokens]
     B -->|Code generation| F[Code-specialized<br/>$0.40/1M tokens]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Routing strategies:**
@@ -164,6 +169,7 @@ Train a small "student" model to mimic a large "teacher" model:
 - KL divergence loss between student and teacher distributions:
 
 $$\mathcal{L} = \alpha \cdot \text{KL}(p_T \| p_S) + (1 - \alpha) \cdot \text{CE}(y, p_S)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
@@ -192,6 +198,7 @@ where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 **Break-even calculation:**
 
 $$\text{Break-even requests} = \frac{\text{Fine-tune cost}}{\text{Prompt savings per request} \times \text{token price}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), break-even is $100 / ($0.0025) = 40,000 requests. After that, fine-tuning is cheaper per request.
@@ -201,11 +208,13 @@ If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), 
 **Self-hosting cost model:**
 
 $$\text{Cost}_{\text{self}} = \text{GPU cost/hour} \times \text{hours} + \text{engineering cost} + \text{ops overhead}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **API cost model:**
 
 $$\text{Cost}_{\text{API}} = \text{Price/input token} \times N_{\text{in}} + \text{Price/output token} \times N_{\text{out}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Break-even analysis:**
@@ -264,6 +273,7 @@ break_even_analysis(
 **Cost per request:**
 
 $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -272,6 +282,7 @@ $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{ou
 **Distillation loss:**
 
 $$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T}\right) \| \text{softmax}\left(\frac{z_S}{T}\right)\right) + (1 - \alpha) \cdot \text{CE}(y, z_S)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Temperature $T$ softens the distributions, exposing more information from the teacher.
@@ -282,11 +293,13 @@ Temperature $T$ softens the distributions, exposing more information from the te
 **Fine-tune break-even:**
 
 $$N_{\text{break-even}} = \frac{C_{\text{training}}}{C_{\text{prompt}} - C_{\text{fine-tuned}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Effective cost with routing:**
 
 $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
@@ -296,10 +309,11 @@ where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-
 
 **Cache hit savings:**
 
-$$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache\_hit}}$$
+$$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache hit}}$$
+
 <!-- eli5-skip: notation restatement -->
 
-where $h$ is the cache hit rate and $C_{\text{cache\_hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
+where $h$ is the cache hit rate and $C_{\text{cache hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
 
 ## Code Implementation
 
@@ -392,10 +406,18 @@ estimate_compression_savings(2000, 0.3, 2.50, 50000)
 
 ## Common Follow-Up Questions
 
-1. **What's the risk of model routing?** — Misclassification: sending a hard query to a cheap model produces bad output. Mitigate with confidence thresholds and human-in-the-loop escalation. Log routing decisions for analysis.
-2. **How does prompt caching work with streaming?** — The cached prefix is loaded instantly; only new tokens are generated with streaming. Users see faster TTFT for cached requests. Most frameworks handle this transparently.
-3. **Can you combine distillation with quantization?** — Yes, and you should. Distill to a small model, then quantize it. An INT4 distilled 8B model can be 100x cheaper than FP16 frontier while retaining 80-90% quality.
-4. **What about spot/preemptible instances?** — 60-70% cheaper but can be interrupted. Good for batch/offline inference, risky for real-time serving. Use checkpointing and graceful shutdown for spot-tolerant workloads.
+1. **What's the risk of model routing?**
+
+   Misclassification: sending a hard query to a cheap model produces bad output. Mitigate with confidence thresholds and human-in-the-loop escalation. Log routing decisions for analysis.
+2. **How does prompt caching work with streaming?**
+
+   The cached prefix is loaded instantly; only new tokens are generated with streaming. Users see faster TTFT for cached requests. Most frameworks handle this transparently.
+3. **Can you combine distillation with quantization?**
+
+   Yes, and you should. Distill to a small model, then quantize it. An INT4 distilled 8B model can be 100x cheaper than FP16 frontier while retaining 80-90% quality.
+4. **What about spot/preemptible instances?**
+
+   60-70% cheaper but can be interrupted. Good for batch/offline inference, risky for real-time serving. Use checkpointing and graceful shutdown for spot-tolerant workloads.
 
 ## Common Mistakes
 

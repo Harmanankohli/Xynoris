@@ -12,19 +12,31 @@ last_reviewed: 2026-07
 How top companies build ML systems — deep dives into architecture, infrastructure, and engineering culture.
 
 ```mermaid
-mindmap
-  ((Company ML Architectures))
-    Social and Content
-      Netflix
-      Spotify
-      Pinterest
-      LinkedIn
-    Marketplace
-      Uber
-      Airbnb
-      DoorDash
-    Payments
-      Stripe
+flowchart LR
+    ROOT["Company ML Architectures"]
+
+    subgraph SG0["Social and Content"]
+        N0_0["Netflix"]
+        N0_1["Spotify"]
+        N0_2["Pinterest"]
+        N0_3["LinkedIn"]
+    end
+
+    subgraph SG1["Marketplace"]
+        N1_0["Uber"]
+        N1_1["Airbnb"]
+        N1_2["DoorDash"]
+    end
+
+    subgraph SG2["Payments"]
+        N2_0["Stripe"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -64,6 +76,8 @@ graph LR
     A[Candidate Generation] --> B[Lightweight Ranker]
     B --> C[Heavy Ranker]
     C --> D[Business Logic / Re-ranking]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This pattern appears at Netflix (homepage rows), Airbnb (search), Spotify (recommendations), DoorDash (search), LinkedIn (feed), and Pinterest (homefeed).
@@ -212,6 +226,8 @@ graph TD
     B --> C[Scoring / Ranking]
     C --> D[Re-ranking / Business Logic]
     D --> E[Final Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Why it works: scoring millions of items with a complex model is infeasible. Retrieve hundreds cheaply, then score precisely.
@@ -227,6 +243,8 @@ graph LR
     C --> D[Online Serving]
     E[Batch Jobs] --> C
     C --> F[Offline Training]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The critical invariant: **training and serving must compute features identically** to avoid skew.

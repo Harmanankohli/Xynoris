@@ -110,6 +110,8 @@ graph TB
     E2 --> F1
     F1 --> F2
     F1 --> F3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -228,6 +230,8 @@ graph TB
     H --> I
 
     I --> J["vs All Premium: $15000"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Savings: 86% cost reduction by routing by complexity.**

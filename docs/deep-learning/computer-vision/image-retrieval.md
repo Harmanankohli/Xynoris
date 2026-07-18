@@ -28,6 +28,7 @@ The difficulty is that "visual similarity" is task-dependent. For product search
 The simplest metric learning loss. Takes pairs of images: positive pairs (similar) should be close; negative pairs (dissimilar) should be far:
 
 $$\mathcal{L}_{\text{contrastive}}(i, j) = \begin{cases} \|f_i - f_j\|_2^2 & \text{if } y_{ij} = 1 \\ \max(0, m - \|f_i - f_j\|_2)^2 & \text{if } y_{ij} = 0 \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $f_i$ and $f_j$ are the L2-normalized embeddings, $y_{ij} = 1$ for positive pairs, and $m$ is the margin.
@@ -50,6 +51,7 @@ Read this as: positive pairs are pulled together (minimize their distance to 0).
 Triplets consist of an anchor $a$, a positive $p$ (same class), and a negative $n$ (different class):
 
 $$\mathcal{L}_{\text{triplet}}(a, p, n) = \max(0, \|f_a - f_p\|_2^2 - \|f_a - f_n\|_2^2 + m)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the distance between anchor and positive should be less than the distance between anchor and negative by at least a margin $m$. If the positive is already $m$ closer than the negative, no loss.
@@ -67,6 +69,7 @@ Read this as: the distance between anchor and positive should be less than the d
 At inference, retrieve database images with highest similarity to query embedding:
 
 $$\text{sim}(q, d_i) = \frac{q \cdot d_i}{\|q\| \cdot \|d_i\|} = \cos(\theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For L2-normalized embeddings, cosine similarity equals the dot product and ranges from -1 (dissimilar) to 1 (identical). Retrieval finds the top-k database images with highest cosine similarity.
@@ -110,6 +113,8 @@ graph LR
     I --> J[Database Embeddings]
     J --> K[Build ANN Index]
     K --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

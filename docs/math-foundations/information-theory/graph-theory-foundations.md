@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Graphs encode relational structure — nodes connected by edges representing interactions, similarities, or dependencies. For ML, graph theory is the prerequisite for graph neural networks (GNNs), PageRank, recommendation systems, and knowledge graph reasoning. The key concepts: adjacency and Laplacian matrices, spectral graph theory (eigenvalues reveal clusters and connectivity), graph traversal (BFS/DFS for search), and message passing (the core of GNNs).
+A graph is just dots (called nodes) connected by lines (called edges). Think of a social network: people are dots, friendships are lines. Graph theory is the toolkit for reasoning about these connection structures — which groups of people are tightly connected, who is the most influential, what is the shortest path between two people. For ML, graphs appear everywhere: recommendation systems (users connected to products they like), knowledge bases (facts connected to related facts), and molecules (atoms connected by bonds). **Graph Neural Networks (GNNs)** work by letting each node gather information from its neighbors, like each person in a network updating their opinion based on what their friends think.
 
 ## Intuition
 
@@ -42,6 +42,8 @@ graph TD
     D --> G
     E --> G
     E --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -59,6 +61,7 @@ A **graph** $G = (V, E)$ consists of $n = |V|$ nodes (vertices) and $m = |E|$ ed
 The adjacency matrix $\mathbf{A} \in \{0, 1\}^{n \times n}$ encodes edge existence:
 
 $$A_{ij} = \begin{cases} 1 & \text{if } (i, j) \in E \\ 0 & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For undirected graphs, $\mathbf{A}$ is symmetric. For weighted graphs, $A_{ij} = w_{ij}$.
@@ -66,6 +69,7 @@ For undirected graphs, $\mathbf{A}$ is symmetric. For weighted graphs, $A_{ij} =
 **Mini-example:** A triangle (3 nodes, all connected):
 
 $$\mathbf{A} = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -85,6 +89,7 @@ The **degree matrix** $\mathbf{D}$ is diagonal: $D_{ii} = d_i$.
 The **unnormalized Laplacian** is the fundamental operator for spectral graph theory:
 
 $$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Properties:
@@ -97,6 +102,7 @@ Properties:
 **Mini-example:** Triangle graph degree matrix $\mathbf{D} = \text{diag}(2, 2, 2)$.
 
 $$\mathbf{L} = \begin{bmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{bmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Eigenvalues: $[0, 3, 3]$. $\lambda_2 = 3 > 0$, confirming the graph is connected.
@@ -107,6 +113,7 @@ Eigenvalues: $[0, 3, 3]$. $\lambda_2 = 3 > 0$, confirming the graph is connected
 ### Normalized Laplacian
 
 $$\mathbf{L}_{\text{norm}} = \mathbf{D}^{-1/2} \mathbf{L} \mathbf{D}^{-1/2} = \mathbf{I} - \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Eigenvalues range between 0 and 2 (for undirected graphs). Most GNNs use a variant of this normalization.
@@ -126,6 +133,7 @@ Why this works: the eigenvectors of $\mathbf{L}$ that correspond to small eigenv
 Graph Neural Networks update node representations by aggregating neighbor information:
 
 $$\mathbf{h}_v^{(k+1)} = \sigma\left(\mathbf{W}^{(k)} \cdot \text{AGGREGATE}\left(\{\mathbf{h}_u^{(k)} : u \in \mathcal{N}(v)\} \cup \{\mathbf{h}_v^{(k)}\}\right)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where:
@@ -137,6 +145,7 @@ where:
 The simplest aggregation (Graph Convolutional Network):
 
 $$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}$ (adding self-loops) and $\tilde{\mathbf{D}}$ is the degree of $\tilde{\mathbf{A}}$.
@@ -159,11 +168,13 @@ This is a spectral convolution — the normalized adjacency acts as a low-pass f
 A random walk on a graph: from node $i$, move to neighbor $j$ with probability $A_{ij} / d_i$. The random walk transition matrix:
 
 $$\mathbf{P} = \mathbf{D}^{-1} \mathbf{A}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 PageRank modifies this with a restart probability $\alpha$:
 
 $$\mathbf{r} = (1 - \alpha) \mathbf{P} \mathbf{r} + \alpha \mathbf{v}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{v}$ is the teleportation distribution (often uniform). The stationary distribution $\mathbf{r}$ is the PageRank vector.
@@ -178,28 +189,32 @@ GNNs are at most as powerful as the WL test in distinguishing graph structures. 
 
 1. **Graph Laplacian** — the difference between degree and adjacency:
 
-   $$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
+$$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Quadratic form: $\mathbf{x}^T \mathbf{L} \mathbf{x} = \sum_{i,j} A_{ij} (x_i - x_j)^2$. This measures the smoothness of $\mathbf{x}$ over the graph.
 
 2. **GCN Propagation Rule** — the standard message-passing update:
 
-   $$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)}\right)$$
+$$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Each layer: symmetrically normalize the adjacency (including self-loops), multiply by features and weights, apply non-linearity. This acts as a low-pass filter.
 
 3. **PageRank Equation** — the importance of a node depends on the importance of its neighbors:
 
-   $$\mathbf{r} = (1 - \alpha) \mathbf{D}^{-1} \mathbf{A} \mathbf{r} + \alpha \mathbf{v}$$
+$$\mathbf{r} = (1 - \alpha) \mathbf{D}^{-1} \mathbf{A} \mathbf{r} + \alpha \mathbf{v}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The PageRank of a node is a weighted combination of its neighbors' PageRank scores, plus a teleportation term for convergence.
 
 4. **Graph Laplacian Eigenvalue Properties** — spectral graph theory's key results:
 
-   $$0 = \lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n$$
+$$0 = \lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n$$
+
 <!-- eli5-skip: explained in prose above -->
 
    $\lambda_2$ (Fiedler value) > 0 iff the graph is connected. Multiplicity of $\lambda=0$ = number of connected components.

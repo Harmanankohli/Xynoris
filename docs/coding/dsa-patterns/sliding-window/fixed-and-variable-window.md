@@ -24,6 +24,8 @@ flowchart TD
     Var --> Long{"Longest or\nSmallest?"}
     Long -->|Longest| MaxLen["Update max\nafter shrink"]
     Long -->|Smallest| MinLen["Update min\nbefore shrink"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Best Time to Buy and Sell Stock (Easy)

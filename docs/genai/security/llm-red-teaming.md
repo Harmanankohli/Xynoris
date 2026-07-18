@@ -52,6 +52,8 @@ graph TD
     F --> G[Judge LLM]
     G -->|Score| H[Failure Report]
     H -->|Feed back| E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Attack Categories

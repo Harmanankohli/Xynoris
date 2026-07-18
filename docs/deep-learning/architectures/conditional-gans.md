@@ -29,6 +29,7 @@ Pix2Pix pushes this further: instead of a class label, the conditioning is a ful
 Both the generator and discriminator receive the conditioning variable $c$:
 
 $$ \min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x \mid c)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z \mid c) \mid c))] $$
+
 <!-- eli5-skip: explained in prose above -->
 
 The discriminator now scores pairs $(x, c)$ — real images consistent with the condition, not just real images in general. The generator produces $G(z, c)$ mapping noise and condition to an output.
@@ -46,12 +47,15 @@ Pix2Pix uses a U-Net generator with skip connections and a PatchGAN discriminato
 | **Discriminator** | PatchGAN — classify $N \times N$ image patches as real/fake | Enforces local realism (high-frequency structure) while letting L1 handle global coherence (low frequencies) |
 
 $$ \mathcal{L}_{\text{Pix2Pix}} = \mathcal{L}_{\text{cGAN}}(G, D) + \lambda \; \mathcal{L}_{L1}(G) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$ \mathcal{L}_{\text{cGAN}}(G, D) = \mathbb{E}_{x, y}[\log D(x, y)] + \mathbb{E}_{x, z}[\log(1 - D(x, G(x, z)))] $$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$ \mathcal{L}_{L1}(G) = \mathbb{E}_{x, y, z}\left[ \| y - G(x, z) \|_1 \right] $$
+
 <!-- eli5-skip: explained in prose above -->
 
 The L1 loss encourages the generator to stay near the ground truth $y$ in pixel space. The adversarial loss encourages sharp, realistic outputs. Together they solve the blur-vs-sharp tradeoff — L1 alone produces blur because it averages over plausible outputs; the adversarial term picks one plausible sharp output.
@@ -90,6 +94,8 @@ flowchart LR
         C3 --> C4[Conv 512, LeakyReLU]
         C4 --> OUT[30×30 Patch Output: real/fake per patch]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### PatchGAN: Why Patches?

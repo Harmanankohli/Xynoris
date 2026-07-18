@@ -68,6 +68,8 @@ flowchart TD
 
     style K fill:#f9f,stroke:#333
     style D fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -94,6 +96,8 @@ flowchart LR
     E --> G[Apply Surge]
     F --> H[Display to Rider]
     G --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key design decisions:

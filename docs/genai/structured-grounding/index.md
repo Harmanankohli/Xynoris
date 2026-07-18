@@ -56,6 +56,8 @@ flowchart TD
     API → A
     VEC → A
     A → RESP[Grounded Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### When to Combine Paradigms

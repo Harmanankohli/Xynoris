@@ -39,6 +39,8 @@ flowchart TD
     style G fill:#D9534F,color:#fff
     style H fill:#D9534F,color:#fff
     style I fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

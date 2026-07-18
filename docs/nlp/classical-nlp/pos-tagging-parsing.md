@@ -12,7 +12,7 @@ Part-of-speech tagging, dependency parsing, and constituency parsing for syntact
 
 ## TL;DR
 
-Parts-of-speech (POS) tagging assigns grammatical categories (noun, verb, adjective, etc.) to each token in a sentence. Parsing recovers the syntactic structure: dependency parsing produces a directed graph of word-to-word relations (subject, object, modifier), while constituency parsing produces a nested phrase-structure tree (NP, VP, PP). Classical approaches use Hidden Markov Models (HMM) and Conditional Random Fields (CRF) for POS tagging, and transition-based or graph-based algorithms for parsing. Modern approaches use fine-tuned BERT with a CRF layer on top, achieving near-human performance on standard benchmarks like Penn Treebank and Universal Dependencies. POS tagging and parsing are prerequisites for many downstream NLP tasks including relation extraction and coreference resolution.
+**POS (Part-of-Speech) tagging** labels each word in a sentence with its grammatical role: noun, verb, adjective, etc. "She ate a red apple" → "She" (pronoun), "ate" (verb), "a" (article), "red" (adjective), "apple" (noun). **Parsing** goes further — it identifies the grammatical relationships between words. Dependency parsing draws arrows: "ate" is the main verb, "She" is its subject, "apple" is its object, "red" modifies "apple." These structural representations are used as inputs to downstream NLP tasks like relation extraction (who did what to whom?) and coreference resolution (what does "she" refer to?). Classical methods used statistical sequence models; modern approaches use fine-tuned transformer models (BERT-based) and achieve near-human accuracy on standard test sets.
 
 ## Intuition
 
@@ -27,6 +27,8 @@ graph TD
     D --> F["Constituency Parse<br/>Phrase structure tree"]
     E --> G["(root:ate, nsubj:She, obj:apple)"]
     F --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -36,6 +38,7 @@ graph TD
 **Hidden Markov Model (HMM):** The most likely tag sequence given the observed words:
 
 $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_i | t_{i-1}) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -44,6 +47,7 @@ $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_
 **Transition-based tagging:** BiLSTM-CRF architectures replace HMMs. The BiLSTM encodes context, and the CRF layer jointly models tag transitions:
 
 $$ P(T | W) = \frac{\exp(\sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i))}{\sum_{T'} \exp(\sum_{i} s_i(t'_i) + \sum_{i} T(t'_{i-1}, t'_i))} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $s_i(t_i)$ is the BiLSTM score for tag $t_i$ at position $i$, and $T(t_{i-1}, t_i)$ is the transition score from tag $t_{i-1}$ to $t_i$.
@@ -61,6 +65,7 @@ A classifier (traditionally SVM, now neural) predicts the next action given feat
 **Graph-based parsing:** Score all possible arcs independently and find the maximum spanning tree (MST):
 
 $$ y^* = \arg\max_{y \in \mathcal{Y}(x)} \sum_{(i,j) \in y} \text{score}(x_i, x_j) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
@@ -70,6 +75,7 @@ where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
 **CKY algorithm:** For a grammar in Chomsky Normal Form (CNF), dynamic programming finds the highest-scoring parse tree:
 
 $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C, j+1, k) + \text{rule}(A \rightarrow B C) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Neural constituency parsing:** Use a chart-based parser with a neural scoring function, or a sequence-to-sequence model that linearizes the tree as a bracketed string.
@@ -79,6 +85,7 @@ $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C
 ### Viterbi Decoding for POS Tagging
 
 $$ v_t(j) = \max_{i} v_{t-1}(i) \cdot P(t_j | t_i) \cdot P(w_t | t_j) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 The Viterbi algorithm finds the most probable tag sequence in $O(n K^2)$ time for $n$ words and $K$ tags.
@@ -86,6 +93,7 @@ The Viterbi algorithm finds the most probable tag sequence in $O(n K^2)$ time fo
 ### CRF Loss for POS Tagging
 
 $$ \mathcal{L} = -\log P(T | W) = -\left( \sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i) - \log Z(W) \right) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $Z(W)$ is the partition function (sum over all possible tag sequences).
@@ -95,6 +103,7 @@ where $Z(W)$ is the partition function (sum over all possible tag sequences).
 The standard evaluation metric for dependency parsing:
 
 $$ \text{LAS} = \frac{\text{\# tokens with correct head and label}}{\text{\# tokens (excluding punctuation)}} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Unlabeled Attachment Score (UAS) ignores the relation label, just checking whether the head is correct.

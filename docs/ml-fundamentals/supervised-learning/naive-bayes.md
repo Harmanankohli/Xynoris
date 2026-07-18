@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Naive Bayes is a family of probabilistic classifiers based on Bayes' theorem that assume all features are conditionally independent given the class label. Despite this strong (and often violated) assumption, Naive Bayes performs surprisingly well in practice — especially for text classification — because it needs very little training data, is extremely fast, and the ranking of predictions is often correct even when the probability estimates are not.
+Naive Bayes is a fast, simple classifier that works well for text (spam detection, sentiment analysis). It works by asking: "Given that a message contains these words, what is the most likely category?" It answers this by combining two pieces of information: (1) how common is each category in the training data, and (2) how common is each word within each category? The "naive" part is the simplifying assumption that each word contributes independently — the classifier ignores that "machine" and "learning" tend to appear together. Despite this oversimplification, it often works well and trains extremely fast even on tiny datasets.
 
 ## Intuition
 
@@ -31,6 +31,7 @@ It multiplies these together and compares against the same calculation for "not 
 The foundation is Bayes' theorem:
 
 $$P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k) \cdot P(C_k)}{P(\mathbf{x})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -47,6 +48,7 @@ where:
 Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption factorizes this into a product of per-feature probabilities:
 
 $$P(\mathbf{x} \mid C_k) = \prod_{j=1}^{n} P(x_j \mid C_k)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +61,7 @@ Each feature's probability is estimated independently, reducing the problem from
 Since $P(\mathbf{x})$ is constant across classes, the decision simplifies to:
 
 $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,6 +70,7 @@ $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
 In practice, we work in log-space to avoid numerical underflow:
 
 $$\hat{y} = \arg\max_{C_k} \left[\log P(C_k) + \sum_{j=1}^{n} \log P(x_j \mid C_k)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -80,6 +84,7 @@ The log transform avoids underflow without changing the decision boundary.
 Assumes each feature follows a normal distribution within each class:
 
 $$P(x_j \mid C_k) = \frac{1}{\sqrt{2\pi\sigma_{jk}^2}} \exp\left(-\frac{(x_j - \mu_{jk})^2}{2\sigma_{jk}^2}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -91,6 +96,7 @@ Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 Models feature counts (e.g., word frequencies in a document):
 
 $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j \mid C_k)^{x_j}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -99,6 +105,7 @@ $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j 
 With Laplace smoothing to handle unseen features:
 
 $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha \cdot n}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -108,6 +115,7 @@ $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \
 Models whether a feature is present or absent:
 
 $$P(x_j \mid C_k) = P(j \in C_k)^{x_j} (1 - P(j \in C_k))^{1 - x_j}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -124,6 +132,8 @@ graph LR
     D --> F
     F --> G[argmax over classes]
     G --> H[Predicted Class]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Math & Code
@@ -323,8 +333,10 @@ graph LR
     Two classes: spam ($C_1$) and not-spam ($C_0$). 150 spam, 350 not-spam.
     
     Priors:
+
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -334,14 +346,18 @@ graph LR
     For Multinomial Naive Bayes with Laplace smoothing ($\alpha = 1$):
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     'offer' is **5.3× more likely** in spam.
 
@@ -350,20 +366,28 @@ graph LR
     New email contains: 'offer'(×1), 'free'(×2), 'winner'(×1), 'meeting'(×0).
     
     Compute log-probabilities for spam:
+
     $$
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spam score:
+
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Not-spam score:
+
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
 
@@ -373,10 +397,14 @@ graph LR
     If 'winner' never appeared in not-spam training, $P(\text{'winner'} \mid \text{not-spam}) = 0$ → entire product becomes 0.
     
     With $\alpha = 1$:
+
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.
 
@@ -405,8 +433,10 @@ graph LR
     Two classes: spam ($C_1$) and not-spam ($C_0$). 150 spam, 350 not-spam.
     
     Priors:
+
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -416,14 +446,18 @@ graph LR
     For Multinomial Naive Bayes with Laplace smoothing ($\alpha = 1$):
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     'offer' is **5.3× more likely** in spam.
 
@@ -432,20 +466,28 @@ graph LR
     New email contains: 'offer'(×1), 'free'(×2), 'winner'(×1), 'meeting'(×0).
     
     Compute log-probabilities for spam:
+
     $$
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spam score:
+
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Not-spam score:
+
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
 
@@ -455,10 +497,14 @@ graph LR
     If 'winner' never appeared in not-spam training, $P(\text{'winner'} \mid \text{not-spam}) = 0$ → entire product becomes 0.
     
     With $\alpha = 1$:
+
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.
 

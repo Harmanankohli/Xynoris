@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The perceptron is the atomic unit of deep learning — and the gap between one neuron and a universal function approximator is simply: stack them. An MLP layers perceptrons with nonlinear activations between them, turning a linear classifier into something that can approximate any continuous function. Every architecture — CNNs, RNNs, Transformers — is an MLP with structural priors added.
+A **perceptron** is the simplest possible "neuron": it takes some input numbers, multiplies each by a weight (how much to trust that input), sums them up, and outputs a 0 or 1 decision. The catch: one perceptron can only draw a straight dividing line between two groups. A **Multi-Layer Perceptron (MLP)** stacks hundreds of these neurons in layers — the output of one layer becomes the input to the next. By chaining enough layers, the network can learn to draw any curved boundary, enabling it to solve complex tasks like recognizing faces or translating languages.
 
 ## Intuition
 
@@ -28,7 +28,9 @@ The key insight: one layer gives you lines. Two or more layers (with nonlinearit
 ### Step 1: The Perceptron
 
 A single perceptron computes:
+
 $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -37,6 +39,7 @@ $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
 The activation function produces the final output of the perceptron.
 
 $$\hat{y} = \sigma(z)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -54,6 +57,7 @@ An MLP solves the linearity limitation by chaining layers:
 2. **Hidden layer(s)**: each neuron computes a weighted sum plus activation. For layer $l$ with $n_l$ neurons.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -70,7 +74,9 @@ The universal approximation theorem (Cybenko 1989, Hornik 1991) states that a si
 ### Step 4: Forward Pass
 
 For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplications and nonlinearities:
+
 $$\mathbf{h}^{(0)} = \mathbf{x}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The input vector **x** is treated as "layer 0" — the raw features before any transformation.
@@ -78,6 +84,7 @@ The input vector **x** is treated as "layer 0" — the raw features before any t
 Each hidden layer transforms the previous layer's activations.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -86,6 +93,7 @@ $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b
 The output layer produces the final prediction using the appropriate activation.
 
 $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -257,7 +265,8 @@ where $g$ is the output activation (softmax for classification, identity for reg
     Activation: step function $f(z) = 1$ if $z \geq 0$, else $0$.
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -296,13 +305,18 @@ where $g$ is the output activation (softmax for classification, identity for reg
     2-layer MLP: input(2) → hidden(2, ReLU) → output(1, sigmoid).
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
+
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     All 4 XOR patterns classified correctly.
 
@@ -334,7 +348,8 @@ where $g$ is the output activation (softmax for classification, identity for reg
     Activation: step function $f(z) = 1$ if $z \geq 0$, else $0$.
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -373,13 +388,18 @@ where $g$ is the output activation (softmax for classification, identity for reg
     2-layer MLP: input(2) → hidden(2, ReLU) → output(1, sigmoid).
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
+
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     All 4 XOR patterns classified correctly.
 

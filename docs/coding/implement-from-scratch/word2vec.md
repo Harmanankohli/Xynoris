@@ -39,9 +39,11 @@ We implement the Skip-gram Word2Vec model with Negative Sampling (SGNS) from scr
 The full Skip-gram objective (with softmax) is:
 
 $$\max_{\theta} \sum_{w \in \text{corpus}} \sum_{c \in \text{context}(w)} \log P(c \mid w)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$P(c \mid w) = \frac{\exp(e_c \cdot e_w)}{\sum_{v \in V} \exp(e_v \cdot e_w)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This requires summing over the entire vocabulary for each training example — $O(|V|)$ per update.
@@ -51,13 +53,17 @@ This requires summing over the entire vocabulary for each training example — $
 Negative sampling replaces the softmax denominator with a binary classification objective:
 
 $$P(D=1 \mid w, c) = \sigma(e_c \cdot e_w)$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$P(D=0 \mid w, c_{\text{noise}}) = \sigma(-e_{c_{\text{noise}}} \cdot e_w)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The loss for a single (center, context) pair becomes:
 
 $$\mathcal{L} = - \log \sigma(e_c \cdot e_w) - \sum_{i=1}^k \mathbb{E}_{c_i \sim P_{\text{noise}}} \log \sigma(-e_{c_i} \cdot e_w)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
@@ -617,7 +623,8 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
     A key detail: we also compute a **noise distribution** for negative sampling. Words are sampled with probability proportional to their count raised to the 0.75 power:
 
     $$P(w) \propto \text{count}(w)^{0.75}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This power smooths the distribution, making rare words more likely to be sampled as negatives than they would be under the raw unigram distribution.
 
@@ -651,7 +658,8 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
     In production Word2Vec, frequent words like "the," "a," "in" are **subsampled** during training — each word is discarded with probability:
 
     $$P(\text{discard}) = 1 - \sqrt{t / f(w)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     where $t$ is a threshold (typically $10^{-5}$) and $f(w)$ is the word's frequency. This speeds up training by focusing on less frequent, more informative words.
 

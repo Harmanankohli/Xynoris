@@ -97,6 +97,8 @@ graph LR
     E --> F[Deployment]
     F --> G[Monitoring]
     G -->|drift detected| A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key Airflow concepts:**

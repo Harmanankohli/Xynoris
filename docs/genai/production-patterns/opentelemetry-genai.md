@@ -51,6 +51,8 @@ flowchart TB
 
     Root -.- Attributes
     Model -.- Attributes
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -139,6 +141,7 @@ Beyond traces, OTel GenAI defines metrics for aggregated observability:
 **Cost estimation from token counts:**
 
 $$C = P_{tokens} \times R_{prompt} + C_{tokens} \times R_{completion}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the cost of a GenAI request is the prompt token count times the prompt rate plus the completion token count times the completion rate. Most providers charge different rates for input and output tokens.
@@ -156,6 +159,7 @@ Read this as: the cost of a GenAI request is the prompt token count times the pr
 **Latency percentile calculation:**
 
 $$P_{95} = \text{value at position } \lceil 0.95 \times n \rceil \text{ in sorted latency array}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: sort all request latencies, take the value at the 95th percentile position. This tells you the latency that 95% of requests fall under — the "worst typical case."
@@ -168,6 +172,7 @@ Read this as: sort all request latencies, take the value at the 95th percentile 
 **Error rate by error type:**
 
 $$E_{type} = \frac{N_{type}}{N_{total}} \times 100$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: error rate for a specific error type (rate limit, content filter, timeout) is the count of that error divided by total requests.

@@ -104,6 +104,8 @@ graph TB
     I --> K
     J --> K
     K --> L[Final Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Routing decisions based on:
@@ -165,6 +167,8 @@ graph TB
     D --> G[Agent]
     E --> G
     F --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Short-Term Memory
@@ -212,6 +216,8 @@ graph LR
     B --> D["MCP Server: Web Search"]
     B --> E["MCP Server: Code Sandbox"]
     B --> F["MCP Server: File System"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Benefits: standardized interface, permission management, tool discovery.
@@ -309,6 +315,8 @@ graph TB
 
     D --> D1["LLM: $0.007"]
     D --> D2["Sandbox: $0.003"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Track per-agent, per-tool, per-task costs. Set budgets at task and user levels.
@@ -391,6 +399,8 @@ graph TB
     B --> E
     C --> E
     D --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Stateful session management:

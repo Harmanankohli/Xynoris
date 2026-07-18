@@ -51,6 +51,8 @@ flowchart LR
     LLM -->|"valid call"| Runtime["Runtime executes"]
     LLM -->|"invalid call"| Validate["Validation catches"]
     Validate --> Runtime
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

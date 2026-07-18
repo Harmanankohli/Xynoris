@@ -155,6 +155,8 @@ graph TB
 
     REVIEWER_LABEL --> MODEL_RETRAIN
     APPEAL_OUTCOME --> MODEL_RETRAIN
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -229,6 +231,8 @@ graph TB
     P1 --> FAST
     P2 --> NORMAL
     P3 --> BATCH
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Routing Logic
@@ -299,6 +303,8 @@ graph LR
     LLM --> DECISION[Decision + Explanation]
     DECISION --> ACTION
     LLM --> NEW_POLICY[Policy Gap Alert]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### LLM vs. Traditional ML Trade-offs
@@ -334,6 +340,8 @@ graph TB
     ESCALATION_CHECK -->|Yes| REVIEWER3
 
     REVIEWER3 --> DONE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Reviewer Well-Being
@@ -408,6 +416,8 @@ graph TB
 
     UPHOLD --> USER_NOTIFY[Notify User]
     REVERSE --> USER_NOTIFY
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Fairness Considerations
@@ -464,13 +474,21 @@ graph TB
 
 ### Common Follow-Up Questions
 
-1. **"How do you handle a new policy (e.g., COVID misinformation)?"** — Rapid data labeling, few-shot or LLM-based classification, gradual ML model training, human review for edge cases during ramp-up.
+1. **"How do you handle a new policy (e.g., COVID misinformation)?"**
 
-2. **"How do you moderate live streams?"** — Real-time frame sampling, audio stream analysis, delayed broadcast option, viewer reporting, automatic stream termination for critical violations.
+   Rapid data labeling, few-shot or LLM-based classification, gradual ML model training, human review for edge cases during ramp-up.
 
-3. **"How do you handle satire and counter-speech?"** — Context window (surrounding content), user intent signals, LLM-based nuance detection, cultural context, higher threshold for action.
+2. **"How do you moderate live streams?"**
 
-4. **"How do you ensure consistency across reviewers?"** — Gold standard sets, regular calibration sessions, inter-rater agreement metrics, clear decision trees, appeal-based error detection.
+   Real-time frame sampling, audio stream analysis, delayed broadcast option, viewer reporting, automatic stream termination for critical violations.
+
+3. **"How do you handle satire and counter-speech?"**
+
+   Context window (surrounding content), user intent signals, LLM-based nuance detection, cultural context, higher threshold for action.
+
+4. **"How do you ensure consistency across reviewers?"**
+
+   Gold standard sets, regular calibration sessions, inter-rater agreement metrics, clear decision trees, appeal-based error detection.
 
 ### Key Metrics
 

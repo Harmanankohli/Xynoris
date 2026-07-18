@@ -311,15 +311,25 @@ Interviewers ask: **"How do you know when to retrain?"** or **"What happens when
 
 ## Common Follow-Up Questions
 
-1. **"How do you handle delayed labels?"** — Use proxy metrics (prediction confidence, feature drift) until labels arrive. Maintain a labeled evaluation set refreshed periodically. For long-delay labels (months), use forward-looking metrics as early signals.
+1. **"How do you handle delayed labels?"**
 
-2. **"What's your retraining strategy?"** — Options: scheduled (weekly), triggered (when drift exceeds threshold), or continuous (online learning). Scheduled is simplest; triggered is most efficient. Continuous is powerful but operationally complex.
+   Use proxy metrics (prediction confidence, feature drift) until labels arrive. Maintain a labeled evaluation set refreshed periodically. For long-delay labels (months), use forward-looking metrics as early signals.
 
-3. **"How do you distinguish drift from noise?"** — Use windowed statistics (compare last N hours vs. training, not individual requests). Apply multiple testing correction (Bonferroni) when checking many features. Require drift to persist across multiple consecutive windows before alerting.
+2. **"What's your retraining strategy?"**
 
-4. **"What about monitoring for fairness?"** — Track model performance across demographic segments. A model can have good overall accuracy while performing poorly for minority groups. Per-segment monitoring catches this.
+   Options: scheduled (weekly), triggered (when drift exceeds threshold), or continuous (online learning). Scheduled is simplest; triggered is most efficient. Continuous is powerful but operationally complex.
 
-5. **"How do you monitor a model with no ground truth?"** — Monitor input distributions, prediction distributions, and business metrics that correlate with model quality. Compare against a holdout from the training period. Use anomaly detection on prediction patterns.
+3. **"How do you distinguish drift from noise?"**
+
+   Use windowed statistics (compare last N hours vs. training, not individual requests). Apply multiple testing correction (Bonferroni) when checking many features. Require drift to persist across multiple consecutive windows before alerting.
+
+4. **"What about monitoring for fairness?"**
+
+   Track model performance across demographic segments. A model can have good overall accuracy while performing poorly for minority groups. Per-segment monitoring catches this.
+
+5. **"How do you monitor a model with no ground truth?"**
+
+   Monitor input distributions, prediction distributions, and business metrics that correlate with model quality. Compare against a holdout from the training period. Use anomaly detection on prediction patterns.
 
 ## Common Mistakes
 

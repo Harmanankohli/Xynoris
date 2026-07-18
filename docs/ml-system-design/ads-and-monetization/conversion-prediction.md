@@ -76,6 +76,8 @@ graph TB
         T --> U[Bid = pCTR x pCVR x Value]
         U --> V[Auction]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -374,6 +376,8 @@ graph LR
     E --> A
     E --> B
     E --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 User data stays on-device; only model updates are shared.
@@ -403,6 +407,8 @@ graph TD
     F --> H
     H --> I[Delayed Label Correction]
     I --> J[Final Training Set]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Handling Label Delays in Production

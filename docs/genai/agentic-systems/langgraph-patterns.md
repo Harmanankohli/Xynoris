@@ -42,6 +42,8 @@ flowchart TD
     State --> C
     State --> D
     State --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -154,6 +156,8 @@ flowchart LR
     B --> S
     C --> S
     S -->|all done| O[Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The Supervisor calls each sub-agent and receives results back. The graph loops until the Supervisor signals `END`.

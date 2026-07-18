@@ -59,6 +59,8 @@ graph TD
     M[Escalation<br/>Manager]
     F --> M
     M -->|Transfer| N[Human Agent<br/>with Context]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

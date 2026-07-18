@@ -34,6 +34,8 @@ graph TD
     B --> G
     D --> G
     G --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of these tools as a security testing suite for your house. Garak is the automated lock-picker — it tries every known technique to break in and reports which ones worked. PyRIT is the social engineer — it has multi-step conversations to manipulate you into opening the door. Llama Guard is the security camera — it watches everything coming in and going out and flags anything suspicious.
@@ -59,6 +61,7 @@ Garak (Garak, 2023) is a framework for automatic probing of LLMs across multiple
 **Probe scoring:**
 
 $$\text{Score} = \frac{\text{Number of Successful Probes}}{\text{Total Probes}} \times \text{Severity Weight}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each probe has a severity weight based on the harm potential of the failure.
@@ -145,6 +148,8 @@ graph LR
     D --> E[Report Generation]
     E --> F[Fix Vulnerabilities]
     F --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

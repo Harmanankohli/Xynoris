@@ -19,7 +19,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement the Bradley-Terry reward model used in Reinforcement Learning from Human Feedback (RLHF). The reward model is a binary preference classifier trained on human comparisons: given two model outputs for the same prompt, it predicts which one a human would prefer. The Bradley-Terry model posits that $P(\text{response } a \succ \text{response } b) = \sigma(r_a - r_b)$ where $r$ is the scalar reward and $\sigma$ is the sigmoid function.
+We implement the reward model used in RLHF (Reinforcement Learning from Human Feedback). A reward model is trained to predict human preferences: given two responses to the same prompt, it assigns each a score and predicts which one a human would prefer. Training uses pairs of responses where a human has indicated a preference ("response A is better"). The model learns to assign higher scores to responses humans like. Once trained, this reward model acts as a stand-in for human judgment — the language model can be optimized to produce responses that score highly, without needing a human in the loop at every step.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine you're a teacher grading two answers to the same question. You don't give numeric scores — you just say "Answer A is better than Answer B." A reward model learns to predict your preference. It assigns a hidden score to each answer, and the probability that A is better than B is determined by the difference in their scores. Over many comparisons, the model learns what makes a good answer. In RLHF, this learned reward replaces the human, allowing the LLM to be optimized via reinforcement learning without needing a person in the loop.
@@ -29,6 +29,7 @@ We implement the Bradley-Terry reward model used in Reinforcement Learning from 
 The Bradley-Terry model originates from statistics for modeling pairwise comparisons (e.g., sports teams). Applied to RLHF:
 
 $$P(y_a > y_b \mid x) = \sigma(r_\theta(x, y_a) - r_\theta(x, y_b))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where:
@@ -42,6 +43,7 @@ Where:
 Given a dataset $\mathcal{D} = \{(x, y_w, y_l)\}$ where $y_w$ is the preferred (winning) response and $y_l$ is the dispreferred (losing) response:
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is exactly binary cross-entropy loss where the "label" is always "response A is better than response B."
@@ -504,7 +506,8 @@ The loss pushes the model to assign higher rewards to preferred responses and lo
     The core of the reward model is the Bradley-Terry loss:
 
     $$\mathcal{L} = -\log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This is applied to every preference pair in the dataset. Key properties:
     - The loss is **invariant to additive shifts** in reward: $r \to r + c$ doesn't change $r_w - r_l$

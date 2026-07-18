@@ -28,6 +28,8 @@ flowchart TD
     Found -->|No| Store["Store num in seen"]
     Store --> Loop
     Loop -->|No| None["Return []"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Contains Duplicate (Easy)

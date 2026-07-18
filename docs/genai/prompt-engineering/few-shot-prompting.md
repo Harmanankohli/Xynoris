@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Few-shot prompting is the bridge between zero-shot simplicity and fine-tuning permanence — it teaches the model a task with just $k$ examples, no gradient updates needed. The model infers the pattern via in-context learning, but success depends heavily on example selection, ordering, and formatting. The right $k$ balances task performance against context window limits and cost.
+**Few-shot prompting** is the practice of including a handful of worked examples directly in your prompt before asking the model to do the task. Instead of just saying "classify this review as positive or negative," you first show two or three examples: "Review: 'Great product!' → Positive. Review: 'Terrible, broke immediately.' → Negative." Then you ask about the new review. The model picks up the pattern from the examples — no training, no weight updates, just reading the examples in context. How many examples to include is a balancing act: more examples improve accuracy but use up more of the context window and increase cost per request.
 
 ## Intuition
 
@@ -35,7 +35,8 @@ Imagine you're tutoring a student who's never seen a particular type of word pro
     Compute embeddings, select $k$ nearest neighbors. Most common production strategy.
 
     $$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     - **Strengths:** Strong performance, cheap with `sentence-transformers`
     - **Weaknesses:** Requires embedding model, potential domain mismatch
@@ -46,7 +47,8 @@ Imagine you're tutoring a student who's never seen a particular type of word pro
     **Diversity-Based (MMR):** Balance similarity and coverage using Maximal Marginal Relevance. Good for heterogeneous tasks. Requires tuning $\lambda \in [0, 1]$.
 
     $$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Stratified Sampling:** Ensure balanced class/category representation. Critical for classification with imbalanced labels.
 
@@ -75,6 +77,7 @@ Best practices:
 Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability.
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
+
 <!-- eli5-skip: notation restatement -->
 
 where the context includes all demonstration pairs. The model generates each output token autoregressively.
@@ -84,11 +87,13 @@ The effective "learning" happens through attention. The query tokens attend to d
 For similarity-based example selection, the embedding model computes:
 
 $$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
+
 <!-- eli5-skip: notation restatement -->
 
 and example relevance is measured by cosine similarity:
 
 $$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Example relevance is determined by cosine similarity between embeddings.

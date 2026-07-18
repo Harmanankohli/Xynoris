@@ -17,7 +17,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Monte Carlo Tree Search (MCTS) is the dominant planning algorithm for domains where you can simulate the future but can't exhaustively enumerate it. It builds a search tree incrementally, guided by **Upper Confidence Bounds for Trees (UCT)** — a formula that balances exploring uncertain branches against exploiting known-good ones. AlphaGo, AlphaZero, and MuZero represent a three-generation arc: AlphaGo used supervised learning + MCTS + a value network; AlphaZero removed human data entirely (learned from self-play); MuZero learned the environment dynamics so it could plan without being told the rules. In 2026, MCTS has found a new life as **verifier-guided tree search over LLM reasoning** — the same UCT logic but with process reward models (PRMs) scoring partial reasoning chains instead of board positions.
+**Monte Carlo Tree Search (MCTS)** is a planning algorithm that figures out the best move by simulating many possible futures. You can't check every possible sequence of moves in a game like Go — there are too many. Instead, MCTS builds a decision tree step by step: it repeatedly picks a promising branch, simulates the game from there, and uses the outcome to update its confidence in that branch. It balances two competing priorities: exploring branches it hasn't tried yet (maybe a move that looks mediocre has a great payoff) vs. focusing on branches that have already looked good. **AlphaGo / AlphaZero** famously used MCTS guided by a neural network to beat human world champions at Go — the neural network provides intuition about which branches are likely good, while MCTS provides systematic lookahead. In 2026, the same idea is used in reasoning models that explore multiple reasoning paths before committing to an answer.
 
 ## Intuition
 
@@ -42,6 +42,8 @@ graph TD
         C --> D["4. Backup<br/>Update statistics up the tree"]
         D --> A
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### Phase 1: Selection
@@ -49,6 +51,7 @@ graph TD
 Starting from the root, recursively pick the child with the highest **Upper Confidence Bound for Trees (UCT)**:
 
 $$\text{UCT}(s, a) = Q(s, a) + c_{\text{puct}} \cdot P(s, a) \cdot \frac{\sqrt{N(s)}}{1 + N(s, a)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Where:
@@ -62,6 +65,7 @@ Where:
 | $c_{\text{puct}}$ | Exploration constant (typically 1.0-5.0) |
 
 $$a^* = \arg\max_a \text{UCT}(s, a)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **UCT in plain terms**: Pick the child with the best combination of (a) how good it's been so far, (b) how likely the policy thinks it is, and (c) how rarely you've tried it. The exploration term shrinks as you visit a node more often, so the algorithm initially explores broadly, then converges on the best path.
@@ -84,8 +88,11 @@ In modern systems (AlphaZero), the simulation phase is replaced by a **value net
 Propagate the simulation result back up the tree, updating visit counts and average rewards for every node on the path:
 
 $$N(s, a) \leftarrow N(s, a) + 1$$
+
 <!-- eli5-skip: notation restatement (cluster) -->
+
 $$Q(s, a) \leftarrow \frac{Q(s, a) \cdot (N(s, a) - 1) + \text{result}}{N(s, a)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 ### Worked Mini-Example: UCT in Action
@@ -121,6 +128,7 @@ Action A is now preferred — after enough exploration, the higher average Q win
 After running $N$ MCTS iterations (typically 800-1600 for AlphaGo, fewer for smaller games), pick the action with the most visits, not the highest Q:
 
 $$\pi_{\text{MCTS}}(s_0) = \arg\max_a N(s_0, a)$$
+
 <!-- eli5-skip: notation restatement -->
 
 Visits are a more robust signal than average reward because the UCT exploration penalty naturally reduces visits for poor actions. The visit distribution also serves as the improved policy target for learning.
@@ -140,6 +148,7 @@ The breakthrough: MCTS with learned policy and value networks was dramatically m
 AlphaZero removed the human dependency entirely. A single neural network outputs both policy (move probabilities) and value (position evaluation) from raw board state. Training is pure self-play: play games against itself using MCTS for move selection, then train the network to predict the MCTS visit distribution (policy target) and the game outcome (value target).
 
 $$\mathcal{L} = (z - v)^2 - \pi^{\text{MCTS}} \cdot \log p + c \cdot \|\theta\|^2$$
+
 <!-- eli5-skip: notation restatement -->
 
 Where $z$ is the game outcome, $v$ is the predicted value, $\pi^{\text{MCTS}}$ is the search policy (visit proportions), and $p$ is the network's policy prediction. The policy loss drives the network to match MCTS — the student learns from the search.
@@ -151,6 +160,7 @@ AlphaZero achieved superhuman performance in Go, chess, and shogi — three game
 MuZero removed the final human-coded component: the **rules of the game**. AlphaZero needed to know legal moves and transition dynamics (board state after a move). MuZero learns a **learned dynamics model** from experience: given a state and action, it predicts the next state, the reward, and whether the episode has terminated.
 
 $$h_t = f_\theta(h_{t-1}, a_t)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The dynamics function $f_\theta$ operates in a latent representation space, not the raw observation space. MuZero plans in this latent space using MCTS, without ever seeing the true environment dynamics.
@@ -171,6 +181,8 @@ graph TD
         S2A --> S3A["Step: solve for z<br/>PRM score: 0.9 ✓"]
         S1B --> S2C["Step: rearrange y<br/>PRM score: 0.5"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The mapping is exact:

@@ -42,6 +42,8 @@ flowchart LR
     ENC --> DEC[Transformer\nDecoder]
     T["Previous tokens<br/>&lt;|startoftranscript|&gt;<br/>&lt;|en|&gt;<br/>&lt;|transcribe|&gt;"] --> DEC
     DEC --> O["The quick brown fox..."]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key design choices**:
@@ -59,6 +61,7 @@ The Mel spectrogram is the standard audio representation for nearly all modern s
 4. **Log scale**: $\log(\text{Mel}(X) + \epsilon)$ — compresses dynamic range
 
 $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Typical dimensions: 80 Mel bins × ~100 frames per second of audio.
@@ -81,6 +84,8 @@ flowchart TD
     DE --> W[Waveform]
     Z[Normalizing Flow] --> DE
     SPK[Speaker Embedding] --> DE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - End-to-end: text → waveform in a single model
@@ -129,6 +134,8 @@ flowchart LR
     LLM -->|response text| TTS[TTS\nVITS/XTTS]
     TTS -->|audio| SPK[Speaker]
     LLM -.->|stream tokens| TTS
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Latency budget** (target < 500ms total):
@@ -142,19 +149,25 @@ Key optimization: **streaming** — start TTS on the first LLM token, don't wait
 ## Key Equations
 
 **CTC loss** (Connectionist Temporal Classification):
+
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{x})$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\pi$ is an alignment path, $\mathcal{B}$ is the blank-removal mapping, and $y$ is the target sequence.
 
 **Whisper's multi-task loss**:
+
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{x}_{\text{audio}})$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $y$ includes both text tokens and special tokens (timestamps, language, task).
 
 **EnCodec reconstruction + commitment loss**:
+
 $$\mathcal{L} = \| \hat{\mathbf{x}} - \mathbf{x} \|_1 + \| \text{sg}[\mathbf{z}] - \mathbf{e} \|_2^2 + \| \mathbf{z} - \text{sg}[\mathbf{e}] \|_2^2$$
+
 <!-- eli5-skip: notation restatement -->
 
 The EnCodec loss combines reconstruction quality with commitment to the codebook.

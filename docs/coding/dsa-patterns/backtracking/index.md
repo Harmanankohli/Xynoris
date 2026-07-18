@@ -26,6 +26,8 @@ flowchart TD
     Con -->|No| DP{"Optimal Substructure?"}
     DP -->|Yes| DPUse["Use DP Instead"]
     DP -->|No| Brute["Brute Force<br>or Other Pattern"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

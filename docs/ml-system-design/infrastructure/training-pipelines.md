@@ -148,6 +148,8 @@ graph LR
     F -->|Yes| G[Register Model]
     F -->|No| H["Alert & Stop"]
     G --> I[Deploy]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Stage Details
@@ -257,6 +259,8 @@ graph TB
     W2 --> CKPT
     W3 --> CKPT
     W4 --> CKPT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -335,10 +339,18 @@ Training pipelines come up when discussing **ML system architecture**, **reprodu
 
 ## Common Follow-Up Questions
 
-1. **How do you handle pipeline failures in production?** — Retry with exponential backoff, checkpoint long-running steps (training), alert on-call if retries exhausted.
-2. **How often should you retrain?** — Depends on data drift rate. Weekly for stable distributions, daily for fast-changing (e.g., pricing), triggered by monitoring for adaptive.
-3. **How do you version training data?** — DVC for file-based data, Delta Lake time-travel for warehouse data, or hash-based fingerprints for reproducibility without full snapshots.
-4. **Airflow vs. Kubeflow — when to choose which?** — Airflow if your ML pipeline is part of a larger data ecosystem. Kubeflow if you need GPU scheduling, container isolation, and are already on Kubernetes.
+1. **How do you handle pipeline failures in production?**
+
+   Retry with exponential backoff, checkpoint long-running steps (training), alert on-call if retries exhausted.
+2. **How often should you retrain?**
+
+   Depends on data drift rate. Weekly for stable distributions, daily for fast-changing (e.g., pricing), triggered by monitoring for adaptive.
+3. **How do you version training data?**
+
+   DVC for file-based data, Delta Lake time-travel for warehouse data, or hash-based fingerprints for reproducibility without full snapshots.
+4. **Airflow vs. Kubeflow — when to choose which?**
+
+   Airflow if your ML pipeline is part of a larger data ecosystem. Kubeflow if you need GPU scheduling, container isolation, and are already on Kubernetes.
 
 ## Knowledge Check
 

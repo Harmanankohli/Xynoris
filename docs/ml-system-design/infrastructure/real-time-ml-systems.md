@@ -228,6 +228,8 @@ graph LR
     ENRICH --> PREDICT[Model Prediction<br/>next purchase prob]
     PREDICT --> ACTION[Action<br/>show discount]
     PREDICT --> LOG[Log Prediction<br/>for evaluation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Event-Driven Architecture
@@ -269,6 +271,8 @@ graph LR
     HIGH_TP[High Throughput<br/>1M events/sec] --> LARGE[Large batch size<br/>1000 events at a time]
 
     SMALL -.->|"Trade-off"| LARGE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Approach | Latency | Throughput | Use Case |
@@ -320,10 +324,18 @@ Real-time ML comes up when discussing **low-latency systems**, **feature freshne
 
 ## Common Follow-Up Questions
 
-1. **How do you test real-time ML systems?** — Replay historical events through the pipeline and compare predictions. Use a shadow mode to run real-time alongside batch.
-2. **How do you handle late-arriving events?** — Watermarks in Flink/Spark handle late events. Define a tolerance (e.g., 1 hour) and update features when late events arrive.
-3. **When should you use real-time vs. batch features?** — If the feature's value degrades within hours (pricing, fraud), use real-time. If it is stable for days (user demographics), use batch.
-4. **How do you debug real-time feature issues?** — Log all feature values with predictions. Compare real-time features against batch recomputation for the same requests.
+1. **How do you test real-time ML systems?**
+
+   Replay historical events through the pipeline and compare predictions. Use a shadow mode to run real-time alongside batch.
+2. **How do you handle late-arriving events?**
+
+   Watermarks in Flink/Spark handle late events. Define a tolerance (e.g., 1 hour) and update features when late events arrive.
+3. **When should you use real-time vs. batch features?**
+
+   If the feature's value degrades within hours (pricing, fraud), use real-time. If it is stable for days (user demographics), use batch.
+4. **How do you debug real-time feature issues?**
+
+   Log all feature values with predictions. Compare real-time features against batch recomputation for the same requests.
 
 ## Knowledge Check
 

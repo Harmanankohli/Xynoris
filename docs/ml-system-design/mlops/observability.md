@@ -327,10 +327,18 @@ Observability questions test whether you can think beyond "does the model work i
 
 ## Common Follow-Up Questions
 
-1. **How do you detect concept drift without labels?** — Use proxy signals: prediction confidence degradation, disagreement with a simpler heuristic model, or significant changes in feature-prediction correlations. These are indirect but often catch concept drift early.
-2. **How do you handle monitoring for generative models?** — Track output length, repetition rate, toxicity scores, and human feedback ratings. Use LLM-as-judge for quality scoring. Monitor prompt template changes separately from model behavior.
-3. **What is the difference between monitoring and observability?** — Monitoring is "is the system healthy?" (dashboards, alerts). Observability is "why is the system behaving this way?" (traces, root cause analysis, debugging). You monitor for known issues; you observe to investigate unknown issues.
-4. **How do you set drift thresholds?** — Start with statistical thresholds (PSI > 0.25, KS p-value < 0.05). Calibrate against historical data where you know the model performed well. Adjust based on alert-to-actionable ratio.
+1. **How do you detect concept drift without labels?**
+
+   Use proxy signals: prediction confidence degradation, disagreement with a simpler heuristic model, or significant changes in feature-prediction correlations. These are indirect but often catch concept drift early.
+2. **How do you handle monitoring for generative models?**
+
+   Track output length, repetition rate, toxicity scores, and human feedback ratings. Use LLM-as-judge for quality scoring. Monitor prompt template changes separately from model behavior.
+3. **What is the difference between monitoring and observability?**
+
+   Monitoring is "is the system healthy?" (dashboards, alerts). Observability is "why is the system behaving this way?" (traces, root cause analysis, debugging). You monitor for known issues; you observe to investigate unknown issues.
+4. **How do you set drift thresholds?**
+
+   Start with statistical thresholds (PSI > 0.25, KS p-value < 0.05). Calibrate against historical data where you know the model performed well. Adjust based on alert-to-actionable ratio.
 
 ---
 

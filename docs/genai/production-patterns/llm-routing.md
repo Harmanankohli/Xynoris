@@ -48,6 +48,8 @@ flowchart TB
 
     D -->|"Error/Low quality"| E
     E -->|"Error/Low quality"| F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -141,6 +143,7 @@ Request → gpt-4o-mini
 The core of routing is the cost-quality Pareto frontier:
 
 $$Q_{total} = \frac{\sum_{i=1}^{N} w_i \cdot q_i}{\sum w_i} \quad \text{subject to} \quad C_{total} = \sum C_i \leq B$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: maximize total quality (weighted average of per-request quality scores) subject to total cost not exceeding budget B. Each request i has a quality score q_i and weight w_i (importance).

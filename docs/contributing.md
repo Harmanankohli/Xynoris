@@ -86,6 +86,7 @@ Block math:
 $$
 \hat{\theta} = (X^TX)^{-1}X^Ty
 $$
+
 <!-- eli5-skip: authoring example -->
 
 This is the ordinary least squares solution for linear regression.
@@ -133,6 +134,8 @@ See `../_templates/STYLE.md` (ELI5 section) for the full contract and `../_templ
 graph TD
     A[Start] --> B[Process]
     B --> C[End]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 ````
 

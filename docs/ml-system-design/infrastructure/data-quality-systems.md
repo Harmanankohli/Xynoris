@@ -83,6 +83,8 @@ graph LR
     SCHEMA -->|Fail| REJECT[Reject + Alert]
     STATS -->|Pass| ACCEPT[Accept to Store]
     STATS -->|Fail| QUARANTINE[Quarantine + Review]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -259,6 +261,8 @@ graph TB
     FIX2 --> DECIDE{Drift is<br/>expected?}
     DECIDE -->|Yes| RETRAIN[Trigger retrain]
     DECIDE -->|No| INVESTIGATE[Deeper investigation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Auto-Remediation
@@ -301,10 +305,18 @@ Data quality comes up when discussing **ML reliability**, **debugging model degr
 
 ## Common Follow-Up Questions
 
-1. **How do you distinguish data drift from model drift?** — Run the model on new data with old features (data drift) and old data with new features (model drift). If data drift explains the degradation, it is a data quality issue.
-2. **How do you handle expected drift?** — Seasonal patterns, new product launches, and pricing changes cause expected drift. Validate that drift patterns match historical seasonality before alerting.
-3. **What is the most common data quality issue in production ML?** — Feature freshness — the online store is not updated as frequently as the model expects.
-4. **How do you validate label quality?** — Spot-check labels with human review, measure inter-annotator agreement (Cohen's kappa), and track label distribution over time.
+1. **How do you distinguish data drift from model drift?**
+
+   Run the model on new data with old features (data drift) and old data with new features (model drift). If data drift explains the degradation, it is a data quality issue.
+2. **How do you handle expected drift?**
+
+   Seasonal patterns, new product launches, and pricing changes cause expected drift. Validate that drift patterns match historical seasonality before alerting.
+3. **What is the most common data quality issue in production ML?**
+
+   Feature freshness — the online store is not updated as frequently as the model expects.
+4. **How do you validate label quality?**
+
+   Spot-check labels with human review, measure inter-annotator agreement (Cohen's kappa), and track label distribution over time.
 
 ## Knowledge Check
 

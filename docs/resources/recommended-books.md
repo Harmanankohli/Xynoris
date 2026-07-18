@@ -9,24 +9,42 @@ last_reviewed: 2026-07
 ## Book Categories
 
 ```mermaid
-mindmap
-  root(("Recommended Books"))
-    ML Fundamentals
-      ISLR
-      ESL
-      Murphy
-    Deep Learning
-      Goodfellow
-      Zhang
-    GenAI
-      Build LLM
-      Hands-on LLM
-    System Design
-      Designing ML Systems
-      ML Engineering
-    Career
-      Cracking PM
-      Tech Interview
+flowchart LR
+    ROOT["Recommended Books"]
+
+    subgraph SG0["ML Fundamentals"]
+        N0_0["ISLR"]
+        N0_1["ESL"]
+        N0_2["Murphy"]
+    end
+
+    subgraph SG1["Deep Learning"]
+        N1_0["Goodfellow"]
+        N1_1["Zhang"]
+    end
+
+    subgraph SG2["GenAI"]
+        N2_0["Build LLM"]
+        N2_1["Hands-on LLM"]
+    end
+
+    subgraph SG3["System Design"]
+        N3_0["Designing ML Systems"]
+        N3_1["ML Engineering"]
+    end
+
+    subgraph SG4["Career"]
+        N4_0["Cracking PM"]
+        N4_1["Tech Interview"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Recommended Books

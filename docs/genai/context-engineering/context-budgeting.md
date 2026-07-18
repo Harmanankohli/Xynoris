@@ -37,11 +37,14 @@ graph LR
     D --> F
     E --> F
     style F fill:#e8f5e9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 You have $C$ tokens per turn — the model's context window. Every component you add consumes a slice of $C$. The budgeter's job is to decide the allocation $A$ that maximizes task success $S$:
 
 $$S = f(\text{instructions}, \text{tools}, \text{retrieval}, \text{history}, \text{examples}) \quad \text{subject to} \quad \sum \text{tokens}_i \leq C$$
+
 <!-- eli5-skip: notation restatement of a conceptual equation -->
 
 Read this as: you have a fixed container. Every component trades off against every other. Adding 2,000 more tokens of retrieval means 2,000 fewer tokens of history. The goal is allocation, not maximization of any single component.

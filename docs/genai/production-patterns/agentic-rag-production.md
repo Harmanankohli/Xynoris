@@ -133,6 +133,8 @@ flowchart TD
 
     Filter --> Cache[Cache Result]
     Cache --> Return[Return to User]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Cost and Latency Management
@@ -195,6 +197,7 @@ Low utilization means the agent retrieved unnecessarily. If the agent grabs 8 do
 $$
 \text{utilization} = \frac{\text{docs cited}}{\text{docs retrieved}}
 $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -223,6 +226,7 @@ The most important business metric. If your agentic RAG system costs $0.20 per q
 $$
 \text{cost per correct answer} = \frac{\text{average cost per query}}{\text{accuracy}}
 $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

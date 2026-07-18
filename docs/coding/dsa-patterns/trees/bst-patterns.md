@@ -26,6 +26,8 @@ flowchart TD
     Left --> Loop
     Right --> Loop
     Loop -->|No| NotFound["Return None"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 10. Lowest Common Ancestor of a BST (Medium)

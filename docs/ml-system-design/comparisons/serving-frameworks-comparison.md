@@ -62,7 +62,9 @@ Pick your serving framework based on your model type, not your favorite logo. **
         E -->|Yes| H[TGI or vLLM]
         E -->|No| I[TGI]
         B -->|Multiple models/DAG| J[Ray Serve]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     | Scenario | Recommended |
     |----------|------------|

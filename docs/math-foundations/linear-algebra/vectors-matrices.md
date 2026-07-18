@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Vectors and matrices are the fundamental data structures of machine learning. A vector is a point in $n$-dimensional space; a matrix is a linear transformation that maps vectors between spaces. Understanding vector spaces, linear independence, matrix operations, and norms gives you the vocabulary to reason about every major ML algorithm — from linear regression to neural networks.
+A **vector** is just an ordered list of numbers — for example, a row of values describing one data sample (height: 5.9, weight: 170, age: 30). A **matrix** is a table of numbers — for example, a whole dataset where every row is one sample and every column is one feature. Matrix multiplication is the core arithmetic operation of machine learning: every time a neural network processes an input, it is doing matrix multiplication. Understanding how these tables combine and transform is the foundation for understanding every ML algorithm.
 
 ## Foundational Intuition & Formal Theory
 
@@ -83,14 +83,16 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
 
     $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
 
     **Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all points reachable by linear combinations:
 
     $$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
 
@@ -101,7 +103,8 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
 
     $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
 
@@ -121,6 +124,7 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **L1 norm** (Manhattan distance) — sum of absolute values:
 
     $$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
@@ -128,6 +132,7 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **L2 norm** (Euclidean distance) — square root of sum of squares:
 
     $$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
@@ -135,16 +140,19 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
 
     $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
 
     $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Spectral norm** (for matrices) — the largest singular value:
 
     $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
@@ -165,7 +173,8 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
 
     $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
 
@@ -190,12 +199,14 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
 
     $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
 
     $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
 
@@ -218,6 +229,8 @@ graph TD
     M["Norms"] --> N["L1: Sparsity"]
     M --> O["L2: Euclidean"]
     M --> P["Frobenius: Matrix Size"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -326,15 +339,19 @@ print(f"Outer product rank: {np.linalg.matrix_rank(outer)}")  # 1
 ## Common Follow-Up Questions
 
 **Q: What happens if the columns of a matrix are not linearly independent?**
+
 A: The matrix is rank-deficient. $X^\top X$ becomes singular (non-invertible), which means you cannot compute the closed-form OLS solution $(X^\top X)^{-1} X^\top y$. In practice, you add regularization ($X^\top X + \lambda I$) to make it invertible.
 
 **Q: Why is L1 regularization used for feature selection but not L2?**
+
 A: The L1 ball has "corners" (vertices on the axes), so the optimization is likely to hit a corner where some weights are exactly zero. The L2 ball is smooth, so weights shrink toward zero but rarely reach it. Geometrically, L1's unit ball intersects the contours of the loss function at axes.
 
 **Q: What is the relationship between rank and the number of "useful" dimensions?**
+
 A: The rank of a data matrix $X \in \mathbb{R}^{n \times d}$ tells you the effective dimensionality of the data. If $\text{rank}(X) = r < d$, the data lies in an $r$-dimensional subspace of $\mathbb{R}^d$, meaning $d - r$ features are redundant combinations of others.
 
 **Q: Can a non-square matrix have an inverse?**
+
 A: No, but it can have a **pseudoinverse** (Moore-Penrose inverse) $\mathbf{A}^+ = (\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ for full-column-rank $\mathbf{A}$. This is exactly what appears in the normal equations for least squares.
 
 ## Common Mistakes & Misconceptions

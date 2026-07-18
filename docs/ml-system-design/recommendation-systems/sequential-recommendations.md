@@ -65,6 +65,8 @@ graph TB
     I --> J
     J --> K[Score All Candidates<br/>Dot Product + Softmax]
     K --> L[Top-K Predictions<br/>Next Item]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Session-Based Models
@@ -87,10 +89,11 @@ The foundational work on session-based recommendations using RNNs:
 Self-Attentive Sequential Recommendation — applies Transformer self-attention to the session sequence:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right) V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Self-attention weighs every earlier item in your session when guessing what's next. Picture browsing a store and picking up items in order: running shoes, then shorts, then a GPS watch. SASRec looks back at your whole basket to decide which item matters most for the next pick. The formula **softmax(QK^T / √d) · V** works like this: each item asks a question **Q** ('what in my history is relevant?'), every other item offers a key **K** ('here's what I'm about') and a value **V** ('here's my info to pass along'). The dot product **QK^T** scores how well each question matches each key — shoes might strongly match the watch prediction. The **√d** scaling keeps those scores from exploding. Softmax turns the scores into weights, and multiplying by **V** pulls in the relevant information. Unlike an RNN that forgets early picks, attention can reach back to anything in the session.
+    Self-attention weighs every earlier item in your session when guessing what's next. Picture browsing a store and picking up items in order: running shoes, then shorts, then a GPS watch. SASRec looks back at your whole basket to decide which item matters most for the next pick. Each item asks a question ("what in my history is relevant to me?") and every other item offers an answer ("here's what I'm about"). The model computes how well each question matches each answer, converts those match scores into weights, and uses those weights to pull in information from the most relevant past items. The watch prediction pulls strongly from the shoes and shorts earlier in your session. Unlike an RNN that forgets items from early in your session, this approach can reach back to anything, no matter how far back.
 
 **Architecture**:
 - Input: Sequence of item embeddings with positional encoding.
@@ -152,12 +155,14 @@ graph LR
         I["gate = σ(W·[session;profile"] + b)]
         J["output = gate ⊙ session + (1-gate) ⊙ profile"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Gating mechanism**: A learned gate $g = \sigma(W[s_{session}; s_{profile}] + b)$ controls how much each signal contributes. Early in a session (few interactions), the gate leans on long-term profile. As the session progresses, short-term signal dominates.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The gate is a single number between 0 and 1 that decides the blend — computed as **g = σ(W · [session; profile] + b)**, where **W** are learned weights, **b** is a bias, and the sigmoid **σ** squashes the result into [0, 1]. Once **g** is computed, the final embedding is **g ⊙ session + (1−g) ⊙ profile**: the element-wise product **⊙** scales each dimension of **session** by **g** and each dimension of **profile** by **(1−g)**, then sums them. When **g** is near 1, **session** fully dominates; near 0, **profile** does. Early in a session, little browsing data means the inputs push **g** low, so long-term **profile** carries the recommendation. As the session deepens, more signals from your current actions push **g** toward 1 — your live mood takes over, overriding your usual tastes.
+    The gate is a single number between 0 and 1 that decides the blend. Think of it as a dial: turned all the way to 1, the recommendation is entirely based on what you've browsed in this session. Turned all the way to 0, it's entirely based on your long-term taste profile. Early in a session, you've barely browsed anything, so the gate leans toward your long-term profile — it uses your history of past visits to predict what you want now. As you browse more in the current session, the gate shifts toward recent activity — your live mood starts to override your usual tastes. The gate value itself is learned: the model figures out the right blend based on patterns in the training data.
 
 **Alternative**: Simply concatenate both embeddings and let the downstream scoring layers learn the combination. Simpler, often nearly as effective.
 

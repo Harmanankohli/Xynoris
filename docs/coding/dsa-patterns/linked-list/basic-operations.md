@@ -25,6 +25,8 @@ flowchart TD
     Flip --> Advance["prev = curr\ncurr = nxt"]
     Advance --> Loop
     Loop -->|No| Return["Return prev\nNew Head"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Reverse Linked List (Easy)

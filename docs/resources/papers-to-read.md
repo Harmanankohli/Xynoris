@@ -9,25 +9,40 @@ last_reviewed: 2026-07
 ## Paper Categories
 
 ```mermaid
-mindmap
-  root(("Must-Read Papers"))
-    Foundational ML
-      Domingos
-      ESL
-      Probabilistic ML
-    Deep Learning
-      Backprop
-      ImageNet
-      Attention
-    GenAI & LLM
-      Transformer
-      GPT
-      RLHF
-      BERT
-    Systems & Scaling
-      Scaling Laws
-      Sparse MoE
-      Distillation
+flowchart LR
+    ROOT["Must-Read Papers"]
+
+    subgraph SG0["Foundational ML"]
+        N0_0["Domingos"]
+        N0_1["ESL"]
+        N0_2["Probabilistic ML"]
+    end
+
+    subgraph SG1["Deep Learning"]
+        N1_0["Backprop"]
+        N1_1["ImageNet"]
+        N1_2["Attention"]
+    end
+
+    subgraph SG2["GenAI & LLM"]
+        N2_0["Transformer"]
+        N2_1["GPT"]
+        N2_2["RLHF"]
+        N2_3["BERT"]
+    end
+
+    subgraph SG3["Systems & Scaling"]
+        N3_0["Scaling Laws"]
+        N3_1["Sparse MoE"]
+        N3_2["Distillation"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Papers to Read

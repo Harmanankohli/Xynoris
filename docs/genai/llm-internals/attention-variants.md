@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Standard Multi-Head Attention (MHA) is memory-bound due to the KV-cache that grows linearly with batch size and sequence length. **Multi-Query Attention (MQA)** shares one key-value head across all query heads, cutting KV-cache by $n_{heads}$. **Grouped-Query Attention (GQA)** is the practical middle ground — groups of query heads share a KV head. **Flash Attention** makes standard attention IO-aware by tiling computation to fit in SRAM, achieving 2-4x speedups without approximation. **Ring Attention** distributes attention across GPUs for extremely long sequences. **Sliding Window Attention** (Mistral) limits each layer's attention to a fixed local window, trading global context for constant memory.
+Standard attention has multiple parallel "heads" — each with its own set of stored keys and values that grow with every new token in a conversation. This KV cache becomes the dominant memory cost during inference. Modern variants reduce this: **Multi-Query Attention (MQA)** makes all heads share a single key-value store instead of each having their own — drastically cheaper but potentially less expressive. **Grouped-Query Attention (GQA)** is the middle ground: small groups of heads share a key-value store (used by LLaMA 2, Mistral). **FlashAttention** is a speed optimization that doesn't change the outputs at all — just rewrites the computation to minimize how much data gets shuffled to slow memory. **Sliding Window Attention** limits each token to attending only to nearby tokens, so memory stays constant no matter how long the sequence gets — but you lose the ability to connect very distant tokens directly.
 
 ## Intuition
 
@@ -25,17 +25,21 @@ Attention is like a library lookup: each token (query) searches through all othe
 ### MHA (Multi-Head Attention) Recap
 
 For input $X \in \mathbb{R}^{N \times d}$:
+
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
+
 <!-- eli5-skip: notation restatement -->
 
 Each head computes scaled dot-product attention independently.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
+
 <!-- eli5-skip: notation restatement -->
 
 The outputs of all heads are concatenated and projected back to the model dimension.
 
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
+
 <!-- eli5-skip: explained in prose above -->
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
@@ -45,12 +49,15 @@ Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and 
 ### MQA (Multi-Query Attention)
 
 All query heads share the same key and value:
+
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
+
 <!-- eli5-skip: notation restatement -->
 
 The shared key-value projection means all query heads attend to the same representation.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,6 +74,7 @@ $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 The middle ground: divide $h$ query heads into $g$ groups, each group sharing one KV head:
 
 $$Q_i = XW_i^Q, \quad K_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^K, \quad V_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -94,12 +102,15 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 4. Accumulate results using the online softmax trick (maintain running max and sum).
 
 **Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
+
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+
 <!-- eli5-skip: notation restatement -->
 
 The denominator sum is updated with the appropriate exponential scaling factors.
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -135,6 +146,7 @@ Distributes attention computation across multiple GPUs for very long sequences:
 Each token attends only to a fixed window of $w$ neighboring tokens:
 
 $$\text{Attention}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -149,16 +161,19 @@ Information propagates across layers: layer $l$ can access tokens within $l \tim
 **Standard attention**:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
 <!-- eli5-skip: notation restatement of the per-head attention formula above -->
 
 **KV-cache memory** (for one layer):
 
-$$\text{KV-cache} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
+$$\text{KV-cache} = 2 \times n_{\text{kv heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
 
 $$2 \times 8 \times 4096 \times 128 \times 2 \text{ bytes} = 16 \text{ MB per layer}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -169,6 +184,7 @@ For a 32-layer model: **512 MB total KV-cache per sequence**.
 **Flash Attention HBM accesses**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{Flash: } O\left(\frac{N^2 d^2}{M}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -14,7 +14,7 @@ Autoencoders learn compressed representations by training a network to reconstru
 
 ## TL;DR
 
-You don't need labels to learn useful representations — autoencoders prove it. They compress input into a lower-dimensional code and reconstruct it, forcing the network to extract the most salient features. VAEs go further: they regularize the latent space to follow a known distribution, enabling generation of new data by sampling. The reparameterization trick makes this trainable — it's the key innovation that lets gradients flow through stochastic sampling.
+An **autoencoder** is a network that learns to compress data and then rebuild it. You feed it an image, it squeezes it down to a tiny set of numbers (the "code"), then tries to reconstruct the original image back out. No labels needed — the network teaches itself by seeing how close it can get. The tiny code forces the network to learn what actually matters in the data. A **VAE (Variational Autoencoder)** adds one twist: instead of learning a single code per input, it learns a small "fuzzy zone" — a range of codes that all decode to something plausible. This means you can randomly pick a point in that space and generate a brand-new image that looks realistic, not just reconstruct existing ones.
 
 ## Intuition
 
@@ -29,27 +29,35 @@ A VAE adds a twist: instead of letting the summary be any arbitrary paragraph, i
 An autoencoder has two components:
 
 **Encoder** $f_\phi$: Maps input $x$ to a latent code $z$
+
 $$z = f_\phi(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of describing a photo to someone over the phone. You can't send the full image (784 pixels), so you compress it into key details (32 numbers): "red car, sunny day, mountains in background." That's the encoder **f_ϕ** creating code **z**. By forcing yourself to use only 32 numbers, you must pick the most important features. The decoder's job is to recreate the photo from just these clues.
 
 **Decoder** $g_\theta$: Reconstructs input from the latent code
+
 $$\hat{x} = g_\theta(z)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     An autoencoder compresses then reconstructs, like a game of telephone. You whisper a complex story **x** into someone's ear — that's the encoder **f_ϕ** — and they scribble a short note **z** capturing the gist. A second person reads the note and tries to retell the full story — the decoder **g_θ** — producing **x̂**. If the retelling sounds close to the original, the note **z** must have captured the important details. The encoder and decoder train together, each pushing the other to make **z** as informative as possible while staying short.
 **Training objective**: Minimize reconstruction loss
+
 $$\mathcal{L}_{\text{recon}} = \|x - \hat{x}\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x** is the original input, **x̂** is the reconstruction the decoder produced, and **‖x − x̂‖²** sums the squared error across every pixel. Each pixel that's off by 0.1 costs 0.01; one off by 1.0 costs 1.0 — the squaring penalizes big mistakes disproportionately. Minimizing this forces the encoder to put enough info into **z** so the decoder can get every pixel close to the original.
 
 or for binary inputs, binary cross-entropy:
+
 $$\mathcal{L}_{\text{recon}} = -\sum_i [x_i \log \hat{x}_i + (1 - x_i) \log(1 - \hat{x}_i)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -61,7 +69,9 @@ The bottleneck dimension $d_z \ll d_x$ forces the network to learn a compressed 
 **Undercomplete AE**: Standard autoencoder with $d_z < d_x$. Learns the most salient features.
 
 **Sparse AE**: Adds a sparsity penalty on the latent activations:
+
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \sum_i |z_i|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -69,7 +79,9 @@ $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \sum_i |z_i|$$
 This encourages the network to use only a few active neurons for each input, even if $d_z$ is large.
 
 **Denoising AE (DAE)**: Trained to reconstruct clean input from corrupted input. The encoder learns to undo noise, capturing robust features:
+
 $$\mathcal{L} = \|x - g_\theta(f_\phi(\tilde{x}))\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -77,7 +89,9 @@ $$\mathcal{L} = \|x - g_\theta(f_\phi(\tilde{x}))\|^2$$
 where $\tilde{x}$ is a corrupted version of $x$ (e.g., with added Gaussian noise or masking).
 
 **Contractive AE**: Adds a penalty on the Jacobian of the encoder, encouraging the learned representation to be locally invariant:
+
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \left\|\frac{\partial f_\phi(x)}{\partial x}\right\|_F^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -89,13 +103,17 @@ This regularizer encourages the encoder to be locally smooth, so small changes i
 The VAE replaces the deterministic encoder with a probabilistic one. Instead of mapping $x$ to a single point $z$, it maps to a distribution:
 
 **Encoder** outputs parameters of a Gaussian:
+
 $$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \text{diag}(\sigma_\phi^2(x)))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A VAE doesn't write one fixed note; it writes a fuzzy region. Instead of a point, the encoder gives a fuzzy instruction: 'the note should be centered at **μ_ϕ(x)** with a spread of **σ_ϕ(x)**.' That fuzzy region is the Gaussian **q_ϕ(z|x)**. The decoder then picks a random point **z** from inside it and tries to reconstruct the image. Because the region is probabilistic, similar inputs produce overlapping fuzzy blobs in latent space — which is exactly what lets you generate new data by sampling from the space, not just reconstructing what you've seen.
 **Decoder** reconstructs from a sample:
+
 $$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for continuous data)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -104,7 +122,9 @@ $$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for con
 or a Bernoulli distribution for binary data.
 
 **Training objective**: Maximize the Evidence Lower Bound (ELBO):
+
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -116,7 +136,9 @@ where $p(z) = \mathcal{N}(0, I)$ is the prior.
 - **KL divergence term**: How close is the posterior $q_\phi(z|x)$ to the prior $p(z)$? This regularizes the latent space to be smooth and centered.
 
 For a Gaussian encoder and standard normal prior, the KL divergence has a closed form:
+
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -128,7 +150,9 @@ This closed form makes the regularization term efficient to compute and differen
 The problem: we need to backpropagate through a sampling step $z \sim \mathcal{N}(\mu, \sigma^2)$, but sampling is not differentiable.
 
 The solution: reparameterize $z$ as a deterministic function of a noise variable:
+
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -138,7 +162,9 @@ Now $z$ is differentiable with respect to $\mu$ and $\sigma$, and the randomness
 ### Conditional VAE (CVAE)
 
 Extends the VAE by conditioning on additional information $c$ (e.g., class label):
+
 $$q_\phi(z|x, c), \quad p_\theta(x|z, c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -149,7 +175,9 @@ This allows controlled generation: sample $z$ from the prior and specify $c$ to 
 ### $\beta$-VAE
 
 Adds a weight $\beta > 1$ to the KL term:
+
 $$\mathcal{L} = \mathbb{E}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -164,6 +192,7 @@ Higher $\beta$ encourages more disentangled representations, where each latent d
 The variational bound we maximize states that the log-likelihood is at least:
 
 $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -183,6 +212,7 @@ $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_
 For two Gaussians, the KL divergence simplifies to a clean expression:
 
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -195,6 +225,7 @@ Plugging this into the ELBO gives us a tractable objective.
 We make the sampling step differentiable by expressing the latent variable as a deterministic function of noise:
 
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -207,6 +238,7 @@ Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each for
 When we assume Gaussian decoder noise, the log-likelihood becomes:
 
 $$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -219,6 +251,7 @@ For unit variance, this simplifies to MSE loss.
 Combining both terms gives the complete training objective:
 
 $$\mathcal{L} = \underbrace{\frac{1}{N}\sum_{i=1}^{N} \|x_i - \hat{x}_i\|^2}_{\text{MSE reconstruction}} + \underbrace{\frac{1}{N}\sum_{i=1}^{N} \left(-\frac{1}{2}\sum_{j=1}^{d_z}(1 + \log \sigma_{ij}^2 - \mu_{ij}^2 - \sigma_{ij}^2)\right)}_{\text{KL regularization}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -384,11 +417,21 @@ class VAECell:
 
 ## Common Follow-Up Questions
 
-1. **Why does the VAE produce blurry images?** — The reconstruction loss (MSE/BCE) averages over possible outputs. For a given $z$, the optimal prediction is the mean of all plausible outputs, which is blurry. GANs avoid this by learning a discriminator instead of pixel-wise loss.
-2. **What happens if you set $\beta \to 0$?** — The KL term vanishes, and the VAE degenerates into a regular autoencoder. The latent space becomes unstructured — you can't sample from it meaningfully.
-3. **What is posterior collapse?** — The decoder becomes so powerful that it ignores $z$, and the encoder learns $q_\phi(z|x) \approx p(z)$ for all $x$. The KL term becomes zero, and the latent code carries no information. Solutions: KL annealing, free bits, weaker decoders.
-4. **How do you use a VAE for generation?** — Sample $z \sim \mathcal{N}(0, I)$ and pass it through the decoder. If the VAE is well-trained, any point in the latent space should decode to a realistic sample.
-5. **What is the information bottleneck interpretation?** — The KL term limits how much information about $x$ can be encoded in $z$. This forces the encoder to keep only the most important features, acting as an information bottleneck.
+1. **Why does the VAE produce blurry images?**
+
+   The reconstruction loss (MSE/BCE) averages over possible outputs. For a given $z$, the optimal prediction is the mean of all plausible outputs, which is blurry. GANs avoid this by learning a discriminator instead of pixel-wise loss.
+2. **What happens if you set $\beta \to 0$?**
+
+   The KL term vanishes, and the VAE degenerates into a regular autoencoder. The latent space becomes unstructured — you can't sample from it meaningfully.
+3. **What is posterior collapse?**
+
+   The decoder becomes so powerful that it ignores $z$, and the encoder learns $q_\phi(z|x) \approx p(z)$ for all $x$. The KL term becomes zero, and the latent code carries no information. Solutions: KL annealing, free bits, weaker decoders.
+4. **How do you use a VAE for generation?**
+
+   Sample $z \sim \mathcal{N}(0, I)$ and pass it through the decoder. If the VAE is well-trained, any point in the latent space should decode to a realistic sample.
+5. **What is the information bottleneck interpretation?**
+
+   The KL term limits how much information about $x$ can be encoded in $z$. This forces the encoder to keep only the most important features, acting as an information bottleneck.
 
 ## Common Mistakes & Misconceptions
 

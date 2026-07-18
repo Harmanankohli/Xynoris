@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Weight initialization sets the starting point for gradient-based optimization. Bad initialization causes vanishing or exploding activations and gradients, making training impossible regardless of learning rate. Xavier (Glorot) initialization preserves variance through sigmoid/tanh networks, while He initialization is designed for ReLU networks. Proper initialization is a prerequisite for training deep networks — not an optimization trick.
+Before training starts, every weight in a neural network needs a starting value. **Bad starting values break training completely**: if weights start too small, signals fade to zero as they pass through layers (the network goes silent). If they start too large, signals explode to infinity (the network goes haywire). **Good initialization** sets weights to carefully chosen small random values so signals stay at a healthy size throughout the entire network. The specific formula depends on which activation function you are using (ReLU networks need different starting values than sigmoid networks).
 
 ## Intuition
 
@@ -40,14 +40,18 @@ Designed to preserve variance through sigmoid and tanh activations.
 **Derivation:** For a layer with $n_{\text{in}}$ inputs and $n_{\text{out}}$ outputs, if weights are drawn from a distribution with zero mean and variance $\text{Var}(w) = \frac{2}{n_{\text{in}} + n_{\text{out}}}$, then the variance of the output equals the variance of the input (under assumptions of linearity and independence).
 
 **Uniform variant:**
+
 $$W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \; \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **n_in** is the number of inputs to this layer (fan-in) and **n_out** is the number of outputs (fan-out). **W** is sampled uniformly at random from the range **[−limit, +limit]** where **limit = √(6 / (n_in + n_out))**. The idea: the bigger the layer (more connections), the smaller each individual weight should be, so the variance of the output stays close to the variance of the input. Using both **n_in** and **n_out** balances the signal in both the forward pass and the backward pass.
 
 **Normal variant:**
+
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -62,7 +66,9 @@ Designed specifically for ReLU and its variants. Accounts for the fact that ReLU
 **Derivation:** With ReLU, the effective variance is halved. He initialization compensates by using $\text{Var}(w) = \frac{2}{n_{\text{in}}}$.
 
 **Normal variant:**
+
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -75,6 +81,7 @@ $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
 For Leaky ReLU with negative slope $a$:
 
 $$\text{Var}(w) = \frac{2}{(1 + a^2) \cdot n_{\text{in}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

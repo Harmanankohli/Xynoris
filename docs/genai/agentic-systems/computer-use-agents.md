@@ -42,6 +42,8 @@ flowchart TD
         H_AX["Accessibility Tree"] --> H_VLM
         H_VLM --> H_ACTION["Action"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Pixel-based (screenshot → VLM)**:
@@ -99,6 +101,8 @@ flowchart TD
     VERIFY -->|Failure| RETRY["Retry or replan"]
     RETRY --> PERCEIVE
     VERIFY -->|Task complete| DONE["Done"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Verification is critical and often overlooked:
@@ -152,15 +156,21 @@ This makes current agents impractical for high-volume automation. They're useful
 ## Key Equations
 
 **Grounding accuracy**:
+
 $$\text{Grounding Acc} = \frac{\text{correctly identified elements}}{\text{total elements referenced}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Task success rate**:
+
 $$\text{SR} = \frac{\text{tasks completed successfully}}{\text{total tasks attempted}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Step-level accuracy**:
+
 $$\text{Step Acc} = \frac{\text{correct actions}}{\text{total actions taken}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 A task with 10 steps and 90% step accuracy has only $0.9^{10} \approx 35\%$ task success rate — error compounding is the core challenge.

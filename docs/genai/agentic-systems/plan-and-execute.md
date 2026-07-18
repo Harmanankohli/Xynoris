@@ -42,6 +42,8 @@ flowchart LR
     end
     P1 --> P2 --> E1 --> E2 --> R1 --> R2 --> E1
     R2 -.->|"if complete"| F["Final output"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -121,6 +123,7 @@ sequenceDiagram
 The total cost of a plan-and-execute system is the sum of planning, execution, and replanning:
 
 $$C_{\text{total}} = C_{\text{plan}} + \sum_{i=1}^{n} C_{\text{exec},i} + \sum_{j=1}^{r} C_{\text{replan},j}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: one planning call, plus one execution call per step, plus one replanning call per revision. ReWOO reduces replanning by binding outputs to variables upfront.

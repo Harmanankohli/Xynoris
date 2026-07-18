@@ -14,27 +14,49 @@ last_reviewed: 2026-07
 Every frontier model is multimodal now — GPT-4o, Gemini, Claude 3.5, Llama 3.2 Vision. This section covers vision-language models (CLIP, LLaVA, GPT-4V), image generation (diffusion models, Stable Diffusion, ControlNet), speech/audio (Whisper, TTS, audio LLMs), video understanding and generation (DiTs, Sora), and multimodal RAG. Expect multimodal questions in any frontier lab or applied AI interview.
 
 ```mermaid
-mindmap
-  ((Multimodal AI))
-    Vision-Language Models
-      CLIP
-      SigLIP
-      LLaVA
-    Diffusion Models
-      DDPM
-      Latent Diffusion
-    Text-to-Image
-      Stable Diffusion
-      ControlNet
-    Speech and Audio
-      Whisper
-      TTS
-      Voice AI
-    Video Understanding
-    Multimodal RAG
-    3D and Spatial AI
-      NeRF
-      3D Gaussian Splatting
+flowchart LR
+    ROOT["Multimodal AI"]
+
+    subgraph SG0["Vision-Language Models"]
+        N0_0["CLIP"]
+        N0_1["SigLIP"]
+        N0_2["LLaVA"]
+    end
+
+    subgraph SG1["Diffusion Models"]
+        N1_0["DDPM"]
+        N1_1["Latent Diffusion"]
+    end
+
+    subgraph SG2["Text-to-Image"]
+        N2_0["Stable Diffusion"]
+        N2_1["ControlNet"]
+    end
+
+    subgraph SG3["Speech and Audio"]
+        N3_0["Whisper"]
+        N3_1["TTS"]
+        N3_2["Voice AI"]
+    end
+
+    SG4["Video Understanding"]
+
+    SG5["Multimodal RAG"]
+
+    subgraph SG6["3D and Spatial AI"]
+        N6_0["NeRF"]
+        N6_1["3D Gaussian Splatting"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## The Multimodal Landscape
@@ -56,6 +78,8 @@ graph TB
 
     style A fill:#e3f2fd
     style D fill:#fce4ec
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Pages in This Section

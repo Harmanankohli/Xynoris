@@ -37,6 +37,7 @@ Modern text embedding models are typically **encoder-only Transformers** (BERT-s
 Embedding models are trained with **contrastive learning**: pull semantically similar pairs close, push dissimilar pairs apart. The InfoNCE loss:
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau)}{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau) + \sum_{j=1}^{N} \exp(\text{sim}(\mathbf{q}, \mathbf{d}_j^-) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{d}^+$ is a positive (relevant) document, $\mathbf{d}_j^-$ are negatives, and $\tau$ is a temperature parameter.
@@ -73,22 +74,26 @@ Higher dimensions capture more semantic nuance but cost more to store and search
 
 **Cosine similarity** (default for normalized embeddings):
 
-$$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
+$$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For L2-normalized vectors, this simplifies to dot product:
 
-$$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
+$$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **InfoNCE loss** (contrastive training objective):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Asymmetric embedding** (query vs. passage encoding):
 
 $$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
+
 <!-- eli5-skip: notation restatement -->
 
 This allows the model to learn different representations for queries (short, often ambiguous) and documents (long, typically more precise).

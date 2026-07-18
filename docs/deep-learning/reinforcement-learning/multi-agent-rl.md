@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multi-Agent Reinforcement Learning (MARL) extends RL to environments with multiple interacting agents. The core challenge is non-stationarity: each agent's policy changes during training, making the environment from any single agent's perspective constantly shift. The central framework is **Centralized Training with Decentralized Execution (CTDE)** — agents learn with access to global information but execute using only local observations. MADDPG extends DQN/DDPG to multi-agent settings by training a centralized critic that conditions on all agents' actions. Cooperative, competitive, and mixed settings each require different algorithmic approaches, with communication protocols and opponent modeling emerging as key research directions.
+**Multi-Agent RL (MARL)** covers situations where multiple agents are learning simultaneously in the same environment — like a soccer game with an entire AI team. The core difficulty: each agent is essentially trying to learn a moving target, because all the other agents are also changing their behavior at the same time. The practical solution: during **training**, give each agent's coach a bird's-eye view of everything (all agents' positions, all their actions). During **deployment**, each agent only uses what it can locally observe. This separation — learn with global info, act on local info — is what makes the learned strategies realistic. Examples include AI teams in video games, multi-robot coordination, and AI trading systems where multiple bots compete.
 
 ## Intuition
 
@@ -32,6 +32,8 @@ graph TD
     B -->|Advice| F
     C -->|Advice| I
     D -->|Advice| L
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -41,11 +43,13 @@ graph TD
 In single-agent RL, the environment is stationary — $P(s' \mid s, a)$ doesn't change during training. In multi-agent settings, the transition function for agent $i$ depends on all agents' actions:
 
 $$P(s' \mid s, a_1, a_2, \ldots, a_N)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Since other agents' policies $\pi_j$ change during training, the effective transition from agent $i$'s perspective is:
 
 $$P_i(s' \mid s, a_i) = \sum_{a_{-i}} P(s' \mid s, a_i, a_{-i}) \, \prod_{j \ne i} \pi_j(a_j \mid s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is non-stationary — $\pi_j$ changes, so $P_i$ changes. Standard RL algorithms assume a stationary environment and can diverge in MARL settings.
@@ -69,11 +73,13 @@ CTDE is the dominant paradigm in MARL. During training, a centralized critic has
 **Training critic for agent $i$:**
 
 $$Q_i^\mu(s, a_1, \ldots, a_N) = \mathbb{E}\left[ R_i + \gamma Q_i^{\mu'}(s', a_1', \ldots, a_N') \bigg|_{a_j' = \mu_j'(o_j')} \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Execution actor for agent $i$:**
 
 $$a_i = \mu_i(o_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mu_i$ is the deterministic policy of agent $i$, $o_i$ is its local observation, and $s$ is the full state (available only during training).
@@ -89,14 +95,17 @@ MADDPG extends DDPG to multi-agent settings using CTDE. Key features:
 The MADDPG critic update:
 
 $$\mathcal{L}(\phi_i) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[ \left( Q_i^{\phi_i}(s, a_1, \ldots, a_N) - y_i \right)^2 \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$y_i = r_i + \gamma \, Q_i^{\phi_i'}\left(s', \mu_1'(o_1'), \ldots, \mu_N'(o_N') \right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The actor update uses the deterministic policy gradient:
 
 $$\nabla_{\theta_i} J(\mu_i) = \mathbb{E}_{s \sim \mathcal{D}} \left[ \nabla_{\theta_i} \mu_i(o_i) \, \nabla_{a_i} Q_i^{\phi_i}(s, a_1, \ldots, a_N) \bigg|_{a_i = \mu_i(o_i)} \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -120,6 +129,7 @@ $$\nabla_{\theta_i} J(\mu_i) = \mathbb{E}_{s \sim \mathcal{D}} \left[ \nabla_{\t
 For cooperative settings with a shared global reward, VDN decomposes the global Q-function into a sum of individual Q-functions:
 
 $$Q_{\text{tot}}(s, a_1, \ldots, a_N) = \sum_{i=1}^N Q_i(o_i, a_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 #### QMIX
@@ -127,6 +137,7 @@ $$Q_{\text{tot}}(s, a_1, \ldots, a_N) = \sum_{i=1}^N Q_i(o_i, a_i)$$
 QMIX relaxes VDN's additive assumption by learning a monotonic mixing network:
 
 $$Q_{\text{tot}}(s, a) = f(Q_1(o_1, a_1), \ldots, Q_N(o_N, a_N); s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $f$ is a neural network with nonnegative weights (ensuring monotonicity: $\frac{\partial Q_{\text{tot}}}{\partial Q_i} \ge 0$), allowing more expressive value decompositions.
@@ -136,10 +147,15 @@ where $f$ is a neural network with nonnegative weights (ensuring monotonicity: $
 Agents can improve coordination by communicating. The **commNet** architecture allows agents to broadcast messages after each step:
 
 $$h_i^{(0)} = f_{\text{enc}}(o_i)$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$h_i^{(1)} = f_{\text{comm}}\left(h_i^{(0)}, \frac{1}{N} \sum_j h_j^{(0)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$a_i = f_{\text{dec}}(h_i^{(1)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The communication channel can be differentiable (trained end-to-end) or discrete (requiring reinforcement learning to learn the communication policy).
@@ -149,6 +165,7 @@ The communication channel can be differentiable (trained end-to-end) or discrete
 In competitive and mixed settings, agents benefit from modeling opponents. **LOLA** (Learning with Opponent-Learning Awareness) accounts for how the agent's policy affects the opponent's learning update:
 
 $$\nabla_{\theta_i} \approx \frac{\partial J_i}{\partial \theta_i} + \frac{\partial J_i}{\partial \theta_j} \frac{\partial \theta_j}{\partial \theta_i}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where the second term approximates how changing agent $i$'s policy influences agent $j$'s learning.

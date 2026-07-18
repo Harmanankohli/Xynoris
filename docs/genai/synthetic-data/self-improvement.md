@@ -55,6 +55,8 @@ graph TD
     F --> F1[Rationale Generation]
     F --> F2[Correct Rationale Selection]
     F --> F3[Bootstrap Reasoning]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Constitutional AI (Anthropic)
@@ -160,6 +162,8 @@ graph LR
 
     D --> I[Training Data]
     I -->|Retrain| B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why it works:** The model learns to reason by seeing examples of correct reasoning. The backward rationalization step salvages questions the model gets wrong, expanding the training set.
@@ -191,6 +195,8 @@ graph TD
 
     G[Quality] -->|Decreases| H[Model Collapse]
     I[Diversity] -->|Decreases| H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Prevention strategies:**
@@ -212,6 +218,8 @@ graph LR
     E --> A
 
     F[External Signal] -.->|Ground truth| D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key components:**
@@ -393,10 +401,16 @@ class ModelCollapseDetector:
 
 ## Common Follow-Up Questions
 
-1. **Can self-improvement lead to superintelligence?** — Theoretically, but practically limited by model collapse, distributional constraints, and the need for external grounding. Self-improvement without fresh signal is like studying your own notes — helpful but eventually circular.
-2. **How does RLAIF compare to RLHF in practice?** — RLAIF scales better and is more consistent, but can propagate judge model biases. Best practice: use RLAIF for bulk labeling, human feedback for calibration and edge cases.
+1. **Can self-improvement lead to superintelligence?**
+
+   Theoretically, but practically limited by model collapse, distributional constraints, and the need for external grounding. Self-improvement without fresh signal is like studying your own notes — helpful but eventually circular.
+2. **How does RLAIF compare to RLHF in practice?**
+
+   RLAIF scales better and is more consistent, but can propagate judge model biases. Best practice: use RLAIF for bulk labeling, human feedback for calibration and edge cases.
 3. **What's the role of external data in self-improvement? — Critical. External data (real-world interactions, human feedback, new information) prevents collapse and keeps the model grounded. Pure self-improvement without external signal has diminishing returns.
-4. **How do you evaluate self-improvement?** — Track metrics across generations: task accuracy, output diversity, distributional shift from real data, and human preference ratings. If any metric degrades, stop iterating.
+4. **How do you evaluate self-improvement?**
+
+   Track metrics across generations: task accuracy, output diversity, distributional shift from real data, and human preference ratings. If any metric degrades, stop iterating.
 
 ## Common Mistakes & Misconceptions
 

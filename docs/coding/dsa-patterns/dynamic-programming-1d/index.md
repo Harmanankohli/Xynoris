@@ -30,6 +30,8 @@ flowchart TD
     Cat -->|String| Str["String DP: prefix/suffix"]
     Fib --> Optimize["Space: O(1) if only last 2 needed"]
     Decision --> Optimize
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## DP Framework

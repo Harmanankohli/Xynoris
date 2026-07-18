@@ -35,6 +35,8 @@ graph LR
     B --> D["Merged: θ_m = α·θ₁ + (1-α)·θ₂"]
     C --> D
     D --> E[Preserves both capabilities]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This means the straight line between two fine-tuned models in weight space doesn't pass through high-loss regions. Linear interpolation (averaging) produces a model that's still in a good region of the loss landscape.
@@ -52,6 +54,7 @@ This means the straight line between two fine-tuned models in weight space doesn
 The simplest approach: average the weights of multiple models.
 
 $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Uniform soup**: Equal weights for all models. Simple but ignores quality differences.
@@ -61,6 +64,7 @@ $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
 **Learned soup**: Learn the mixing coefficients $\alpha_i$ on a validation set:
 
 $$\theta_{\text{merged}} = \sum_{i=1}^{N} \alpha_i \theta_i, \quad \alpha_i \geq 0, \quad \sum_i \alpha_i = 1$$
+
 <!-- eli5-skip: notation restatement -->
 
 The learned coefficients determine each model's contribution to the final merged weights.
@@ -70,6 +74,7 @@ The learned coefficients determine each model's contribution to the final merged
 Each fine-tuned model is represented as a **task vector** — the difference from the base model:
 
 $$\tau_i = \theta_i - \theta_0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
@@ -80,6 +85,7 @@ where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 **Task addition**: Combine capabilities by adding task vectors:
 
 $$\theta_{\text{merged}} = \theta_0 + \alpha \sum_{i=1}^{N} \tau_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
@@ -90,6 +96,7 @@ where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 **Task negation**: Remove a capability by subtracting its task vector:
 
 $$\theta_{\text{debiased}} = \theta_0 - \alpha \cdot \tau_{\text{bias}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
@@ -99,6 +106,7 @@ This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
 Instead of linear interpolation in Euclidean space, interpolate on the **unit hypersphere**:
 
 $$\theta_{\text{merged}} = \frac{\sin((1-\alpha)\omega)}{\sin \omega} \theta_1 + \frac{\sin(\alpha \omega)}{\sin \omega} \theta_2$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\theta_2\|}\right)$ is the angle between the weight vectors.
@@ -114,6 +122,7 @@ where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\thet
 3. **Resolve**: For conflicting parameters, keep only the values that agree with the elected sign.
 
 $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \tau_N)))$$
+
 <!-- eli5-skip: notation restatement -->
 
 **When to use**: When merging 3+ models with potential conflicts. TIES removes the noise and resolves conflicts before merging.
@@ -127,6 +136,7 @@ $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \
 2. **Rescale**: Multiply the remaining parameters by $\frac{1}{1-p}$ (where $p$ is the drop rate) to preserve the expected output.
 
 $$\tau_{\text{DARE}} = \text{Rescale}(\text{Drop}(\tau, p))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Key insight**: Most parameter changes are redundant — the same capability can be achieved with many different weight configurations. Dropping random parameters barely hurts individual model quality but dramatically reduces interference during merging.
@@ -160,6 +170,7 @@ Instead of running 3 models at inference time (expensive), merge them into 1 mod
 LoRA adapters are small, task-specific weight deltas. You can merge multiple LoRA adapters into the base model:
 
 $$\theta_{\text{merged}} = \theta_0 + \sum_{i=1}^{N} \alpha_i \cdot \text{LoRA}_i$$
+
 <!-- eli5-skip: notation restatement -->
 
 This is particularly useful for:

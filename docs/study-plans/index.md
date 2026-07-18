@@ -10,20 +10,32 @@ last_reviewed: 2026-07
 Structured preparation schedules for ML/AI/GenAI interviews at top tech companies. Each plan covers the same core material — theory, coding, system design, and behavioral prep — but at different intensities.
 
 ```mermaid
-mindmap
-  root(Study Plans)
-    4-Week Intensive
-      Fast Pace
-      Prior ML Required
-      Day-by-Day
-    8-Week Standard
-      Balanced Pace
-      Most Candidates
-      Weekly Structure
-    12-Week Relaxed
-      Deep Learning
-      Paper Reading
-      Projects
+flowchart LR
+    ROOT["Study Plans"]
+
+    subgraph SG0["4-Week Intensive"]
+        N0_0["Fast Pace"]
+        N0_1["Prior ML Required"]
+        N0_2["Day-by-Day"]
+    end
+
+    subgraph SG1["8-Week Standard"]
+        N1_0["Balanced Pace"]
+        N1_1["Most Candidates"]
+        N1_2["Weekly Structure"]
+    end
+
+    subgraph SG2["12-Week Relaxed"]
+        N2_0["Deep Learning"]
+        N2_1["Paper Reading"]
+        N2_2["Projects"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```mermaid
@@ -35,6 +47,8 @@ graph TD
     8wk --> Role
     12wk --> Role
     Role --> Company[Company-Specific Paths]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Which Plan Is Right for You?

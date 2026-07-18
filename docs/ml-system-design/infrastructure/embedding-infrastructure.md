@@ -75,6 +75,8 @@ graph LR
     RECOMPUTE --> MERGE[Merge into Index]
     KEEP --> MERGE
     MERGE --> INDEX[Updated Index]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Incremental updates are critical for large-scale systems where full re-embedding is expensive.
@@ -111,6 +113,8 @@ graph TB
     FILTER -->|Heavy metadata| WEAVIATE[Weaviate<br/>object-centric]
     FILTER -->|Light metadata| QDRANT2[Qdrant<br/>payload filtering]
     FILTER -->|No filtering| FAISS[FAISS<br/>pure speed]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### pgvector
@@ -188,6 +192,8 @@ graph TB
         ALL[All Items] --> EMBED2[Embed Everything]
         EMBED2 --> REBUILD[Rebuild Index]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Incremental**: Fast, cheap, but index quality degrades over time as the embedding model and data distribution shift.
@@ -224,6 +230,8 @@ graph LR
     TV --> SIM[Cosine Similarity]
     IV --> SIM
     SIM --> SCORE["Score: 0.92"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 CLIP trains both encoders to produce similar embeddings for matching text-image pairs.
@@ -257,6 +265,8 @@ graph TB
     VALIDATE --> SWAP[Swap Primary]
     SWAP --> LB2[Query Router] --> INDEX2
     LB2 -.->|decommission| INDEX1
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -300,10 +310,18 @@ Embedding infrastructure comes up when discussing **search systems**, **recommen
 
 ## Common Follow-Up Questions
 
-1. **How do you evaluate embedding quality?** — Retrieval metrics: recall@K (do the K nearest neighbors include relevant items?), MRR (mean reciprocal rank), and NDCG.
-2. **HNSW vs. IVF-PQ — when to use which?** — HNSW for < 100M vectors where memory is available. IVF-PQ for > 100M vectors or memory-constrained environments.
-3. **How do you handle embedding drift?** — Monitor retrieval quality metrics over time. If recall drops, re-embed with the current model.
-4. **Can you mix embedding models in one index?** — No — vectors from different models are not comparable. Use separate indexes or re-embed everything with one model.
+1. **How do you evaluate embedding quality?**
+
+   Retrieval metrics: recall@K (do the K nearest neighbors include relevant items?), MRR (mean reciprocal rank), and NDCG.
+2. **HNSW vs. IVF-PQ — when to use which?**
+
+   HNSW for < 100M vectors where memory is available. IVF-PQ for > 100M vectors or memory-constrained environments.
+3. **How do you handle embedding drift?**
+
+   Monitor retrieval quality metrics over time. If recall drops, re-embed with the current model.
+4. **Can you mix embedding models in one index?**
+
+   No — vectors from different models are not comparable. Use separate indexes or re-embed everything with one model.
 
 See also: [Context Windows & Embedding Comparisons](../../genai/llm-internals/context-windows.md)
 

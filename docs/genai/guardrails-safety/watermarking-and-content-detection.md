@@ -42,6 +42,8 @@ graph TB
         L -->|Yes| M[AI-generated]
         L -->|No| N[Human or<br/>non-watermarked]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -55,6 +57,7 @@ The watermarking scheme defined by Kirchenbauer et al. (2023) works in three ste
 **Step 2: Bias the logits.** Add a bias $\delta$ to the logits of all green tokens before sampling. The bias is small — typically $\delta = 2.0$ on logit scale — which shifts the probability distribution without making the output unnatural.
 
 $$P(y_i \mid y_{<i}) = \text{softmax}(\ell_i + \delta \cdot \mathbb{1}_{g_i})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\ell_i$ are the model's logits and $\mathbb{1}_{g_i}$ is 1 if token $i$ is on the green list, 0 otherwise.
@@ -74,6 +77,7 @@ where $\ell_i$ are the model's logits and $\mathbb{1}_{g_i}$ is 1 if token $i$ i
 Compute the z-score:
 
 $$z = \frac{G - \mu}{\sigma} = \frac{G - \gamma T}{\sqrt{T \gamma (1-\gamma)}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 A z-score above a threshold $\tau$ (e.g., $\tau = 4$) rejects the null hypothesis — the text is watermarked. The threshold controls the false-positive rate. At $\tau = 4$, the false-positive rate is approximately $3 \times 10^{-5}$ per text of length 100.
@@ -134,6 +138,8 @@ graph LR
         J --> K[Detector]
         K -->|extracts signal| L{Watermark<br/>Present?}
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Robustness and Attacks

@@ -32,6 +32,7 @@ High variance means you need more traffic (or longer experiments) to detect real
 CUPED adjusts the outcome variable using pre-experiment data to reduce variance:
 
 $$\hat{Y}_{\text{CUPED}} = Y - \theta (X - \mathbb{E}[X])$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $X$ is a pre-experiment covariate (e.g., the user's metric from the week before the experiment) and $\theta = \text{Cov}(Y, X) / \text{Var}(X)$.
@@ -41,7 +42,7 @@ where $X$ is a pre-experiment covariate (e.g., the user's metric from the week b
 **Variance reduction factor**: $\text{Var}(\hat{Y}_{\text{CUPED}}) = (1 - \rho^2) \cdot \text{Var}(Y)$ where $\rho$ is the correlation between $Y$ and $X$. If $\rho = 0.8$, variance drops by 64% — you need 64% fewer users.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Some people naturally score higher, and that has nothing to do with your experiment; CUPED removes that predictable part so the real treatment effect can show through. Think of two runners: one always finishes near 12 minutes, the other near 15. If new shoes shave a minute off each, the slow runner at 14 still looks worse than the fast runner at 11 — the shoe benefit is buried by natural ability. CUPED uses each runner's past time **X** to estimate a predictable baseline **E[X]**, then subtracts it via **Ŷ = Y − θ(X − E[X])**. The factor **θ** says how strongly that past performance tracks the race result. What's left is only the part you couldn't predict — and that's exactly where a true treatment effect lives.
+    Some people naturally score higher, and that has nothing to do with your experiment; CUPED removes that predictable part so the real treatment effect can show through. Think of two runners: one always finishes near 12 minutes, the other near 15. If new shoes shave a minute off each, the slow runner at 14 still looks worse than the fast runner at 11 — the shoe benefit is buried by natural ability. CUPED uses each runner's past performance to predict their expected result — then subtracts away that expected portion, leaving only the part that can't be explained by their natural ability. What's left is only the unexplained part — and that's exactly where a true treatment effect lives. If past performance strongly predicts current performance, subtracting it dramatically shrinks the noise in your experiment, meaning you need far fewer users to detect real improvements.
 
 **Implementation steps**:
 1. Collect pre-experiment covariates $X$ for all users (e.g., 7-day pre-period engagement).
@@ -57,6 +58,8 @@ graph LR
     B["Pre-experiment X"] --> C["θ = Cov(Y,X)/Var(X)"]
     C --> D
     D --> E["Lower variance → faster detection"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### Stratification
@@ -64,6 +67,7 @@ graph LR
 Instead of computing one overall treatment effect, compute it within strata (subgroups) and average:
 
 $$\hat{\tau}_{\text{strat}} = \sum_s w_s \cdot (\bar{Y}_{s,\text{treat}} - \bar{Y}_{s,\text{control}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $w_s = n_s / N$ is the stratum weight.
@@ -75,7 +79,7 @@ where $w_s = n_s / N$ is the stratum weight.
 **Example**: Suppose heavy users have higher engagement. If the treatment group accidentally has more heavy users (by chance), the naive comparison overstates the treatment effect. Stratification computes the effect within each activity level and averages, removing the compositional bias.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Stratification stops an unlucky mix of groups from distorting a comparison. Picture two classes compared on a test; if one happens to contain more star students, it looks better for reasons unrelated to teaching. Stratification fixes this by comparing within matched groups. We split users into strata **s** (e.g., by activity level), compute **Ȳ_{s,treat} − Ȳ_{s,control}** — the mean outcome for treated minus control users inside that stratum — then combine strata with weight **w_s = n_s / N**, where bigger strata count more. The estimate **τ̂_strat = Σ_s w_s · (Ȳ_{s,treat} − Ȳ_{s,control})** is the weighted average of these within-group effects. Each stratum contributes an apples-to-apples comparison, so **τ̂_strat** isn't inflated by one group accidentally having more heavy users than the other.
+    Stratification stops an unlucky mix of groups from distorting a comparison. Picture two classrooms being compared on a test; if one happens to contain more star students by chance, it looks better for reasons unrelated to the teaching method you're testing. Stratification fixes this by comparing within matched groups: split users into buckets (e.g., light, medium, heavy users), measure the treatment effect separately within each bucket, then combine the bucket-level results weighted by how large each bucket is. Each bucket gives you an apples-to-apples comparison — heavy users in treatment vs. heavy users in control — so the final estimate isn't inflated by one group accidentally having more engaged users than the other.
 
 **Interaction with CUPED**: CUPED and stratification are complementary. CUPED removes within-stratum variance using continuous covariates; stratification removes between-stratum variance using categorical covariates. Use both.
 
@@ -97,6 +101,7 @@ Standard A/B testing assumes **SUTVA** (Stable Unit Treatment Value Assumption):
 Instead of randomizing at the user level, randomize at the **cluster** level (e.g., city, school, device group). All users in a cluster get the same treatment.
 
 $$\hat{\tau} = \frac{1}{K} \sum_{c=1}^{K} (\bar{Y}_{c,\text{treat}} - \bar{Y}_{c,\text{control}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $K$ is the number of clusters.
@@ -118,6 +123,8 @@ graph TD
         B2 --- B3[User 6]
     end
     A1 -.->|"No interference"| B1
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### Switchback Tests
@@ -141,6 +148,7 @@ Hour 1: Treatment    Hour 2: Control    Hour 3: Treatment    ...
 When you can't randomize (e.g., a city-level policy change), construct a **synthetic control** — a weighted combination of untreated units that best matches the treated unit's pre-intervention trajectory.
 
 $$\hat{Y}_{\text{counterfactual}} = \sum_{j \in \text{control}} w_j Y_j$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where weights $w_j$ are chosen to minimize the pre-intervention difference between the treated unit and the synthetic control.
@@ -165,6 +173,7 @@ Sequential testing methods provide p-values that are valid at *every* peek, not 
 **Always-valid inference (AVI)**: Construct a confidence sequence that holds at all times simultaneously:
 
 $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\alpha)}{N_t}} \cdot \frac{1}{\sqrt{t}} \quad \forall t\right) \geq 1 - \alpha$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Sequential probability ratio test (SPRT)**: Compare the likelihood of the data under $H_1$ vs $H_0$. Stop when the likelihood ratio crosses a threshold.
@@ -172,6 +181,7 @@ $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\al
 **Mixture SPRT (mSPRT)**: Used by companies like Netflix and Google. Mix the likelihood ratio over a prior on the effect size:
 
 $$\Lambda_t = \int \frac{P(\text{data} \mid \tau)}{P(\text{data} \mid \tau = 0)} d\pi(\tau)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 When $\Lambda_t > 1/\alpha$, stop and reject $H_0$. This controls the type I error rate regardless of when you peek.
@@ -187,6 +197,8 @@ graph TD
     D --> E["But you peeked! False positive rate ≈ 64%"]
     C --> F{"Sequential test: always-valid p-value = 0.12"}
     F --> G["Not significant — keep running"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Practical guidance**: Use sequential testing if you plan to check results before the experiment ends. Pre-commit to a maximum duration and a peeking schedule (e.g., daily). Use always-valid p-values to control false positives at every peek.

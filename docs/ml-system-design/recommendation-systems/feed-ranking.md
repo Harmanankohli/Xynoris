@@ -47,6 +47,8 @@ graph TB
 
     I["Diversity & Freshness<br/>Category caps, Recency boost"] --> E
     I --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Why Multi-Stage?
@@ -131,7 +133,8 @@ The second-pass ranker is the **most important model** in the pipeline. It score
 
 The ranking score is a weighted sum of positive engagement signals minus negative ones.
 
-$$\text{score} = \alpha_1 P(\text{click}) + \alpha_2 P(\text{like}) + \alpha_3 P(\text{comment}) + \alpha_4 P(\text{share}) + \alpha_5 E[\text{watch\_time}] - \alpha_6 P(\text{hide}) - \alpha_7 P(\text{report})$$
+$$\text{score} = \alpha_1 P(\text{click}) + \alpha_2 P(\text{like}) + \alpha_3 P(\text{comment}) + \alpha_4 P(\text{share}) + \alpha_5 E[\text{watch time}] - \alpha_6 P(\text{hide}) - \alpha_7 P(\text{report})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The negative terms ($P(\text{hide})$, $P(\text{report})$) penalize content that users actively dislike. This is the **integrity integration** — harmful content that gets clicks but also gets hidden gets a net negative score.
@@ -162,6 +165,8 @@ graph TB
     G --> H
 
     H --> I[Final Ranking]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Integrity Signals
@@ -278,6 +283,8 @@ graph TB
         P --> E
         P --> F
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Scale Numbers

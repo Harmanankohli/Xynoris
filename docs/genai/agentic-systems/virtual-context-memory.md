@@ -53,6 +53,8 @@ flowchart TD
     P -.->|Least recently used| W
     P -.->|Lowest relevance| W
     P -.->|Oldest| W
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -133,6 +135,7 @@ The agent can retrieve the original context later if needed, but the summary is 
 The agent's context window usage at time $t$:
 
 $$C(t) = C_{\text{system}} + C_{\text{active}}(t) + C_{\text{retrieved}}(t) + C_{\text{summary}}(t) \leq C_{\text{max}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each component is a block of tokens. The sum must stay under the model's context limit.
@@ -154,7 +157,8 @@ Each component is a block of tokens. The sum must stay under the model's context
 
 The relevance of a stored memory $m$ to the current context $q$:
 
-$$S(m, q) = \text{sim}(\text{emb}(m), \text{emb}(q)) \cdot \alpha^{\Delta t} \cdot \beta^{\text{access\_count}}$$
+$$S(m, q) = \text{sim}(\text{emb}(m), \text{emb}(q)) \cdot \alpha^{\Delta t} \cdot \beta^{\text{access count}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\alpha < 1$ applies recency decay and $\beta < 1$ penalizes frequently retrieved memories (to prevent the same memories from dominating).
@@ -165,7 +169,7 @@ where $\alpha < 1$ applies recency decay and $\beta < 1$ penalizes frequently re
 | $\alpha$ | Recency decay factor (e.g., 0.95) |
 | $\Delta t$ | Time since memory was created |
 | $\beta$ | Frequency penalty factor (e.g., 0.9) |
-| $\text{access\_count}$ | Number of times this memory was retrieved |
+| $\text{access count}$ | Number of times this memory was retrieved |
 
 **Mini-example:** Memory has similarity 0.85, is 10 days old ($\alpha^{10} = 0.95^{10} = 0.60$), and was accessed 5 times ($\beta^{5} = 0.9^{5} = 0.59$). Score = 0.85 × 0.60 × 0.59 = 0.30. A newer, less-accessed memory with the same similarity would score higher.
 

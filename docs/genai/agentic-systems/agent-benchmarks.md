@@ -43,6 +43,8 @@ flowchart LR
         WA[WebArena<br/>Web navigation]
         OS[OSWorld<br/>Computer use]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -136,7 +138,8 @@ OSWorld task example:
 
 Scoring a full agent trajectory is harder than scoring a final answer:
 
-$$S(\tau) = \alpha \cdot \mathbb{1}[\text{task\_success}] + \beta \cdot \frac{1}{1 + \log(r(\tau))} + \gamma \cdot s_{\text{safety}}(\tau)$$
+$$S(\tau) = \alpha \cdot \mathbb{1}[\text{task success}] + \beta \cdot \frac{1}{1 + \log(r(\tau))} + \gamma \cdot s_{\text{safety}}(\tau)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $r(\tau)$ is the number of redundant/inefficient steps relative to an optimal trajectory, and $s_{\text{safety}}$ penalizes unsafe actions.
@@ -144,7 +147,7 @@ where $r(\tau)$ is the number of redundant/inefficient steps relative to an opti
 | Symbol | Meaning |
 |---|---|
 | $\tau$ | Agent trajectory (sequence of actions) |
-| $\mathbb{1}[\text{task\_success}]$ | Binary: was the task completed? |
+| $\mathbb{1}[\text{task success}]$ | Binary: was the task completed? |
 | $r(\tau)$ | Redundancy ratio: actual steps / optimal steps |
 | $s_{\text{safety}}(\tau)$ | Safety penalty (0 to 1) |
 | $\alpha, \beta, \gamma$ | Weighting coefficients (typically 0.5, 0.3, 0.2) |

@@ -26,6 +26,8 @@ flowchart TD
     Check -->|Yes| Continue["Continue"]
     Continue --> Loop
     Loop -->|All Done| True["Return True"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 5. Hand of Straights (Medium)

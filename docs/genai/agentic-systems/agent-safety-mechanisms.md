@@ -64,6 +64,8 @@ flowchart TD
     Layer1 --> Layer2
     Layer2 --> Layer3
     Layer3 --> Layer4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -356,6 +358,8 @@ flowchart TD
     T3 --> Agent
     T4 --> Global
     T5 --> Session
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -590,21 +594,27 @@ class SafeAgentRuntime:
 ## Interview Angle
 
 **Q: Design a safety system for an agent that can execute arbitrary code.**
+
 A: Five layers: (1) Sandbox — run code in a container with no network access and limited filesystem; (2) Cost governor — cap execution time and memory per code block; (3) Kill switch — allow instant termination of any running code; (4) Audit log — record every command and its output; (5) Canary tokens — place fake credentials in the environment to detect exfiltration.
 
 **Q: What's the difference between durable execution and simple retry logic?**
+
 A: Retry logic re-runs from the beginning on failure. Durable execution resumes from the last checkpoint. For long-running agents (100+ steps), retry from scratch wastes all progress. Durable execution with checkpointing preserves state across crashes, making it practical for hour-long agent trajectories. It also provides exactly-once semantics that retry logic cannot guarantee.
 
 **Q: How do cost governors interact with kill switches?**
+
 A: Cost governors are preventive (stop spending before it exceeds budget). Kill switches are reactive (stop activity immediately when a problem is detected). In a well-designed system, the cost governor triggers the kill switch when budget is breached — the governor detects, the kill switch enforces. They operate at different layers of the defense-in-depth stack.
 
 **Q: What makes a canary token effective vs. ineffective?**
+
 A: Effective tokens: (1) plausible — look like real credentials; (2) unique — cannot be distinguished from real tokens by format alone; (3) placed where the agent might legitimately encounter them; (4) monitored — access triggers an immediate alert; (5) diverse — different token types catch different behaviors. Ineffective tokens: obviously fake values, placed in unreachable locations, or unmonitored.
 
 **Q: How do you test that safety mechanisms actually work?**
+
 A: (1) Penetration testing — simulate attacks against each safety layer; (2) Chaos engineering — randomly kill processes to test durable execution recovery; (3) Budget stress tests — generate high-cost tasks to verify cost governors trigger correctly; (4) Red teaming — have a human intentionally try to make the agent misbehave; (5) Canary token drills — verify that accessing tokens generates alerts.
 
 **Q: What's the hardest safety failure mode in production agent deployments?**
+
 A: Safety mechanism failure due to complexity. Each safety mechanism adds code, and that code can have bugs. A cost governor that miscomputes cost, a kill switch that doesn't propagate to all services, a canary token that's accidentally triggered by legitimate traffic. The safety system itself needs testing, monitoring, and its own kill switch.
 
 ---

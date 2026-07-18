@@ -58,6 +58,8 @@ graph TB
     I --> D3
 
     J[Progress Monitor] --> K[User-Facing Progress UX]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

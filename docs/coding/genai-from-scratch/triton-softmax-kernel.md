@@ -38,6 +38,8 @@ flowchart LR
     Norm --> Store["Write Back to HBM"]
     Store --> Output["Softmax Output"]
     Note["Fused Kernel<br>1.3x faster than PyTorch"] -.-> Load
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -66,6 +68,8 @@ graph LR
 
     A1 -->|"HBM read"| E[3 reads + 3 writes<br/>+ 3 kernel launches]
     A2 -->|"HBM read"| F[1 read + 1 write<br/>+ 1 kernel launch]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -75,6 +79,7 @@ graph LR
 Given a matrix $X \in \mathbb{R}^{M \times N}$, compute for each row $i$:
 
 $$Y_{ij} = \frac{e^{X_{ij} - m_i}}{\sum_{k=1}^{N} e^{X_{ik} - m_i}}, \quad m_i = \max_j X_{ij}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Subtracting $m_i$ before the exponential prevents numerical overflow (without it, large logits like $100$ would produce $e^{100}$, exceeding FP16's max value of 65504).
@@ -313,7 +318,8 @@ Triton processes each row in tiles (blocks of columns). The online trick compute
     Instead of:
 
     $$S = QK^\top, \quad P = \text{softmax}(S), \quad O = PV$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     A fused attention kernel loads tiles of Q, K, and V into SRAM, computes S → softmax → O in one pass without materializing the full $N \times N$ attention matrix in HBM.
 

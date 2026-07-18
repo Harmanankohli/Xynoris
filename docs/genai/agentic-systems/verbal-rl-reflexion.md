@@ -36,6 +36,8 @@ flowchart TD
     M -->|"Failed? Retrieve similar reflections"| A
     M --> Ref[Reflection Memory<br/>Past experiences]
     Ref -.->|"Context for next attempt"| A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -113,7 +115,8 @@ def reflexion_loop(task, actor, evaluator, memory, max_attempts=3):
 
 The value of a reflection $r$ for future task $t$ depends on its semantic similarity to the current failure context:
 
-$$U(r, t) = \text{sim}(\text{emb}(r), \text{emb}(t)) \cdot \text{success\_rate}(r)$$
+$$U(r, t) = \text{sim}(\text{emb}(r), \text{emb}(t)) \cdot \text{success rate}(r)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: a reflection is useful if it's semantically related to the current task AND came from a successful correction. Storing reflections from failed corrections adds noise.
@@ -123,7 +126,7 @@ Read this as: a reflection is useful if it's semantically related to the current
 | $U(r, t)$ | Utility of reflection $r$ for task $t$ |
 | $\text{emb}(\cdot)$ | Text embedding function |
 | $\text{sim}(\cdot, \cdot)$ | Cosine similarity |
-| $\text{success\_rate}(r)$ | Fraction of past retrievals of $r$ that led to success |
+| $\text{success rate}(r)$ | Fraction of past retrievals of $r$ that led to success |
 
 **Mini-example:** Two reflections: "add error handling for 404 responses" and "use async/await". Task is "build a web scraper". Similarity scores: 0.85 vs. 0.40. Success rates: 0.7 vs. 0.9. Utilities: 0.595 vs. 0.36. The 404 reflection is more useful even with a lower success rate because it's more relevant.
 
@@ -135,6 +138,7 @@ Read this as: a reflection is useful if it's semantically related to the current
 The probability of success after $n$ Reflexion attempts:
 
 $$P(\text{success} \mid n) = 1 - \prod_{i=1}^{n} (1 - p_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_i$ is the success probability of attempt $i$, which increases as better reflections are retrieved.

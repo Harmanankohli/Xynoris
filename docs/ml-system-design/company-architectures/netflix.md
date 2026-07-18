@@ -30,6 +30,8 @@ graph LR
     D --> F[Search Results]
     D --> G[Title Artwork]
     D --> H[Trailers]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The system is not one model — it is dozens of models orchestrated through a personalization pipeline.
@@ -98,6 +100,8 @@ graph LR
     end
     E[User Clicks] --> F[Credit Assignment]
     F --> G["Winner: Ranker A or B"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Interleaving requires far fewer users than traditional A/B tests to detect ranking differences — often 10-100x more sensitive.
@@ -138,6 +142,8 @@ graph TD
     E --> F[Personalized Artwork]
     F --> G[User Engagement]
     G --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Insight
@@ -191,6 +197,8 @@ graph LR
     D --> E[Deployment]
     E --> F[Monitoring]
     F --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Engineering at Scale
@@ -226,6 +234,8 @@ graph TD
     H[Feature Store] --> C
     H --> E
     I[User Profile Service] --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key architectural decisions:

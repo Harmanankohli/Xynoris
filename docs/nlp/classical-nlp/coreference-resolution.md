@@ -32,6 +32,8 @@ graph TD
     
     H["Neural: span embeddings
         from BERT"] --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -52,6 +54,7 @@ Traditional systems extract mentions using syntactic heuristics (noun phrases fr
 Given two mentions $m_i$ and $m_j$, predict whether they corefer:
 
 $$P(\text{corefer} \mid m_i, m_j) = \sigma(\mathbf{w} \cdot \phi(m_i, m_j))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 A binary classifier over hand-crafted feature vectors comparing the two mentions.
@@ -69,6 +72,7 @@ A binary classifier over hand-crafted feature vectors comparing the two mentions
 Instead of pairwise decisions, score each mention against the current cluster (entity):
 
 $$s(m_i, \text{entity}_k) = \mathbf{w} \cdot \phi(m_i, \text{entity}_k)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is more efficient — you compare a mention against each existing cluster rather than against every other mention.
@@ -78,6 +82,7 @@ This is more efficient — you compare a mention against each existing cluster r
 The state-of-the-art (Lee et al., 2017; Joshi et al., 2019) scores each mention $i$ against every antecedent $j$ (prior mention within a window):
 
 $$s(i, j) = s_m(i) + s_m(j) + s_a(i, j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where:
@@ -87,6 +92,7 @@ Where:
 The antecedent score uses span representations from a bidirectional LSTM or BERT:
 
 $$s_a(i, j) = \text{FFNN}([g_i, g_j, g_i \circ g_j, \phi(i, j)])$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $g_i$ and $g_j$ are span representations, $\circ$ is element-wise multiplication, and $\phi(i, j)$ encodes distance features.
@@ -102,6 +108,7 @@ Coreference clusters can be built greedily: for each mention, assign it to the h
 A mention span is represented by its boundary representations and a soft head word. Given token representations $x_i$ from BERT or BiLSTM:
 
 $$g_i = [x_{\text{START}(i)}, x_{\text{END}(i)}, \hat{x}_i]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $\hat{x}_i$ is an attention-weighted sum of tokens in the span, and $x_{\text{START}(i)}$, $x_{\text{END}(i)}$ are the boundary token representations.
@@ -117,6 +124,7 @@ Where $\hat{x}_i$ is an attention-weighted sum of tokens in the span, and $x_{\t
 The model is trained to maximize the probability of the correct antecedent for each gold mention. For each mention $i$ with gold antecedent $y_i$ (or gold cluster members), the loss is:
 
 $$L(i) = -\log \frac{\exp(s(i, y_i))}{\sum_{j \in \mathcal{A}(i)} \exp(s(i, j))}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $\mathcal{A}(i)$ is the set of candidate antecedents for mention $i$ (including a dummy antecedent for starting a new cluster).

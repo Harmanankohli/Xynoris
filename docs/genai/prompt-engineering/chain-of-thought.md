@@ -44,7 +44,8 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
     Sample $n$ independent CoT chains, take majority vote on the final answer. $n = 5$ often matches much more expensive approaches.
 
     $$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     - **Strengths:** Simple, effective, no tree search needed
     - **Trade-offs:** $O(n)$ cost, requires strict answer format for voting
@@ -54,6 +55,7 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 **CoT prompting** conditions generation on the reasoning chain $r$:
 
 $$P(a \mid q) = \sum_r P(a \mid q, r) \cdot P(r \mid q)$$
+
 <!-- eli5-skip: notation restatement -->
 
 In practice, we sample one or a few chains $r$ rather than marginalizing over all possible chains.
@@ -61,6 +63,7 @@ In practice, we sample one or a few chains $r$ rather than marginalizing over al
 **Self-consistency** approximates this marginalization empirically:
 
 $$P(a \mid q) \approx \frac{1}{n} \sum_{i=1}^n \mathbb{1}[a_i = a]$$
+
 <!-- eli5-skip: notation restatement -->
 
 where each $a_i$ comes from an independently sampled chain $r_i$.
@@ -68,6 +71,7 @@ where each $a_i$ comes from an independently sampled chain $r_i$.
 **ToT** formulates reasoning as search through a tree where each node is a partial solution state. The value of a state $s$ can be estimated by the model:
 
 $$V(s) = \mathbb{E}[\text{reward} \mid \text{state} = s]$$
+
 <!-- eli5-skip: notation restatement -->
 
 The search policy selects the next state to explore based on $V(s)$.

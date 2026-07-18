@@ -59,6 +59,8 @@ flowchart TD
     Skip --> Next[Next Passage]
     Out --> Next
     Next --> Done[Final Answer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why this matters**: Self-RAG doesn't just check retrieval — it checks the *generated answer* against the retrieved document. This catches the case where the LLM reads the right document but then ignores it to hallucinate.
@@ -94,6 +96,8 @@ flowchart TD
     G2 --> Out
     G3 --> Out
     RFA --> Out
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Corrective Retrieval Flow

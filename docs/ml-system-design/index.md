@@ -53,6 +53,8 @@ flowchart LR
     style B fill:#50B86C,color:#fff
     style C fill:#E8A838,color:#fff
     style D fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### New to System Design?
@@ -138,31 +140,48 @@ flowchart TB
     GenAI --> Practice
     Infra --> Domains
     Infra --> GenAI
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
 
 ```mermaid
-mindmap
-  root(ML System Design)
-    Framework
-      Requirements
-      Metrics
-      Data Strategy
-      Model Selection
-      Serving
-    Domains
-      Recommendation
-      Search
-      Ads
-      Fraud Detection
-    GenAI Systems
-      RAG Case Studies
-      Production Systems
-    Infrastructure
-      Feature Stores
-      Experimentation
-      MLOps
+flowchart LR
+    ROOT["ML System Design"]
+
+    subgraph SG0["Framework"]
+        N0_0["Requirements"]
+        N0_1["Metrics"]
+        N0_2["Data Strategy"]
+        N0_3["Model Selection"]
+        N0_4["Serving"]
+    end
+
+    subgraph SG1["Domains"]
+        N1_0["Recommendation"]
+        N1_1["Search"]
+        N1_2["Ads"]
+        N1_3["Fraud Detection"]
+    end
+
+    subgraph SG2["GenAI Systems"]
+        N2_0["RAG Case Studies"]
+        N2_1["Production Systems"]
+    end
+
+    subgraph SG3["Infrastructure"]
+        N3_0["Feature Stores"]
+        N3_1["Experimentation"]
+        N3_2["MLOps"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Quick Navigation

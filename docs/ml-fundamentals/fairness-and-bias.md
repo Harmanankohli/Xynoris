@@ -21,7 +21,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-ML fairness is about ensuring models don't systematically disadvantage protected groups. There are multiple mathematical definitions of fairness (demographic parity, equalized odds, calibration), and **you cannot satisfy all of them simultaneously** (impossibility theorem). Bias enters through training data, labels, features, and aggregation. Mitigation happens at three stages: pre-processing (fix data), in-processing (constrain the model), and post-processing (adjust outputs). In interviews, fairness questions test whether you can reason about real-world harms, choose appropriate metrics, and navigate trade-offs — not whether you memorize definitions.
+ML fairness is about ensuring models don't systematically disadvantage protected groups (people of certain races, genders, ages, etc.). The tricky part: there are multiple reasonable definitions of "fair," and it's mathematically impossible to satisfy all of them at once. For example: "the model should approve loans at equal rates for different groups" and "the model should be equally accurate for all groups" can conflict when the underlying default rates differ. Bias can enter through training data (historical data reflects past discrimination), labeling (humans labeling data bring their own biases), or feature selection (using a zip code can be a proxy for race). Fixes can happen before training (fix the data), during training (constrain the model), or after training (adjust the outputs). In interviews, this tests your judgment — you're expected to reason through trade-offs, not recite definitions.
 
 ## Intuition
 
@@ -42,6 +42,8 @@ graph LR
     E --> F[Post-Processing]
     F --> G[Threshold Adjustment]
     G --> H[Fair Model]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Why Fairness Matters in ML Systems
@@ -63,6 +65,7 @@ Let $A$ be the protected attribute (e.g., gender, race), $\hat{Y}$ the model pre
 **Demographic parity (statistical parity):**
 
 $$P(\hat{Y}=1|A=0) = P(\hat{Y}=1|A=1)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The model approves the same fraction of each group. Simple but ignores actual qualifications — a model that randomly approves 50% of each group satisfies this.
@@ -70,6 +73,7 @@ The model approves the same fraction of each group. Simple but ignores actual qu
 **Equalized odds:**
 
 $$P(\hat{Y}=1|A=0, Y=y) = P(\hat{Y}=1|A=1, Y=y) \quad \forall y \in \{0,1\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -80,6 +84,7 @@ Both true positive rate and false positive rate are equal across groups. The mod
 **Equal opportunity (relaxed equalized odds):**
 
 $$P(\hat{Y}=1|A=0, Y=1) = P(\hat{Y}=1|A=1, Y=1)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Only requires equal true positive rates — the model correctly identifies qualified candidates at the same rate across groups.
@@ -87,6 +92,7 @@ Only requires equal true positive rates — the model correctly identifies quali
 **Calibration across groups:**
 
 $$P(Y=1|\hat{Y}=p, A=0) = P(Y=1|\hat{Y}=p, A=1) \quad \forall p$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -97,6 +103,7 @@ Among examples the model scores as $p$ probability of positive, the actual posit
 **Individual fairness:**
 
 $$d(\hat{Y}_i, \hat{Y}_j) \leq L \cdot d(x_i, x_j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Similar individuals should receive similar predictions. The challenge: defining the distance metric $d$.
@@ -132,11 +139,15 @@ This means fairness is a **choice**, not a property you can optimize for free. Y
 **In-processing (constrain the model):**
 
 - **Constrained optimization:** Add fairness constraints to the loss function:
-  $$\min_\theta \mathcal{L}(\theta) \quad \text{s.t.} \quad |\text{DP}_0 - \text{DP}_1| \leq \epsilon$$
+
+$$\min_\theta \mathcal{L}(\theta) \quad \text{s.t.} \quad |\text{DP}_0 - \text{DP}_1| \leq \epsilon$$
+
 <!-- eli5-skip: explained in prose above -->
 - **Adversarial debiasing:** Train the model to predict the target while a discriminator tries to predict the protected attribute from the model's internal representations. The model learns representations that are useful for prediction but not for identifying the protected group.
 - **Fairness regularization:** Add a fairness penalty to the loss:
-  $$\mathcal{L}_{\text{fair}} = \mathcal{L}_{\text{task}} + \lambda \cdot \text{FairnessPenalty}$$
+
+$$\mathcal{L}_{\text{fair}} = \mathcal{L}_{\text{task}} + \lambda \cdot \text{FairnessPenalty}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

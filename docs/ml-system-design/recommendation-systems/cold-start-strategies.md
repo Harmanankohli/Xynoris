@@ -51,6 +51,8 @@ graph LR
     style G fill:#6bcf7f
     style D fill:#4ecdc4
     style H fill:#4ecdc4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Part 1: New User Cold Start
@@ -112,6 +114,8 @@ graph TB
     E --> C
 
     F[After 10+ interactions] --> G[Switch to Full Model<br/>Personalized embedding]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Thompson Sampling**: Maintain a Beta distribution $\text{Beta}(\alpha_c, \beta_c)$ for each content category $c$. After each interaction:
@@ -136,7 +140,7 @@ The key question: when does a user have enough data for the full collaborative f
 | 5-20 interactions | Content-based + bandit hybrid | 5-20 |
 | 20+ interactions | Full personalized model | 20+ |
 
-**Smooth transition**: Don't hard-switch at a threshold. Blend bandit scores with model scores: $\text{score} = \alpha \cdot \text{model\_score} + (1-\alpha) \cdot \text{bandit\_score}$ where $\alpha$ increases with interaction count.
+**Smooth transition**: Don't hard-switch at a threshold. Blend bandit scores with model scores: $\text{score} = \alpha \cdot \text{model score} + (1-\alpha) \cdot \text{bandit score}$ where $\alpha$ increases with interaction count.
 
 ## Part 2: New Item Cold Start
 
@@ -153,6 +157,7 @@ New items have no engagement signals but may have rich metadata:
 **Bootstrap strategy**: Compute a content-based embedding for the new item, then find its K nearest neighbors in the existing item embedding space. Use the neighbors' engagement patterns as a prior for the new item.
 
 $$\hat{r}_{new} = \frac{\sum_{j \in \text{KNN}} \text{sim}(new, j) \cdot r_j}{\sum_{j \in \text{KNN}} \text{sim}(new, j)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This weighted average borrows engagement signals from the most similar known items.
@@ -262,6 +267,8 @@ graph TB
         O -->|No| L
         O -->|Yes| P[Full Personalized Model]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Monitoring Cold-Start Quality

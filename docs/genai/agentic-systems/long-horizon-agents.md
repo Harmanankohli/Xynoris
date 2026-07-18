@@ -50,6 +50,8 @@ flowchart TD
     Execute --> Adapt
     Adapt -->|"revised plan"| Execute
     Adapt -->|"goal complete"| Final["Final Output"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -84,6 +86,8 @@ flowchart LR
     end
 
     T1 --> TypicalTask
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why METR matters for interviews**: Interviewers ask about evaluation design. Know that METR tasks take 30 minutes to 8 hours of agent time, that they measure process (efficiency, recovery) not just outcome (completion), and that human baseline comparisons are part of the methodology.
@@ -106,16 +110,20 @@ flowchart TD
         Keep --> Train["Fine-tune on kept rationales"]
         Train -->|"improved model"| M
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key equations for STaR: Given a model $M_\theta$, a question $q$, and a ground-truth answer $a^*$, the model generates a rationale $r$ and answer $a$:
 
 $$r, a \sim M_\theta(\cdot \mid q)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Keep the pair $(q, r)$ only if $a = a^*$. The fine-tuning loss is the standard language modeling loss on the kept rationales:
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(q, r) \in \mathcal{D}_{\text{kept}}} \left[ \log P_\theta(r \mid q) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the loss only sees rationales that actually led to correct answers. The model learns to reproduce reasoning patterns that work.
@@ -140,6 +148,7 @@ V-STaR extends STaR with a value function that scores rationale quality, even wh
 V-STaR trains a value model $V_\phi(r \mid q)$ that predicts whether a rationale $r$ will lead to the correct answer. The training data: generate multiple rationales per question, label each with whether it produced the correct answer, and train $V_\phi$ as a binary classifier:
 
 $$\mathcal{L}_{\text{value}}(\phi) = -\mathbb{E}_{(q, r, y)} \left[ y \log V_\phi(r \mid q) + (1 - y) \log(1 - V_\phi(r \mid q)) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Here $y = 1$ if the rationale led to the correct answer, $y = 0$ otherwise. At inference time, sample $K$ rationales, score each with $V_\phi$, and fine-tune on the highest-scoring ones.
@@ -194,6 +203,8 @@ flowchart TD
     Monitor -->|"deviation detected"| Adapt
     Adapt -->|"revised plan"| Executor
     Adapt -->|"goal complete"| DONE["Complete"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key design decisions:**
@@ -386,21 +397,27 @@ result = app.invoke({
 ## Interview Angle
 
 **Q: How does METR evaluate long-horizon agents differently from standard benchmarks?**
+
 A: Standard benchmarks test single-turn or few-turn accuracy. METR tasks take 30 minutes to 8 hours of agent time across 100–1000 steps. They measure efficiency (steps to completion), recovery (success after failure), and goal coherence (does the agent drift from the original objective). The evaluation includes human baselines and tests robustness across task variations.
 
 **Q: What problem does STaR solve in training reasoning models?**
+
 A: The bootstrapping problem: you need reasoning traces to train reasoning, but the model can't reason initially. STaR has the model generate rationales, filters to those producing correct answers, and fine-tunes on them. Over iterations, the model learns to generate effective reasoning patterns.
 
 **Q: How does V-STaR improve on STaR?**
+
 A: STaR filters by answer correctness only — lucky guesses with bad reasoning pass through. V-STaR trains a verifier that scores rationale quality independently. The verifier filters out rationales where the reasoning is wrong but the answer happens to be right.
 
 **Q: Walk me through a long-horizon agent recovering from a failure.**
+
 A: Three-stage approach: (1) detect — the monitor identifies that progress has stalled or the output doesn't match the expected subgoal result; (2) diagnose — the agent analyzes the failure, determines if it's a local error (retry the step) or a planning error (replan); (3) recover — either backtrack to the last checkpoint and retry, or replan from the current state. Checkpoint frequency is the key trade-off: more checkpoints mean less wasted work but higher token cost.
 
 **Q: How do you prevent goal drift over long trajectories?**
+
 A: Periodic coherence checks: every N steps, ask the LLM to compare the current trajectory against the original goal. If drift is detected, flag for replanning. Additionally, store the original goal in a separate, immutable section of the prompt that the agent cannot modify.
 
 **Q: What's the credit assignment problem in long-horizon agents and how do you address it?**
+
 A: When a 500-step trajectory fails, which step caused it? The error might have happened at step 50 but only manifests at step 450. Solutions: dense reward signals (check subgoal completion at each step), reward shaping (partial credit for intermediate progress), and trajectory replay (re-run segments to isolate the failure point).
 
 ---

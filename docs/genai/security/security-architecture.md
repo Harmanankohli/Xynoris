@@ -42,6 +42,8 @@ graph TD
     L1 -.->|Block malicious| B[Blocked]
     L4 -.->|Filter harmful| B
     L5 -.->|Require confirmation| C[Human Review]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Layer 1 — Input Validation and Classification:**

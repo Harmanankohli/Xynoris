@@ -261,15 +261,25 @@ Interviewers test whether you understand the **latency budget**. A good answer d
 
 ## Common Follow-Up Questions
 
-1. **"What if quantization drops accuracy too much?"** — Mixed precision (FP16 for most, FP32 for sensitive layers), QAT instead of PTQ, or per-channel quantization. Also: is the accuracy drop on your production distribution or just benchmarks?
+1. **"What if quantization drops accuracy too much?"**
 
-2. **"How do you pick the right cache hit rate threshold?"** — Start with semantic similarity threshold = 0.98 (conservative), measure hit rate and accuracy of cached predictions on a validation set, then relax. Below 0.9 similarity, cached predictions may be wrong.
+   Mixed precision (FP16 for most, FP32 for sensitive layers), QAT instead of PTQ, or per-channel quantization. Also: is the accuracy drop on your production distribution or just benchmarks?
 
-3. **"When does batching hurt?"** — When latency SLA is tight (e.g., <10ms p99), the wait time to fill a batch may consume your entire budget. Also: highly variable input sizes cause padding waste.
+2. **"How do you pick the right cache hit rate threshold?"**
 
-4. **"Distillation vs. pruning vs. quantization?"** — Distillation requires a teacher and training data. Pruning removes weights (structured pruning gives real speedup). Quantization reduces precision. They're orthogonal — combine all three for maximum compression.
+   Start with semantic similarity threshold = 0.98 (conservative), measure hit rate and accuracy of cached predictions on a validation set, then relax. Below 0.9 similarity, cached predictions may be wrong.
 
-5. **"How do you handle cache invalidation?"** — For exact cache: TTL-based or model-version-keyed. For semantic cache: rebuild embeddings when model changes. Cache alongside the model version to avoid stale predictions.
+3. **"When does batching hurt?"**
+
+   When latency SLA is tight (e.g., <10ms p99), the wait time to fill a batch may consume your entire budget. Also: highly variable input sizes cause padding waste.
+
+4. **"Distillation vs. pruning vs. quantization?"**
+
+   Distillation requires a teacher and training data. Pruning removes weights (structured pruning gives real speedup). Quantization reduces precision. They're orthogonal — combine all three for maximum compression.
+
+5. **"How do you handle cache invalidation?"**
+
+   For exact cache: TTL-based or model-version-keyed. For semantic cache: rebuild embeddings when model changes. Cache alongside the model version to avoid stale predictions.
 
 ## Common Mistakes
 

@@ -65,6 +65,8 @@ flowchart TD
 
     style G fill:#f9f,stroke:#333
     style L fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -171,6 +173,8 @@ flowchart LR
     B --> E[Edge-level Travel Time]
     E --> F[Route Aggregation]
     F --> G[Total ETA]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 GNNs can propagate traffic information spatially — congestion on one road affects adjacent roads.

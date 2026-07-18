@@ -13,7 +13,7 @@ Dense vector representations of words that capture semantic meaning. Unlike spar
 
 ## TL;DR
 
-Word embeddings map each token to a dense vector (typically 100–300 dimensions) learned from unlabeled text. Word2Vec learns embeddings by predicting context (Skip-gram) or a target word (CBOW). GloVe constructs a global co-occurrence matrix and factorizes it. FastText extends Word2Vec by operating on character n-grams, enabling it to generate embeddings for unseen words. These representations encode semantic and syntactic relationships as geometric properties of the vector space.
+**Word embeddings** convert words into lists of numbers (vectors) so that similar words end up close to each other in that number space. "King" and "queen" are close together; "king" and "banana" are far apart. These vectors are learned automatically by training a model to predict which words appear near each other in large text corpora. Classic methods: **Word2Vec** — train a neural network to predict a word from its surrounding words (or vice versa); the internal representations learned become the embeddings. **GloVe** — instead of a neural network, count how often word pairs appear together across a huge text corpus, then find vectors that best explain those counts. Modern transformer models (BERT, GPT) learn contextual embeddings — the same word gets different vectors in different sentences based on its meaning in context, which is far more powerful than static word-level embeddings.
 
 ## Intuition
 
@@ -25,6 +25,8 @@ graph LR
     B --> C["Semantic clusters"]
     B --> D["Analogies as vector arithmetic"]
     B --> E["Transfer to downstream tasks"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -38,11 +40,13 @@ Two architectures for learning embeddings from raw text:
 For a center word $w_c$ at position $t$, the context window $[-m, m]$ contains words $w_{t-m}, \dots, w_{t+m}$. Skip-gram maximizes:
 
 $$\mathcal{L} = \sum_{t=1}^{T} \sum_{\substack{-m \leq j \leq m \\ j \neq 0}} \log P(w_{t+j} | w_t)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where the conditional probability uses softmax:
 
 $$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \cdot v_{w_I})}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $v_w$: embedding of word $w$ (input embedding)
@@ -52,11 +56,13 @@ $$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \c
 **CBOW (Continuous Bag of Words):** The reverse — predict the center word from the average of its context embeddings.
 
 $$P(w_t | w_{t-m}, \dots, w_{t+m}) = \text{softmax}\left(\frac{1}{2m} \sum_{j \neq 0} v_{w_{t+j}} \cdot v'_{w_t}\right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Negative Sampling:** Computing the full softmax over $V$ is expensive. Negative sampling approximates it by sampling $k$ negative (non-context) words:
 
 $$\mathcal{L} = \log \sigma(v'_{w_O} \cdot v_{w_I}) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n(w)} \left[ \log \sigma(-v'_{w_i} \cdot v_{w_I}) \right]$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\sigma$ is the sigmoid function and $P_n(w) \propto f(w)^{3/4}$ (noise distribution raised to the 3/4 power, empirically effective).
@@ -70,11 +76,13 @@ Global Vectors for Word Representation. Instead of predicting context windows, G
 **Step 2:** Optimize:
 
 $$\mathcal{L} = \sum_{i,j=1}^{V} f(X_{ij}) \left( w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij} \right)^2$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $f(x)$ is a weighting function that dampens very frequent co-occurrences:
 
 $$f(x) = \begin{cases} (x / x_{\max})^\alpha & \text{if } x < x_{\max} \\ 1 & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Typically $\alpha = 0.75$ and $x_{\max} = 100$.
@@ -90,6 +98,7 @@ For the word "where" with $n=3$, the n-grams are: `<wh, whe, her, ere, re>` (plu
 The embedding of a word is:
 
 $$v_w = \sum_{g \in \mathcal{G}(w)} z_g$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is the embedding of n-gram $g$.
@@ -103,6 +112,7 @@ where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is
 This loss maximizes the probability of observed word-context pairs while minimizing the probability of randomly sampled negative pairs, avoiding the expensive full softmax.
 
 $$\mathcal{L} = \sum_{(w,c) \in \mathcal{D}} \left[ \log \sigma(v'_c \cdot v_w) + \sum_{i=1}^{k} \mathbb{E}_{n_i \sim P_n} \log \sigma(-v'_{n_i} \cdot v_w) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -118,6 +128,7 @@ The first term pulls the word and its context together in embedding space, while
 This objective fits word vectors to reproduce the log co-occurrence counts between every pair of words across the entire corpus.
 
 $$J = \sum_{i,j=1}^{V} f(X_{ij})(w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij})^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -133,6 +144,7 @@ The squared error pushes the dot product of word vectors toward the log co-occur
 Cosine similarity measures the angle between two embedding vectors, ignoring their magnitude and focusing purely on direction.
 
 $$\text{sim}(w_i, w_j) = \frac{w_i \cdot w_j}{\|w_i\| \|w_j\|}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -145,6 +157,7 @@ This is the standard metric for measuring semantic similarity between embeddings
 This equation shows that embedding spaces encode relationships as directional offsets that transfer across word pairs.
 
 $$w_{\text{king}} - w_{\text{man}} + w_{\text{woman}} \approx w_{\text{queen}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

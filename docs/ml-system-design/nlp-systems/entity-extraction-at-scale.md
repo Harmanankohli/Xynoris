@@ -63,6 +63,8 @@ flowchart TB
 
     J --> N[Search Index<br/>Elasticsearch]
     J --> O[API / Downstream Services]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## NER Approaches
@@ -114,6 +116,8 @@ flowchart LR
     C --> D[Link / Create New]
     D --> E[Canonical Entity ID]
     E --> F[Knowledge Graph Edge]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **Alias tables**: Map surface forms to canonical entities ("Google" → Q95, "Alphabet Inc" → Q95)
@@ -207,6 +211,8 @@ flowchart TB
     F --> H[Enrich with Extracted Attributes]
     G --> H
     H --> I[Structured Product Page]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key challenges:

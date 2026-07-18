@@ -71,7 +71,9 @@ Don't reach for a feature store until training-serving skew actually hurts you. 
         E -->|No| G{Need real-time?}
         G -->|Yes| H[Feast + Redis]
         G -->|No| I[Feast + file/BigQuery]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **What a feature store solves:**
     1. Training-serving skew — consistent features between batch training and real-time serving

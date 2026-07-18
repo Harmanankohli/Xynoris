@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-StyleGAN transformed GAN image synthesis by replacing the direct latent-to-image mapping with a two-stage pipeline: a **mapping network** transforms the input latent $z$ into an intermediate $w$ space, and a **synthesis network** injects $w$ into each resolution via adaptive instance normalization (AdaIN), enabling style control at every scale. **Progressive growing** (StyleGAN v1) trains from $4\times4$ to $1024\times1024$ by adding layers incrementally, stabilizing high-resolution synthesis. **StyleGAN2** replaced AdaIN with weight demodulation to remove droplet artifacts. **StyleGAN3** enforced equivariance so style changes move coherently with spatial transforms. The result is a disentangled latent space where individual $w$ directions control interpretable attributes — pose, lighting, hair, age — without affecting others.
+StyleGAN is the architecture behind those hyper-realistic AI face images (e.g., "thispersondoesnotexist.com"). The key insight: instead of feeding random noise directly to the image generator, first run it through a separate "style translator" network that converts raw noise into a rich, organized description of style (pose, lighting, age, hair color). Then the generator uses that style description at every level of detail — coarse style controls overall pose, fine style controls things like skin texture. The result is a model where you can precisely control individual aspects of the output — swap the lighting from one face onto another person — without accidentally changing everything else.
 
 ## Intuition
 
@@ -65,6 +65,8 @@ flowchart TD
     NOISE[Noise Maps] -->|Per-pixel noise| B1
     NOISE --> B2
     NOISE --> B3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The design has three innovations that together create the style-based paradigm:
@@ -74,6 +76,7 @@ The design has three innovations that together create the style-based paradigm:
 **2. Style modulation via AdaIN.** Each synthesis block uses adaptive instance normalization:
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -86,7 +89,7 @@ $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i 
 Read this as: normalize each channel to zero mean, unit variance, then scale and shift by style parameters derived from $w$. This decouples the content (what is in the image) from the style (how it looks — colors, textures, lighting).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Each channel in the generator is like a coloring book page showing one type of feature — edges, skin texture, hair strands. AdaIN says: "First, make every page look the same (normalize to zero mean, unit variance) so the pages are comparable regardless of how dark or bright the drawing is. Then color each page according to the style sheet $w$ — the scale tells you how much of that color to use, the bias tells you the base color. Different $w$ values give different coloring instructions, so the same outlines produce completely different images."
+    Each channel in the generator is like a coloring book page showing one type of feature — edges, skin texture, hair strands. AdaIN says: "First, make every page look the same (normalize to zero mean, unit variance) so the pages are comparable regardless of how dark or bright the drawing is. Then color each page according to the style description — the scale tells you how much of that color to use, the bias tells you the base color. Different style descriptions give different coloring instructions, so the same outlines produce completely different images."
 
 **3. Stochastic variation via noise injection.** Per-pixel Gaussian noise is added channel-wise before each AdaIN operation. This handles stochastic details (freckles, pores, hair placement) that are not captured by the style vector. The noise is learned per layer but shared across channels.
 
@@ -115,6 +118,7 @@ By mixing $w_A$ for coarse layers and $w_B$ for fine layers, you create an image
 StyleGAN1 had "droplet artifacts" — blob-shaped textures caused by AdaIN normalizing away the relative feature magnitude information. StyleGAN2 replaces AdaIN with **weight demodulation**:
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Instead of modifying feature maps post-convolution, this modifies the convolution weights themselves per style, normalizing the effective standard deviation of the output. This eliminates droplets and improves FID.
@@ -128,6 +132,7 @@ StyleGAN2's pixel-based operation meant shifting the latent code could shift onl
 **AdaIN operation:**
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Operationally, each channel $i$ is normalized to remove its own mean and variance (making all channels comparable), then scaled and shifted by style parameters $y_s$ and $y_b$ from $w$.
@@ -145,6 +150,7 @@ Read this as: the feature maps are first stripped of their statistical identity,
 **StyleGAN2 weight demodulation:**
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 This normalizes each convolution weight $w_{ijk}$ by the L2 norm of all weights connected to a single output pixel, weighted by the style scale $s_i$. The denominator ensures that changing $s_i$ doesn't change the overall signal magnitude — only the relative contribution of each input channel.

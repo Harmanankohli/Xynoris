@@ -22,6 +22,8 @@ flowchart TD
     Try --> Min["dp[a] = min(dp[a], dp[a-c]+1)"]
     Min --> Loop
     Loop --> Result["Return dp[target]"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 9. Coin Change (Medium)

@@ -38,6 +38,8 @@ graph TD
     D --> G[Statistical]
     E --> H[Similarity-Based]
     F --> Causal
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of fairness like grading in a class. Group fairness says: the average grade should be the same across all student groups. Individual fairness says: two students with the same performance should get the same grade. Counterfactual fairness says: a student's grade shouldn't depend on their identity — if you could change their group membership while keeping everything else the same, the grade should stay the same.
@@ -55,6 +57,7 @@ Group fairness requires that some metric is equalized across demographic groups 
 The prediction $\hat{Y}$ should be independent of the protected attribute $A$:
 
 $$P(\hat{Y} = 1 | A = a) = P(\hat{Y} = 1 | A = b)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Both groups receive positive predictions at the same rate. This is the strongest group fairness criterion and the hardest to satisfy.
@@ -64,6 +67,7 @@ Both groups receive positive predictions at the same rate. This is the strongest
 The prediction $\hat{Y}$ should be conditionally independent of $A$ given the true outcome $Y$:
 
 $$P(\hat{Y} = 1 | A = a, Y = y) = P(\hat{Y} = 1 | A = b, Y = y) \quad \text{for } y \in \{0, 1\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Both groups have the same false positive rate and the same true positive rate.
@@ -82,6 +86,7 @@ Both groups have the same false positive rate and the same true positive rate.
 A relaxation of equalized odds — only the true positive rate must be equal:
 
 $$P(\hat{Y} = 1 | A = a, Y = 1) = P(\hat{Y} = 1 | A = b, Y = 1)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ### Individual Fairness
@@ -91,6 +96,7 @@ Individual fairness (Dwork et al., 2012) requires that similar individuals recei
 Given a similarity metric $d(\cdot, \cdot)$ over individuals, a model $f$ is individually fair if:
 
 $$d(x_i, x_j) \leq \epsilon \implies |f(x_i) - f(x_j)| \leq \delta(\epsilon)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For some Lipschitz constant $\delta$ that bounds how much predictions can vary for similar individuals.
@@ -111,6 +117,7 @@ Counterfactual fairness (Kusner et al., 2017) requires that the prediction would
 A model $f$ is counterfactually fair if for any individual $x$ with protected attribute $A = a$:
 
 $$P(f(x_{A \leftarrow a'}) = y | X = x, A = a) = P(f(x) = y | X = x, A = a)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $x_{A \leftarrow a'}$ is the individual's features in a counterfactual world where their protected attribute was $a'$.

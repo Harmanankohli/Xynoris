@@ -26,7 +26,9 @@ last_reviewed: 2026-07
         SD --> LP[Leadership Principles<br/>Week 4]
         Code --> LP
         Gen --> LP
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

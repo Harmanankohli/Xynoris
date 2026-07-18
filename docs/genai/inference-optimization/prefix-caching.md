@@ -74,6 +74,8 @@ graph TB
 
     style R fill:#f9f,stroke:#333
     style A fill:#bfb,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **How it works:**
@@ -125,6 +127,8 @@ graph LR
     A3 -->|hash match| C2
     B1 -->|hash match| C1
     B2 -->|hash match| C2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### 4. Provider-Level Solutions
@@ -160,6 +164,8 @@ graph TD
         C1["51 requests: cached prefix →<br/>only prefill unique suffix"]
         C2["All unblocked quickly<br/>TTFT = 0.5-2s"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### Speculative Decoding
@@ -188,6 +194,8 @@ graph LR
 
     P1 --> T1 --> D3
     D1 --> D3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Cache Management
@@ -284,6 +292,7 @@ prompt_turn_2 = f"{system_block} {QUERY}"  # system_block is cache hit!
 **Cost savings from prefix caching:**
 
 $$\text{Cost per request} = \frac{C_\text{prefill}}{N_\text{sharing}} \times \frac{s_\text{unique}}{s_\text{total}} + C_\text{decode}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $N_\text{sharing}$ is the number of requests sharing the prefix. As $N_\text{sharing} \to \infty$, the prefill cost per request approaches zero (only decode cost remains).
@@ -294,11 +303,13 @@ Where $N_\text{sharing}$ is the number of requests sharing the prefix. As $N_\te
 **Cache hit rate requirement for benefit:**
 
 $$R_\text{hit} \times \text{TTFT}_\text{cached} + (1 - R_\text{hit}) \times \text{TTFT}_\text{miss} < \text{TTFT}_\text{no cache}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For prefix caching to break even on latency, the hit rate must exceed:
 
 $$R_\text{hit} > \frac{\text{TTFT}_\text{no cache} - \text{TTFT}_\text{cached}}{\text{TTFT}_\text{miss} - \text{TTFT}_\text{cached}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is $R > 0.98$ — meaning simpler approaches (which miss on small prefix changes) can actually hurt latency.
@@ -309,6 +320,7 @@ If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is 
 **Radix tree storage efficiency:**
 
 $$\eta = \frac{\sum_{i} s_i}{\sum_{n \in \text{nodes}} \text{len}(n)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Where $s_i$ is the full prefix length of request $i$ and $\text{len}(n)$ is the token length stored at node $n$. For $k$ requests with a shared prefix $p$, $\eta = \frac{k \cdot p + \sum s_\text{suffix}}{p + \sum s_\text{suffix}} \approx k$ for long shared prefixes.

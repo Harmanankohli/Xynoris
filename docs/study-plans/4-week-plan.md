@@ -26,6 +26,8 @@ graph TD
     DL --> SD
     SD --> Beh[Behavioral Prep]
     Beh --> Mock[Mock Interviews]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Week-by-Week"

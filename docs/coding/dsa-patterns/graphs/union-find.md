@@ -31,6 +31,8 @@ flowchart TD
     Rank -->|Not Equal| AttachSmall["Attach Smaller<br>Under Larger"]
     Attach --> Done["Connected"]
     AttachSmall --> Done
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Template

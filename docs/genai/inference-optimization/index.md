@@ -14,25 +14,47 @@ last_reviewed: 2026-07
 Inference cost is the #1 blocker for GenAI adoption at scale — and the hottest hiring area in infrastructure. A model at $0.01/request works for search; $0.10 for customer support; $1.00 only for premium enterprise. Inference optimization is the difference between a demo and a product. This section covers the full stack: serving frameworks, continuous batching, quantization, model parallelism, speculative decoding, GPU memory management, and cost optimization.
 
 ```mermaid
-mindmap
-  ((Inference Optimization))
-    Quantization
-      GPTQ
-      AWQ
-      GGUF
-    Model Parallelism
-      Tensor
-      Pipeline
-      Sequence
-    Continuous Batching
-    Serving Frameworks
-      vLLM
-      TGI
-      TensorRT-LLM
-    GPU Memory Management
-    Cost Optimization
-    Small Language Models
-    MoE Offloading
+flowchart LR
+    ROOT["Inference Optimization"]
+
+    subgraph SG0["Quantization"]
+        N0_0["GPTQ"]
+        N0_1["AWQ"]
+        N0_2["GGUF"]
+    end
+
+    subgraph SG1["Model Parallelism"]
+        N1_0["Tensor"]
+        N1_1["Pipeline"]
+        N1_2["Sequence"]
+    end
+
+    SG2["Continuous Batching"]
+
+    subgraph SG3["Serving Frameworks"]
+        N3_0["vLLM"]
+        N3_1["TGI"]
+        N3_2["TensorRT-LLM"]
+    end
+
+    SG4["GPU Memory Management"]
+
+    SG5["Cost Optimization"]
+
+    SG6["Small Language Models"]
+
+    SG7["MoE Offloading"]
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+    ROOT --> SG7
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## The Inference Optimization Stack
@@ -55,6 +77,8 @@ graph TB
 
     style A fill:#fff3e0
     style F fill:#e8f5e9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each layer of the stack addresses a different bottleneck:

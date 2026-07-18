@@ -24,6 +24,8 @@ graph LR
     Device --> Model["Build Model"]
     Model --> Train["Training Loop"]
     Train --> Eval["Evaluation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Tensor Creation

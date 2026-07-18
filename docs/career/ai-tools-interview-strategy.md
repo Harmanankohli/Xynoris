@@ -43,6 +43,8 @@ graph LR
     C --> D[Verify]
     D --> E[Extend]
     E --> F[Test Edge Cases]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 1. **Read problem** (2 min): Understand requirements, constraints, edge cases
@@ -75,6 +77,8 @@ graph TD
     C --> D[Testing]
     D --> E[Documentation]
     E --> F[Review & Polish]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **First 30 minutes — Architecture (this differentiates you):**

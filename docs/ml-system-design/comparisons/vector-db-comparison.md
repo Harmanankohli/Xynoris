@@ -69,7 +69,9 @@ Most teams don't need a vector database — below 100K vectors, brute-force NumP
         F -->|No| I[Qdrant]
         E -->|Yes| J[Pinecone]
         E -->|No| K[Milvus]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **When NOT to use a vector DB:**
     - <100K vectors — brute-force NumPy is faster

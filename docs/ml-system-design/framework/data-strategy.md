@@ -71,6 +71,8 @@ flowchart LR
 
     style F fill:#4A90D9,color:#fff
     style M fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Implicit vs. Explicit Signals
@@ -158,6 +160,8 @@ flowchart LR
     style E fill:#E8A838,color:#fff
     style F fill:#50B86C,color:#fff
     style G fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Weak Supervision with Snorkel
@@ -327,6 +331,8 @@ flowchart TD
     style D fill:#E8A838,color:#fff
     style F fill:#4A90D9,color:#fff
     style G fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Preference Data Quality

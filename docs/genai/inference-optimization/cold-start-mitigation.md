@@ -47,6 +47,8 @@ graph LR
     WarmPool -->|Replenish| AutoScaler
     AutoScaler -->|Start new| Loading[Loading Replica]
     Loading -->|Ready| WarmPool
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Preloading
@@ -70,6 +72,7 @@ Speculative loading predicts which model will be needed next and starts loading 
 The total cold start time breaks down as:
 
 $$T_{\text{cold}} = T_{\text{download}} + T_{\text{load}} + T_{\text{compile}} + T_{\text{warmup}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Component | Typical time | Mitigation |

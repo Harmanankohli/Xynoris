@@ -50,6 +50,8 @@ flowchart TD
     V -->|Fail| L[Learn New Skill]
     L --> S5[New Skill]
     S5 --> SkillLibrary
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -131,6 +133,7 @@ A skill library compounds over time. The value is in the connections — skills 
 The total number of tasks $T$ the agent can solve given a skill library $S$:
 
 $$T(S) = \sum_{k=1}^{|S|} \binom{|S|}{k} \cdot p_{\text{compose}}^k$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the agent can combine any subset of $k$ skills, and each combination succeeds with probability $p_{\text{compose}}^k$ (assuming independent skill success).
@@ -150,7 +153,8 @@ Read this as: the agent can combine any subset of $k$ skills, and each combinati
 
 The retrieval score for skill $s$ given task $t$:
 
-$$R(s, t) = \text{sim}(\text{emb}(s), \text{emb}(t)) \cdot \text{success\_rate}(s) \cdot \text{novelty\_bonus}(s)$$
+$$R(s, t) = \text{sim}(\text{emb}(s), \text{emb}(t)) \cdot \text{success rate}(s) \cdot \text{novelty bonus}(s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: retrieve skills that are relevant, reliable, and add information not already present.
@@ -158,8 +162,8 @@ Read this as: retrieve skills that are relevant, reliable, and add information n
 | Symbol | Meaning |
 |---|---|
 | $\text{sim}$ | Cosine similarity of embeddings |
-| $\text{success\_rate}(s)$ | Historical success fraction |
-| $\text{novelty\_bonus}(s)$ | Penalty for skills already retrieved in same session |
+| $\text{success rate}(s)$ | Historical success fraction |
+| $\text{novelty bonus}(s)$ | Penalty for skills already retrieved in same session |
 
 **Mini-example:** Skill A: sim=0.9, success=0.95, novelty=1.0 → score 0.855. Skill B: sim=0.85, success=0.6, novelty=1.5 → score 0.765. Skill A wins despite lower novelty because its success rate dominates.
 

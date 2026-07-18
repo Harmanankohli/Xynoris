@@ -63,6 +63,8 @@ graph TB
     style MCP fill:#e8f5e9
     style FW fill:#fff3e0
     style LLM fill:#fce4ec
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each layer has a clear responsibility:
@@ -108,6 +110,8 @@ graph LR
     LOGIC --> MCP_C2
     MCP_C1 -->|MCP| DB
     MCP_C2 -->|MCP| API
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** A department-level agent that handles all external requests. Simple boundary, clear ownership.
@@ -169,6 +173,8 @@ graph TD
     RA <-->|A2A| CA
     CA <-->|A2A| WA
     WA <-->|A2A| RA
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Cross-functional team of specialist agents that collaborate ad-hoc. No single owner.
@@ -237,6 +243,8 @@ graph TB
     TA --> TAMCP
     TB --> TBMCP
     EXT --> EXTMCP
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Enterprise platform where teams own their own agents. The supervisor orchestrates, specialists execute.
@@ -295,6 +303,8 @@ graph LR
     MS -->|Result| BC
     BC -->|Result| BS
     BS -->|A2A TaskResult| AA
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use:** Making legacy tool integrations accessible to an A2A-based ecosystem. Existing MCP servers get an A2A wrapper without rewriting.
@@ -412,6 +422,8 @@ graph TB
     TR --> PG
     OE --> REDIS
     RT1 --> S3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -700,18 +712,23 @@ class MCPBridge:
 ## Interview Angle
 
 **Q: Design a system where agents from different organizations collaborate on a task.**
+
 A: Use A2A for inter-org agent discovery and task delegation. Each org's agent uses MCP internally for its tools. A gateway agent per org handles external A2A requests. Unified OAuth with scoped tokens for auth. Distributed tracing with propagated trace IDs for observability.
 
 **Q: How do you trace a request that crosses MCP and A2A boundaries?**
+
 A: Assign a trace ID at the entry point. Propagate it in A2A message metadata and MCP request headers. Use OpenTelemetry to collect spans from both protocols. Link spans by trace ID in your observability dashboard.
 
 **Q: When would you expose a capability via MCP (as a tool) vs A2A (as an agent)?**
+
 A: MCP for direct tool access — when an agent needs to call a function (database query, API call, file operation). A2A for peer communication — when another agent needs to delegate a complex task that requires reasoning, multi-step execution, or its own tool access.
 
 **Q: Explain the agent interoperability stack — where does each protocol fit?**
+
 A: Four layers: LLM (reasoning) → MCP (tool access) → Framework (orchestration logic) → A2A (inter-agent communication). MCP connects agents to tools. A2A connects agents to agents. The framework handles the reasoning loop in between.
 
 **Q: How do you handle auth when an A2A agent delegates to another agent that uses MCP tools?**
+
 A: Unified OAuth provider issues scoped tokens that propagate through the delegation chain. Each hop gets a token with only the permissions it needs. This avoids credential sprawl and enables full audit trails.
 
 ---

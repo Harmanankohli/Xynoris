@@ -27,6 +27,8 @@ flowchart TD
     Merge -->|No| Remove{"Remove<br>Nth Node?"}
     Remove -->|Yes| TwoP["Fast/Slow with Dummy<br>Offset by n"]
     Remove -->|No| Op["Basic Operations<br>Pointer Manipulation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

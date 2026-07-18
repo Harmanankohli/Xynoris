@@ -26,6 +26,8 @@ flowchart TD
     Cmp -->|No| Skip["Skip"]
     Push --> Top["Heap[0] = kth Largest"]
     Skip --> Top
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Kth Largest Element in a Stream (Easy)

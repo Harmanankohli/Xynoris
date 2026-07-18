@@ -47,6 +47,8 @@ graph LR
 
     K[Trending Service] --> F
     L[User History] --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Prefix Matching with Trie
@@ -176,6 +178,8 @@ graph TD
     B --> D["Merge & Re-rank"]
     C --> D
     D --> E[Top 5-10 Suggestions]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Personalization Signal | Example | Impact |
@@ -233,6 +237,8 @@ graph LR
     C --> C2[Legal Filter<br/>DMCA, trademark]
     C2 --> D[Diversity Filter<br/>No 10 near-identical]
     D --> E[Safe Suggestions]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Filter | What It Catches | Method |

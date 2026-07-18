@@ -71,6 +71,8 @@ graph LR
     E --> F[Token Counting]
     F --> G[Cost Estimate]
     G --> H[Ready for Training]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -94,6 +96,8 @@ graph TB
         I -->|Success| J[Upload Checkpoint]
         I -->|Failure| K[Retry or Alert]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Resource pools:
@@ -191,6 +195,8 @@ graph TB
         E --> E5[Eval scores]
         E --> E6["Training cost: $47.20"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Every model artifact stores:
@@ -288,6 +294,8 @@ graph TB
     B1 --> C
     C --> A2
     C --> B2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - Separate S3 buckets per team with IAM policies
@@ -347,6 +355,8 @@ graph TB
     H --> M
     I --> H
     J --> M
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

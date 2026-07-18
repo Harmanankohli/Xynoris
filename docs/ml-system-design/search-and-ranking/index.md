@@ -69,6 +69,8 @@ graph LR
 
     V[Click Logs] --> W[Training Pipeline]
     W --> M
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Pipeline Stages

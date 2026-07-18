@@ -27,7 +27,9 @@ last_reviewed: 2026-07
         OD --> SD
         DL --> Gen[GenAI<br/>Week 4]
         SD --> Beh[Behavioral<br/>Week 4]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

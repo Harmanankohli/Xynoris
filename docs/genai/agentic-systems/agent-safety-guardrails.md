@@ -345,6 +345,8 @@ flowchart TD
     L4 --> OF
     L5 --> J
     L6 -.->|On escalation| A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each layer operates independently. If one fails, the others catch the problem.
@@ -354,39 +356,56 @@ Each layer operates independently. If one fails, the others catch the problem.
 ## Interview Angle
 
 **Q: How are agent guardrails different from LLM guardrails?**
+
 A: LLM guardrails constrain what the model *says* — content filters, topic restrictions, bias mitigation. Agent guardrails must also constrain what the agent *does* — tool calls, API requests, file operations, code execution. An agent can cause real-world damage (deleting files, sending emails, authorizing payments) that an LLM alone cannot.
 
 **Q: Walk me through your budget control system.**
+
 A: Track four metrics per session: token count, dollar cost, wall-clock time, and iteration count. Wrap every LLM call and tool call with a tracker that checks all four limits. If any limit is exceeded, raise BudgetExceeded — which triggers graceful shutdown: save state, revoke credentials, alert the operator.
 
 **Q: How do you implement least-privilege permissions for an agent?**
+
 A: Level 1: Tool-level — which tools the agent can call. Level 2: Action-level — within a tool, what operations (read, write, delete, execute). Level 3: Scope-level — which specific resources (directories, tables, endpoints). Escalation requires human approval. Configure permissions per agent role, not per agent instance.
 
 **Q: What's your approach to code execution safety?**
+
 A: Never execute generated code on the host. Always use a sandbox — Docker container with no network access, memory limits, read-only filesystem, and a strict timeout. For higher-security environments, use gVisor or Firecracker micro-VMs. Log every execution attempt regardless of success or failure.
 
 **Q: How do you handle rollback when an agent takes a bad action?**
+
 A: Action journaling with before/after state snapshots. Every write operation records the state before modification. If rollback is needed, replay the snapshots in reverse order. For destructive operations (deletes), require human approval before execution — prevention is cheaper than recovery.
 
 **Q: What's the dead man's switch pattern?**
+
 A: The agent sends a periodic heartbeat to a monitor service. If the heartbeat stops (agent crashes, enters infinite loop, network partition), the monitor triggers recovery: terminate the agent process, revoke temporary credentials, log the event, alert the on-call engineer. This catches failures the agent itself can't report.
 
 **Q: How do you prevent prompt injection in agent outputs?**
+
 A: Two layers. First, input filtering — detect injection attempts before they reach the agent. Second, output filtering — scan the agent's output for instructions that modify system behavior, requests for credential escalation, or commands that should not be in the output. The output filter is the last defense — never skip it.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **How do you test guardrails?** — Red-team the agent. Write test cases for every guardrail: exceed budget, call unknown tool, request unauthorized action, inject prompt, attempt SSRF. Automate these as integration tests.
+1. **How do you test guardrails?**
 
-2. **What's the most common guardrail failure?** — Misconfigured permissions. An agent gets read-write when it should only have read. Audit permissions regularly.
+   Red-team the agent. Write test cases for every guardrail: exceed budget, call unknown tool, request unauthorized action, inject prompt, attempt SSRF. Automate these as integration tests.
 
-3. **How do guardrails affect latency?** — Each check adds milliseconds. Budget checks are fast (<1ms). Sandboxing adds seconds. For low-latency applications, cache permission decisions and use lighter sandboxing.
+2. **What's the most common guardrail failure?**
 
-4. **Can guardrails be bypassed?** — Yes, if they're implemented in-process with the agent. A compromised agent can disable its own guardrails. Guardrails should run in a separate process or service that the agent cannot modify.
+   Misconfigured permissions. An agent gets read-write when it should only have read. Audit permissions regularly.
 
-5. **What's the cost of guardrails?** — Development cost is significant (permission systems, sandboxing, journaling). Runtime cost is moderate — sandboxing adds compute overhead, journaling adds storage. Skip guardrails at your own risk.
+3. **How do guardrails affect latency?**
+
+   Each check adds milliseconds. Budget checks are fast (<1ms). Sandboxing adds seconds. For low-latency applications, cache permission decisions and use lighter sandboxing.
+
+4. **Can guardrails be bypassed?**
+
+   Yes, if they're implemented in-process with the agent. A compromised agent can disable its own guardrails. Guardrails should run in a separate process or service that the agent cannot modify.
+
+5. **What's the cost of guardrails?**
+
+   Development cost is significant (permission systems, sandboxing, journaling). Runtime cost is moderate — sandboxing adds compute overhead, journaling adds storage. Skip guardrails at your own risk.
 
 ---
 

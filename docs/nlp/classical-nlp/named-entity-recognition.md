@@ -13,7 +13,7 @@ The task of identifying and classifying named entities in text — people, organ
 
 ## TL;DR
 
-NER is a sequence labeling task: given a sequence of tokens, assign each token a label indicating whether it's part of a named entity and what type of entity it is. Classical approaches use BIO tagging with CRFs or HMMs. Modern approaches use BiLSTM-CRF or fine-tuned transformers (BERT, SpaCy). The BIO scheme marks the Beginning, Inside, and Outside of entity spans. Evaluation uses entity-level F1 (exact match of span boundaries and type).
+**NER (Named Entity Recognition)** identifies and classifies specific named things in text — people, companies, locations, dates, etc. Given "Apple CEO Tim Cook announced it in Cupertino," NER labels "Apple" as an organization, "Tim Cook" as a person, and "Cupertino" as a location. The main challenge: the same word can mean different things ("Apple" the company vs. "apple" the fruit), and entity names can span multiple words ("New York City" is one location, not three separate words). Classical approaches used rule-based systems and statistical models. Modern approaches fine-tune BERT or similar transformers on labeled examples, achieving near-human accuracy. Evaluation measures whether the model correctly identifies both the exact text span and the type of each entity.
 
 ## Intuition
 
@@ -24,6 +24,8 @@ graph LR
     A["Barack Obama visited New York"] --> B["B-PER I-PER O B-LOC I-LOC"]
     B --> C["Entity 1: Barack Obama (PER)"]
     B --> D["Entity 2: New York (LOC)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -54,6 +56,7 @@ The pipeline:
 2. Train a CRF that models the conditional probability of the label sequence given the feature sequence:
 
 $$P(\mathbf{y} | \mathbf{x}) = \frac{1}{Z(\mathbf{x})} \exp\left(\sum_{t=1}^{T} \sum_k \lambda_k f_k(y_{t-1}, y_t, \mathbf{x}, t)\right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $f_k$: feature functions (e.g., "current word is capitalized AND label is B-PER")
@@ -76,6 +79,7 @@ The CRF models label transitions explicitly — it can learn that B-PER should n
 The emission score for token $t$ with label $y_t$:
 
 $$E_{t, y_t} = W \cdot h_t + b_{y_t}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -84,6 +88,7 @@ $$E_{t, y_t} = W \cdot h_t + b_{y_t}$$
 The CRF score for the entire sequence:
 
 $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} \left( E_{t, y_t} + A_{y_{t-1}, y_t} \right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $A_{y_{t-1}, y_t}$ is the transition score from label $y_{t-1}$ to $y_t$ (learned matrix).
@@ -91,6 +96,7 @@ where $A_{y_{t-1}, y_t}$ is the transition score from label $y_{t-1}$ to $y_t$ (
 **Training objective (negative log-likelihood):**
 
 $$\mathcal{L} = -\log P(\mathbf{y} | \mathbf{x}) = -\text{score}(\mathbf{x}, \mathbf{y}) + \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -107,6 +113,7 @@ Fine-tune a pre-trained model (BERT, RoBERTa) with a token classification head:
 3. Add a linear layer + softmax to predict BIO tags
 
 $$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -124,6 +131,7 @@ $$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
 This score combines how well each token matches its predicted label (emissions) with how likely the label sequence is (transitions), rewarding globally consistent label sequences.
 
 $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} E_{t, y_t} + \sum_{t=1}^{T} A_{y_{t-1}, y_t}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -138,6 +146,7 @@ The emission term scores individual token-label matches, while the transition te
 This is the log-probability of the true label sequence, computed as the score of the true sequence minus the log of all possible sequences' scores (the partition function).
 
 $$\log P(\mathbf{y} | \mathbf{x}) = \text{score}(\mathbf{x}, \mathbf{y}) - \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Maximizing this objective during training pushes up the score of correct label sequences while suppressing all alternative sequences.
@@ -147,6 +156,7 @@ Maximizing this objective during training pushes up the score of correct label s
 Viterbi decoding finds the single highest-scoring label sequence, using dynamic programming to avoid enumerating all exponential possibilities.
 
 $$\mathbf{y}^* = \arg\max_{\mathbf{y}} \text{score}(\mathbf{x}, \mathbf{y})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length and $L$ is the number of labels — the algorithm efficiently prunes low-probability paths while constructing the optimal sequence.
@@ -156,16 +166,19 @@ Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length
 Precision measures what fraction of predicted entities are correct, while recall measures what fraction of gold entities the model found.
 
 $$\text{Precision} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{predicted entities}|}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Recall measures the fraction of gold entities that the model found.
 
 $$\text{Recall} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{gold entities}|}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The F1 score is the harmonic mean of precision and recall.
 
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 An entity is correct only if both the span boundaries and the entity type match exactly — token-level accuracy is misleading because it gives partial credit for partially correct spans.

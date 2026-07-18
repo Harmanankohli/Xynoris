@@ -41,6 +41,8 @@ flowchart LR
     TE --> TV[text embedding]
     IV --> C[Contrastive Loss\nInfoNCE]
     TV --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Zero-shot classification**: Encode the image once. Encode each class label as "a photo of a {class}". Pick the class whose text embedding is closest to the image embedding.
@@ -50,6 +52,7 @@ flowchart LR
 CLIP uses softmax over the batch for normalization — this requires large batches (32K+) and global all-gather communication across GPUs. SigLIP replaces the InfoNCE loss with a **sigmoid loss** that treats each image-text pair independently:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i,j} \log \sigma\left(y_{ij} \cdot (\mathbf{v}_i \cdot \mathbf{t}_j / \tau - b)\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $y_{ij} = 1$ for matched pairs and $-1$ for unmatched, $\tau$ is temperature, $b$ is bias. This removes the need for global batch normalization, enabling better scaling to larger batch sizes and models.
@@ -65,6 +68,8 @@ flowchart LR
     P --> LLM[Frozen\nVicuna/LLaMA]
     T["User: Describe this image"] --> LLM
     LLM --> O["Assistant: A cat sitting on a windowsill..."]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Two-stage training**:
@@ -90,6 +95,7 @@ flowchart LR
 **CLIP InfoNCE loss** over a batch of $N$ image-text pairs:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{v}_i, \mathbf{t}_i) / \tau)}{\sum_{j=1}^{N} \exp(\text{sim}(\mathbf{v}_i, \mathbf{t}_j) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embeddings are L2-normalized, dot product equals cosine similarity) and $\tau$ is a learned temperature parameter.
@@ -100,6 +106,7 @@ where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embe
 **Zero-shot classification probability**:
 
 $$P(y = c \mid \mathbf{v}) = \frac{\exp(\text{sim}(\mathbf{v}, \mathbf{t}_c) / \tau)}{\sum_{k=1}^{C} \exp(\text{sim}(\mathbf{v}, \mathbf{t}_k) / \tau)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Zero-shot classification selects the class whose text description best matches the image embedding.

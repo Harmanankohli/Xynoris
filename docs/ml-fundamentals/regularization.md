@@ -17,11 +17,13 @@ flowchart LR
     Overfit --> L2["L2 Ridge<br/>Shrinkage"]
     Overfit --> Drop["Dropout<br/>NN only"]
     Overfit --> Early["Early Stopping"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
 
-L1 regularization (Lasso) forces some weights to exactly zero, L2 (Ridge) shrinks all weights toward zero but never eliminates them. Both trade a controlled increase in bias for a larger reduction in variance — the core mechanism for improving generalization. Elastic Net combines both strategies, handling cases L1 alone struggles with.
+When a model memorizes the training data instead of learning general patterns, it fails on new examples — this is called **overfitting**. Regularization is the fix: it adds a small penalty to the training process that discourages the model from making any single feature too important. **L1 (Lasso)** penalty is aggressive — it zeroes out features that do not matter (useful when you want to know *which* features to ignore). **L2 (Ridge)** penalty is gentler — it shrinks all feature weights but keeps them all active. **Elastic Net** is a mixture of both.
 
 ## Intuition
 
@@ -36,11 +38,13 @@ Mathematically, regularization tells the optimizer: "Minimize the training error
 Standard empirical risk minimization minimizes only the training loss:
 
 $$\min_w L(w) = \frac{1}{n} \sum_{i=1}^{n} \ell(y_i, f(x_i; w))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Regularization adds a penalty term $\Omega(w)$:
 
 $$\min_w L(w) + \lambda \Omega(w)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -53,11 +57,13 @@ The hyperparameter $\lambda$ controls the strength of the penalty. Higher $\lamb
 Penalizes the sum of squared weights:
 
 $$\Omega(w) = \|w\|_2^2 = \sum_{j=1}^{d} w_j^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For linear regression, the Ridge objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -76,11 +82,13 @@ $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
 Penalizes the sum of absolute weights:
 
 $$\Omega(w) = \|w\|_1 = \sum_{j=1}^{d} |w_j|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For linear regression, the Lasso objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -98,6 +106,7 @@ $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_1$$
 Combines L1 and L2:
 
 $$\Omega(w) = \alpha \|w\|_1 + (1 - \alpha) \|w\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -123,6 +132,7 @@ For neural networks, dropout randomly sets a fraction $p$ of activations to zero
 **Ridge (L2) closed-form solution**:
 
 $$\hat{w}_{\text{ridge}} = (X^TX + \lambda I)^{-1}X^Ty$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where:
@@ -134,6 +144,7 @@ Where:
 **Elastic Net objective**:
 
 $$\min_w \frac{1}{2n}\|Xw - y\|_2^2 + \lambda \left(\alpha \|w\|_1 + \frac{1-\alpha}{2}\|w\|_2^2\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where:
@@ -143,6 +154,7 @@ Where:
 **Lasso subgradient condition** (for coordinate $j$):
 
 $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\text{OLS}}) \max(|\hat{w}_j^{\text{OLS}}| - \lambda, 0)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -259,10 +271,18 @@ print(f"Lasso non-zero weights: {np.sum(np.abs(lasso.weights) > 1e-6)}")
 
 ## Common Follow-Up Questions
 
-1. **Why must you standardize features before regularization?** — Without standardization, features with larger scales get penalized more, which is arbitrary. Regularization should treat all features equally.
-2. **How do you choose $\lambda$?** — Cross-validation. Try a log-spaced grid (e.g., $10^{-4}$ to $10^{4}$) and pick the value with best validation performance.
-3. **What about L0 regularization?** — L0 penalizes the count of nonzero weights, directly enforcing sparsity. But it's NP-hard to optimize, so L1 is used as a convex surrogate.
-4. **Does regularization apply to neural networks?** — Yes. Weight decay is L2 regularization on network weights. Dropout is a separate regularization technique specific to deep learning.
+1. **Why must you standardize features before regularization?**
+
+   Without standardization, features with larger scales get penalized more, which is arbitrary. Regularization should treat all features equally.
+2. **How do you choose $\lambda$?**
+
+   Cross-validation. Try a log-spaced grid (e.g., $10^{-4}$ to $10^{4}$) and pick the value with best validation performance.
+3. **What about L0 regularization?**
+
+   L0 penalizes the count of nonzero weights, directly enforcing sparsity. But it's NP-hard to optimize, so L1 is used as a convex surrogate.
+4. **Does regularization apply to neural networks?**
+
+   Yes. Weight decay is L2 regularization on network weights. Dropout is a separate regularization technique specific to deep learning.
 
 ## Common Mistakes & Misconceptions
 

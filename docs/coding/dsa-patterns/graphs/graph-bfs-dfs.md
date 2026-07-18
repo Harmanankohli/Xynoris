@@ -26,6 +26,8 @@ flowchart TD
     BFS --> Visited["Track Visited Set"]
     DFS --> Visited
     Visited --> Map["Clone via Hash Map"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 6. Clone Graph (Medium)

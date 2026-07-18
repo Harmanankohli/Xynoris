@@ -71,6 +71,8 @@ graph TB
         R --> T[Value Model Update]
         Q --> U[Pacing Controller Update]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -232,6 +234,8 @@ graph LR
     C --> D[Fit Distribution]
     D --> E[Optimal Shading Factor]
     E --> F[Shaded Bid = True Value x Factor]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Use historical auction outcomes to estimate the distribution of competing bids. The shading factor typically ranges from 0.5 to 0.9 depending on competition.
@@ -353,6 +357,8 @@ graph LR
     end
     D --> F
     I[Spend Feedback] --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

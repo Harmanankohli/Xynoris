@@ -58,6 +58,8 @@ graph TD
 
     O[Brand Voice<br/>Fine-tuned Model] --> D
     P[Style Guide<br/>Embeddings] --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

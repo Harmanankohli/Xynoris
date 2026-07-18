@@ -62,6 +62,8 @@ flowchart TD
 
     style E fill:#f9f,stroke:#333
     style J fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -131,6 +133,8 @@ flowchart LR
     D --> E
     E --> F[Warehouse Assignment]
     F --> G[Rebalancing Triggers]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

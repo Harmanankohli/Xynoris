@@ -110,6 +110,8 @@ flowchart TD
     G --> ST
     G --> MT
     G --> LT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Memory Tier | Storage | Duration | Contents | Retrieval Method |
@@ -123,6 +125,7 @@ flowchart TD
 Keep the last $n$ turns of raw conversation. Simple to implement, consumes context window tokens.
 
 $$C_t = \{(u_{t-n}, a_{t-n}), \ldots, (u_{t-1}, a_{t-1})\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $u_i$ is user utterance at turn $i$, $a_i$ is assistant response. Pass $C_t$ into the query rewriter and generation prompt.
@@ -181,6 +184,8 @@ flowchart LR
     R --> G[Generate]
     H --> G
     G --> A[Answer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Pros: Simple, minimal changes to existing RAG pipeline. Cons: No memory retrieval, limited personalization.
@@ -200,6 +205,8 @@ flowchart LR
     Merge --> G[Generate]
     H --> G
     G --> A[Answer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Pros: Full personalization, memory-aware. Cons: More moving parts, twice the retrieval latency.

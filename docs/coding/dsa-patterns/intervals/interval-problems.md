@@ -23,6 +23,8 @@ flowchart TD
     Before --> Merge["Merge Overlapping"]
     Merge --> After["Add Non-Overlapping After"]
     After --> Result["Return Merged"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Insert Interval (Medium)

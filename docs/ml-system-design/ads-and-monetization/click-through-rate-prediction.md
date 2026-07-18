@@ -73,6 +73,8 @@ graph TB
         S --> A
         S --> B
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -188,6 +190,8 @@ graph LR
     B --> H[Combine]
     G --> H
     H --> I[Sigmoid Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **Wide**: Linear model for memorization of frequent co-occurrences
@@ -214,6 +218,8 @@ graph TB
     end
     E --> I[Final Sigmoid]
     H --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 FM component captures 2nd-order interactions; DNN captures higher-order interactions.
@@ -239,6 +245,8 @@ graph LR
     B --> D[Weighted User Representation]
     D --> E[DNN]
     E --> F[CTR Prediction]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key insight: Not all historical behaviors are equally relevant. DIN computes attention weights between the candidate ad and each historical behavior.
@@ -397,6 +405,8 @@ graph LR
     C --> H[Model Cache]
     D --> H
     E --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key design choices:

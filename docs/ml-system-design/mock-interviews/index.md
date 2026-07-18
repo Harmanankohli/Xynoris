@@ -110,6 +110,8 @@ flowchart LR
     style F fill:#1ABC9C,color:#fff
     style G fill:#E67E22,color:#fff
     style H fill:#34495E,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Top 10 Interview Tips
@@ -193,6 +195,8 @@ flowchart TB
     style E fill:#e74c3c,color:#fff
     style F fill:#e74c3c,color:#fff
     style G fill:#e74c3c,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why this order**:

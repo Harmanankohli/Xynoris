@@ -31,6 +31,8 @@ flowchart TD
     MinSt -->|Yes| Aux["Auxiliary Min Stack"]
     Mono -->|Yes| MonoSt["Monotonic Stack<br>O(n) Deferred Decision"]
     Hist -->|Yes| MonoInc["Monotonic Increasing<br>Compute Width/Height"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

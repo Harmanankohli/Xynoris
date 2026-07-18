@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Test-Time Training (TTT) updates model weights during inference to adapt to a specific input, unlike test-time compute which just generates more tokens. This turns the model from a static knowledge base into a dynamic system that specializes on the fly. The specialization-after-generalization hypothesis suggests base models generalize broadly, then TTT adapts without catastrophic forgetting. Architectures like TTT-Linear, TTT-MLP (Sun et al., 2024), and TTT-E2E replace attention layers with gradient-update layers, achieving linear complexity in sequence length. The key trade-off: TTT compresses context into weights (lossy but O(n)) rather than storing all tokens in a KV cache (exact but O(n\u00b2)).
+**Test-Time Training (TTT)** is an experimental approach where a model briefly updates its own weights while responding to a specific input \u2014 instead of just thinking longer (which keeps the weights frozen). Normal inference: the model reads your question and generates an answer using fixed, pre-trained weights. TTT: before answering, the model spends a few gradient update steps "studying" your specific input, tweaking its weights, then answers with those temporarily-adapted weights. The potential upside: the model specializes to your exact context. The downside: it's slower and you risk damaging the general knowledge the model already has. Standard attention stores all past context in a growing memory buffer; TTT-style architectures instead compress past context into the weights, which uses constant memory but some information is lost in the compression.
 
 ## Intuition
 
@@ -44,6 +44,7 @@ Standard inference: $y = f_\theta(x)$ — frozen weights, one forward pass.
 Test-time training updates the parameters before the final prediction:
 
 $$y = f_{\theta'}(x), \quad \theta' = \theta - \eta \nabla \mathcal{L}_\text{self}(\hat{x}; \theta)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\mathcal{L}_\text{self}$ is a self-supervised loss computed on the test input itself. The model generates a learning signal from the input without requiring labels.
@@ -104,6 +105,8 @@ graph TD
 
     style A4 fill:#ff6b6b,color:#fff
     style B2 fill:#4ecdc4,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The TTT layer has its own internal weights $W$ that serve as a "learned representation" of the context. For each input token $x_t$:
@@ -150,6 +153,7 @@ There's a surprising connection: TTT with a specific choice of inner model and l
 Given an inner linear model $W$, the update rule $W \leftarrow W - \eta \nabla \|x_t - W k_t\|^2$ produces outputs that are a linear function of the inputs. The "key" $k_t$ and "query" $q_t$ emerge naturally from the gradient update structure. In the limit where the learning rate goes to zero (continuous-time gradient flow), TTT-Linear produces exactly the same output as linear attention:
 
 $$y = \frac{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T v_t}{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\phi$ is the feature map of linear attention. This means TTT layers aren't just *like* linear attention — they *are* linear attention with a specific feature map, seen through the lens of gradient descent.
@@ -174,6 +178,7 @@ The trade-off is clear: attention is better at *verbatim recall* (finding the ex
 **Standard TTT update:**
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_{\theta_t} \mathcal{L}_\text{self}(x_t; \theta_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -193,6 +198,7 @@ The model processes input $x_t$, computes a self-supervised loss, and takes a gr
 **TTT-Linear inner update:**
 
 $$W_{t+1} = W_t - \eta \nabla_{W_t} \|x_t - W_t x_t\|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -203,6 +209,7 @@ For the linear variant, the loss is simply the reconstruction error of the input
 **Connection to linear attention:**
 
 $$\text{LinearAttn}(Q, K, V) \approx \phi(Q)(\phi(K)^T V)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

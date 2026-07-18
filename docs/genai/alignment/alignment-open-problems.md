@@ -48,6 +48,8 @@ graph TD
 
     E --> E1[Inverse RL]
     E --> E2[Value pluralism]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Goal specification:** We can't write down what we actually want (outer alignment). The model might learn different goals than intended from the training signal (inner alignment). The reward function is always an approximation of human intent.

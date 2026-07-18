@@ -121,6 +121,8 @@ graph TD
         PM --> W2[Window Attention Layer 2]
         W2 --> O2["Multi-scale feature pyramid"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```mermaid
@@ -137,6 +139,8 @@ graph LR
         NL --> H2[Higher accuracy ceiling at large scale]
         NTE --> H2
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Interview Angle

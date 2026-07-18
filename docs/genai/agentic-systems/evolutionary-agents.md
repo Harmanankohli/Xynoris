@@ -56,6 +56,8 @@ flowchart TD
     Variation --> NextGen
     NextGen --> Evaluation
     Evaluation -->|"converged or budget exhausted"| DONE["Best Agent"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -83,6 +85,8 @@ flowchart LR
     end
 
     Genome --> Expression
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why evolution instead of RL for strategy discovery?** RL requires a differentiable reward signal and many samples to learn value functions. Evolutionary methods work with sparse, non-differentiable rewards — exactly what you get from agent task completion. The cost: evolution samples blindly, so it needs more total evaluations than RL when the reward is smooth.
@@ -107,6 +111,8 @@ flowchart TD
     SEL2 --> RECOMBINE
     RECOMBINE -->|"next generation"| LLM
     RECOMBINE -->|"converged"| BEST["Best Code"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key insight**: The LLM acts as both the generator and the crossover operator. Instead of random mutations, the LLM uses few-shot examples from top candidates to generate improved versions. This hybrid approach combines the diversity of evolution with the syntactic intelligence of LLMs.
@@ -410,21 +416,27 @@ print(f"Best strategy: search_thresh={best_strategy.search_expansion_threshold:.
 ## Interview Angle
 
 **Q: When would you use evolutionary optimization over RL for agent optimization?**
+
 A: Evolution works when the reward is sparse, non-differentiable, or expensive to compute — typical for agent tasks where you only know success/failure at the end. RL needs dense, differentiable rewards. Evolution also handles discrete search spaces (tool sets, prompt structures) naturally. The cost: evolution requires more total evaluations and doesn't exploit gradient information.
 
 **Q: What is the key failure mode of evolutionary agent optimization?**
+
 A: Fitness hacking — agents evolve to maximize the fitness function without learning the intended behavior. Example: an agent learns to recognize specific test cases instead of learning a general solution. Mitigate with held-out test sets, adversarial generation, and diversity rewards.
 
 **Q: How do you balance exploration and exploitation in evolutionary agents?**
+
 A: Exploration comes from mutation rate (higher = more exploration) and novelty search (reward behavioral diversity). Exploitation comes from elite preservation (keep top performers) and truncation selection. The balance depends on the fitness landscape: smooth landscapes need less exploration; rugged landscapes need more mutation and diversity preservation.
 
 **Q: How does Darwin Gödel differ from standard genetic programming?**
+
 A: Standard GP uses random mutation and crossover on code trees. Darwin Gödel uses the LLM as a mutation/crossover operator — the LLM generates new code candidates based on few-shot examples from top performers. The LLM's syntactic and semantic knowledge produces higher-quality offspring than random tree operations.
 
 **Q: What makes a good fitness function for evolutionary agents?**
+
 A: Four properties: (1) discriminative — separates good from bad agents reliably; (2) efficient — cheap to compute across many evaluations; (3) resistant to hacking — cannot be gamed by memorizing test cases; (4) aligned with the true objective — optimizing fitness actually produces the behavior you want. Multi-objective fitness (task completion + efficiency + robustness) is more resistant to hacking than single-objective.
 
 **Q: How do you prevent premature convergence in the evolutionary population?**
+
 A: Four techniques: (1) novel search — reward behavioral novelty, not just fitness; (2) fitness sharing — reduce fitness of agents similar to others; (3) island model — run separate populations that occasionally migrate; (4) adaptive mutation — increase mutation rate when diversity drops below a threshold.
 
 ---

@@ -14,7 +14,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Transfer learning works because neural networks learn features hierarchically: early layers capture general patterns (edges, textures, syntactic rules) that transfer across tasks, while later layers learn task-specific patterns that don't. How much transfer helps depends on task similarity, target data size, and domain alignment. When the source and target domains are too different, you get **negative transfer** — the pre-trained features actively hurt performance. **Domain adaptation** (covariate shift correction, domain-adversarial training) bridges distribution gaps. The entire foundation model pipeline — pre-training, prompting, fine-tuning — is a spectrum of transfer learning strategies, each trading off expressivity against forgetting and compute.
+Transfer learning works because early layers of a neural network learn general-purpose patterns (detecting edges, recognizing common words, identifying shapes) that are useful across many different tasks. Later layers learn narrower, task-specific patterns. When you transfer a pretrained model, you're reusing the general-purpose part and only retraining the task-specific part — which is much faster and requires far less data. **Negative transfer** happens when the pre-trained features actually hurt: if you pretrain a model on English text and try to transfer it to medical imaging, the features it learned are so different that starting from scratch would be better. **Domain adaptation** is the toolkit for bridging these gaps: techniques that help the model unlearn domain-specific habits while keeping general knowledge. The modern foundation model pipeline — pretrain on everything, then fine-tune on your specific task — is the ultimate application of this idea.
 
 ## Intuition
 
@@ -112,6 +112,7 @@ Domain adaptation techniques explicitly address the distribution mismatch betwee
 ### Covariate Shift
 
 $$P_{\text{source}}(X) \neq P_{\text{target}}(X), \quad P(Y|X) \text{ is shared}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -122,7 +123,9 @@ The input distribution differs but the mapping from input to label is the same. 
 **Correction strategies**:
 
 1. **Importance weighting**: Weight source samples by the density ratio:
-   $$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
+
+$$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -131,7 +134,9 @@ The input distribution differs but the mapping from input to label is the same. 
    Train with weighted loss: $\mathcal{L} = \frac{1}{n} \sum_i w(x_i) \ell(f(x_i), y_i)$
 
 2. **Feature alignment**: Project source and target into a common feature space where distributions match. CORAL (CORrelation ALignment) aligns second-order statistics:
-   $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta(X_{\text{target}})) \|_F^2$$
+
+$$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta(X_{\text{target}})) \|_F^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -142,6 +147,7 @@ The input distribution differs but the mapping from input to label is the same. 
 ### Label Shift
 
 $$P_{\text{source}}(Y) \neq P_{\text{target}}(Y), \quad P(X|Y) \text{ is shared}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -154,7 +160,9 @@ Class proportions change but class-conditional distributions stay the same. Trai
 1. Train a classifier on source data
 2. Get predictions on unlabeled target data
 3. Estimate target label proportions as:
-   $$\hat{P}_{\text{target}}(Y) = C^{-1} \cdot \hat{P}_{\text{target}}(\hat{Y})$$
+
+$$\hat{P}_{\text{target}}(Y) = C^{-1} \cdot \hat{P}_{\text{target}}(\hat{Y})$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -176,6 +184,8 @@ flowchart LR
     D --> L_d[Domain Loss<br/>maximize this!]
     P --> L_y[Label Loss<br/>minimize this]
     L_d -.->|gradient reversal| F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **How it works**:
@@ -188,6 +198,7 @@ flowchart LR
 The full objective:
 
 $$\mathcal{L} = \frac{1}{n} \sum_{i=1}^n \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_{i=1}^n \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -238,7 +249,9 @@ Each stage can use a different point on the continuum. Pre-training is pure tran
 ## Key Equations
 
 **Feature extraction** (frozen backbone):
+
 $$f_{\text{target}}(x) = g_\phi(h_{\theta^*}(x))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -247,14 +260,18 @@ $$f_{\text{target}}(x) = g_\phi(h_{\theta^*}(x))$$
 where $\theta^*$ is frozen, $\phi$ is learned.
 
 **Fine-tuning** (all parameters):
+
 $$\theta, \phi = \arg\min_{\theta, \phi} \mathcal{L}_{\text{target}}(g_\phi(h_\theta(x)), y)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Here both **θ** (backbone) and **φ** (head) are learned jointly. The notation **arg min_{θ,φ}** means "find the values of θ and φ that minimize the target task loss." **ℒ_target(g_φ(h_θ(x)), y)** is the loss on the target dataset, measuring how wrong the predictions are. Unlike feature extraction, gradients flow all the way back through **h_θ**, allowing the backbone to adapt to the new task — at the risk of forgetting general features.
 
 **Negative transfer detection**:
+
 $$\Delta_{\text{transfer}} = \text{Acc}_{\text{transfer}} - \text{Acc}_{\text{scratch}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -263,21 +280,27 @@ $$\Delta_{\text{transfer}} = \text{Acc}_{\text{transfer}} - \text{Acc}_{\text{sc
 $\Delta_{\text{transfer}} < 0$ → negative transfer.
 
 **DANN objective**:
+
 $$\min_{G_f, G_y} \max_{G_d} \frac{1}{n} \sum_i \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_i \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     DANN trains three networks simultaneously in a minimax game. **G_f** is the shared feature extractor; **G_y** is the task classifier; **G_d** is the domain discriminator. The first term **ℒ_y(G_y(G_f(x_i)), y_i)** is the standard classification loss — **G_f** and **G_y** minimize it to classify correctly. The second term **λ · ℒ_d(G_d(G_f(x_i)), d_i)** measures how well **G_d** can tell source (**d_i = 0**) from target (**d_i = 1**) domains from the features. The **max** over **G_d** and **min** over **G_f** means: **G_f** is trained to *fool* the domain discriminator (subtract this loss), while **G_d** tries to distinguish domains. At equilibrium, **G_f** produces domain-invariant features.
 
 **Importance weighting for covariate shift**:
+
 $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{source}}(x_i)} \ell(f_\theta(x_i), y_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     When training data (source) and test data (target) have different input distributions **P_source(x)** vs **P_target(x)**, the standard ERM objective is biased. Reweighting each training example by **P_target(x_i) / P_source(x_i)** (the importance weight) corrects this bias: examples that are rare in the source but common in the target get upweighted, and source-heavy examples get downweighted. **ℓ(f_θ(x_i), y_i)** is the per-example loss. The optimal **θ*** minimizes this reweighted sum, achieving the same solution as if you had trained on target-distribution data.
 
 **Fisher information for parameter importance** (used in EWC, also relevant to transfer):
+
 $$F_i = \mathbb{E}_{x \sim \mathcal{D}_{\text{source}}} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

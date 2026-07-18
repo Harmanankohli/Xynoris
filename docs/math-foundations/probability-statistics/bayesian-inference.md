@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Bayesian methods give you principled uncertainty quantification that frequentist methods struggle to match. Rather than producing a single point estimate, they treat model parameters as random variables — data updates their distributions via Bayes' theorem. Conjugate priors yield closed-form updates. When closed forms aren't available, Markov chain Monte Carlo (MCMC) — Metropolis-Hastings, Gibbs — provides asymptotically exact samples, and variational inference offers a fast alternative by turning inference into optimization. The evidence lower bound (ELBO) connects it all the way to deep learning through the variational autoencoder (VAE).
+Standard ML finds a single "best" parameter value and uses it for all predictions. **Bayesian inference** is different: instead of one answer, it keeps a full distribution of possible answers and their likelihoods. Before seeing any data, you express your initial beliefs (the **prior**). After seeing data, you update those beliefs using Bayes' theorem to get the **posterior** — how likely each parameter value is, given everything you have observed. This gives you automatic uncertainty estimates: when the data is limited, predictions come with wide uncertainty bands; when data is abundant, the uncertainty collapses to a tight range. The main challenge is that computing the posterior is mathematically hard for complex models — which is why approximate methods (MCMC sampling, variational inference) are needed in practice.
 
 ## Foundational Intuition & Formal Theory
 
@@ -165,14 +165,16 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     Bayes' theorem tells you how to update a belief when new data arrives. The posterior (what you believe after seeing the data) equals the likelihood (how probable the data is under your hypothesis) times the prior (what you believed before), divided by the marginal likelihood:
 
     $$\underbrace{p(\theta \mid \mathcal{D})}_{\text{posterior}} = \frac{\overbrace{p(\mathcal{D} \mid \theta)}^{\text{likelihood}} \cdot \overbrace{p(\theta)}^{\text{prior}}}{\underbrace{p(\mathcal{D})}_{\text{marginal likelihood}}}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The posterior is your updated belief — it captures everything you know about the parameters after seeing the data.
 
     The **marginal likelihood** (evidence) normalizes the posterior so it integrates to one. It averages the likelihood over all possible parameter values, weighted by the prior:
 
     $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This integral is typically intractable. It's the central computational challenge of Bayesian inference — each new parameter adds another dimension to the integration, which is why we need approximations like MCMC and variational inference.
 
@@ -190,7 +192,8 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     The likelihood describes how probable the data is for a given success probability $p$:
 
     $$p(\mathcal{D} \mid p) = \binom{n}{k} p^k (1-p)^{n-k}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This gives the probability of seeing exactly $k$ heads in $n$ coin flips if the true probability of heads is $p$.
 
@@ -199,19 +202,22 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     Multiply the likelihood by the Beta prior, and the result stays a Beta — just with updated parameters:
 
     $$p(p \mid \mathcal{D}) \propto p^k(1-p)^{n-k} \cdot p^{\alpha-1}(1-p)^{\beta-1} = p^{\alpha+k-1}(1-p)^{\beta+n-k-1}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This is the unnormalized posterior. The normalizing constant is the Beta function, and the normalized result is elegantly simple:
 
     $$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Operationally, you just add successes to $\alpha$ and failures to $\beta$. Suppose your prior is Beta(2, 2) (weakly believing the coin is fair). After 3 heads in 5 flips, the posterior is Beta(5, 4). The posterior mean is 5/9 ≈ 0.56, between the prior mean of 0.5 and the MLE of 0.6.
 
     The posterior mean is a weighted average of prior mean and MLE:
 
     $$\mathbb{E}[p \mid \mathcal{D}] = \frac{\alpha + k}{\alpha + \beta + n} = \underbrace{\frac{\alpha + \beta}{\alpha + \beta + n}}_{\text{prior weight}} \cdot \underbrace{\frac{\alpha}{\alpha + \beta}}_{\text{prior mean}} + \underbrace{\frac{n}{\alpha + \beta + n}}_{\text{data weight}} \cdot \underbrace{\frac{k}{n}}_{\text{MLE}}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The weight on the prior depends on $(\alpha + \beta)$ — your prior strength — relative to the sample size $n$. More data means less prior influence.
 
@@ -224,14 +230,16 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     With a Normal prior and Normal likelihood (known variance), the posterior stays Normal — the variance shrinks and the mean shifts toward the data:
 
     $$\mu \mid \mathcal{D} \sim \mathcal{N}(\mu_n, \tau_n^2)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The posterior mean $\mu_n$ and variance $\tau_n^2$ combine prior information with the observed data.
 
     These update formulas tell you exactly how:
 
     $$\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \tau_n^2 \left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     | Symbol | Meaning |
     |---|---|
@@ -255,7 +263,8 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     Just like Beta-Binomial, but for $K$ categories — the posterior is still Dirichlet, with parameters updated by the observed counts:
 
     $$\boxed{\boldsymbol{\pi} \mid \mathcal{D} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{n})}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Operationally, you just add each category's observed count to its corresponding prior parameter. This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
 
@@ -266,14 +275,16 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     MAP finds the single parameter value that maximizes the posterior — the single most plausible guess given the data:
 
     $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D})$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     MAP gives you a point estimate. It discards the shape of the posterior — you lose all uncertainty information.
 
     Full Bayesian inference keeps the entire posterior and averages over it when making predictions:
 
     $$p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Read this as: weigh each possible parameter value by its posterior probability, then average the predictions. Parameters with high posterior probability contribute more.
 
@@ -296,8 +307,9 @@ Bayesian methods give you principled uncertainty quantification that frequentist
        - Propose $\theta^* \sim q(\theta^* \mid \theta^{(t)})$ (proposal distribution)
        - Compute how plausible the proposed $\theta^*$ is relative to the current $\theta^{(t)}$, adjusted by the proposal distribution:
 
-       $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
-<!-- eli5-skip: explained in prose above -->
+    $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
+
+       <!-- eli5-skip: explained in prose above -->
 
        The ratio compares posterior (likelihood × prior) of the proposal and current point. The $q$ term corrects for any asymmetry in the proposal distribution.
        - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$. If the proposed point is more plausible, the chain always moves there. If less plausible, it sometimes still moves — this random exploration is what gives the chain its ability to explore the full posterior.
@@ -311,7 +323,8 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     Gibbs updates one coordinate at a time, sampling each from its conditional distribution given the current values of all other coordinates:
 
     $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     This samples the $j$-th parameter from its distribution given the latest values of every other parameter and the data. You never need to tune a proposal — Gibbs uses the exact conditional distribution, so every sample is accepted.
 
@@ -324,21 +337,24 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     Instead of sampling, **variational inference** (VI) turns inference into optimization. We approximate $p(\theta \mid \mathcal{D})$ with a simpler distribution $q(\theta; \phi)$ by minimizing their KL divergence:
 
     $$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{D}))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The KL divergence penalizes $q$ for putting probability where the true posterior has none — this drives $q$ to be a conservative approximation.
 
     Because you can't compute the KL directly (it requires the intractable posterior), you maximize a quantity that's equivalent to negative KL plus a constant — the **Evidence Lower Bound** (ELBO):
 
     $$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The ELBO has two parts: the expected log-likelihood (how well the model fits the data, averaged over $q$) minus the KL from prior to variational posterior (a regularizer that keeps $q$ close to the prior).
 
     **Derivation**: Start from the log marginal likelihood, which decomposes into the ELBO plus the KL between $q$ and the true posterior:
 
     $$\log p(\mathcal{D}) = \text{ELBO}(\phi) + \text{KL}(q \| p(\theta \mid \mathcal{D}))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     Since $\text{KL} \geq 0$, we have $\log p(\mathcal{D}) \geq \text{ELBO}(\phi)$. Maximizing ELBO tightens the bound and pushes $q$ toward the true posterior.
 
@@ -349,7 +365,8 @@ Bayesian methods give you principled uncertainty quantification that frequentist
     The Variational Autoencoder (VAE) applies variational inference to latent variable models. The key twist: the variational distribution is conditioned on the input through an encoder network. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
 
     $$\text{ELBO}(\phi, \theta) = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x};\phi)}[\log p(\mathbf{x} \mid \mathbf{z}; \theta)] - \text{KL}(q(\mathbf{z}\mid\mathbf{x};\phi) \| p(\mathbf{z}))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     - **First term**: Reconstruction accuracy (decoder quality)
     - **Second term**: Regularization (encoder stays close to prior)
@@ -397,6 +414,8 @@ graph TD
     VAE --> REPARAM
     MCMC -->|"exact asymptotically"| POSTERIOR
     VI -->|"approximate"| POSTERIOR
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -782,8 +801,10 @@ if __name__ == "__main__":
     Three measurements: $x = [21.3, 19.8, 22.1]$.
     
     Precision-weighted update:
+
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
@@ -833,8 +854,10 @@ if __name__ == "__main__":
     Three measurements: $x = [21.3, 19.8, 22.1]$.
     
     Precision-weighted update:
+
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.

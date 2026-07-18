@@ -10,7 +10,7 @@ Understanding where every byte goes in a GPU during LLM inference — the founda
 
 ## TL;DR
 
-GPU memory is divided into **model weights**, **KV cache**, **activations**, and **framework overhead**. For a $B$-parameter model in FP16, weights alone take $2B$ bytes. KV cache grows linearly with batch size, sequence length, and number of layers: $2 \times L \times d \times S \times B_{\text{batch}} \times \text{bytes}$. Prefill is **compute-bound** (high arithmetic intensity); decode is **memory-bound** (loads entire KV cache for one token). **MFU** (Model FLOPs Utilization) measures how close you get to peak GPU throughput — 40-60% is typical for well-optimized serving. Batch size selection is constrained by KV cache memory: increase batch until KV cache fills remaining memory after weights.
+GPU memory during inference is split between: **model weights** (the static parameters, fixed in size), **KV cache** (a growing buffer that stores the attention keys and values for all previous tokens in a conversation), **activations** (intermediate computation results), and **framework overhead**. The KV cache is the main bottleneck: it grows with the number of active requests, the length of each conversation, and the model's depth — which is why long conversations on large models are expensive. Two operational phases: **prefill** (processing the entire prompt in parallel, computation-intensive) and **decode** (generating tokens one at a time, memory-bandwidth-intensive). Efficient serving means keeping the GPU busy during prefill and minimizing memory reads during decode.
 
 ## Intuition
 
@@ -31,6 +31,8 @@ graph TD
         D[Framework Overhead<br/>CUDA context, buffers]
         E[Free Memory<br/>headroom for peaks]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Memory Breakdown for a 70B Model (FP16)
@@ -59,6 +61,7 @@ pie title GPU Memory Allocation (70B Model, FP16)
 For a transformer with $L$ layers, $h_{kv}$ KV heads, and head dimension $d_{head}$:
 
 $$\text{KV cache per token} = 2 \times L \times h_{kv} \times d_{head} \times \text{bytes per element}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The factor of 2 is for K and V. For MHA ($h_{kv} = h_q$), this equals $4 \times L \times d \times \text{bytes}$. For GQA models, $h_{kv} \ll h_q$ and the KV cache is much smaller.
@@ -78,6 +81,7 @@ This is why KV cache quantization (FP8 or INT8 KV cache) and PagedAttention matt
 A GPU operation is **compute-bound** if it's limited by FLOPS, or **memory-bound** if it's limited by HBM bandwidth. The **arithmetic intensity** (FLOPs / bytes loaded) determines which:
 
 $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{HBM bandwidth}} \rightarrow \text{compute-bound}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **For an A100-80GB:**
@@ -86,12 +90,16 @@ $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{
 - Ridge point: $312 / 2 = 156$ FLOPs/byte
 
 **Prefill (GEMM):** Processes $B \times S$ tokens in parallel.
+
 $$\text{Intensity} = \frac{2 \times B \times S \times d^2}{B \times S \times d \times 2} = d \approx 8192 \gg 156$$
+
 <!-- eli5-skip: notation restatement -->
 **Compute-bound.** GPU utilization is high.
 
 **Decode (GEMV):** Processes 1 token at a time.
+
 $$\text{Intensity} = \frac{2 \times d^2}{d \times 2} = d \approx 8192 \text{ (for weight load, but KV cache load dominates)}$$
+
 <!-- eli5-skip: notation restatement -->
 With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$ FLOPs → intensity ≈ 1-2 FLOPs/byte $\ll 156$.
 **Memory-bound.** GPU utilization is low (~5-15%).
@@ -100,7 +108,8 @@ With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$
 
 MFU measures how efficiently the hardware is utilized relative to its theoretical peak.
 
-$$\text{MFU} = \frac{\text{Achieved tokens/sec} \times 6 \times \text{params}}{\text{Peak FLOPS} \times \text{num\_GPUs}}$$
+$$\text{MFU} = \frac{\text{Achieved tokens/sec} \times 6 \times \text{params}}{\text{Peak FLOPS} \times \text{num GPUs}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 The factor of 6 comes from the approximation that each token requires ~2 FLOPs per parameter for forward pass (multiply by 3 for forward+backward during training, but inference is forward-only, so factor varies by context).
@@ -129,6 +138,8 @@ graph LR
         D3["Bottleneck: Memory BW<br/>low GPU utilization"]
         D4["Metric: TBT"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Batch Size Selection
@@ -136,6 +147,7 @@ graph LR
 The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -170,22 +182,27 @@ $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_
 **KV cache memory (total):**
 
 $$M_{\text{KV}} = 2 \times L \times d \times S_{\text{total}} \times B_{\text{bytes}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $S_{\text{total}} = \sum_{i=1}^{B} s_i$ is the sum of sequence lengths across all active requests.
 
 **Max batch size:**
 
-$$B_{\max} = \left\lfloor \frac{M_{\text{free}}}{\text{KV\_per\_token} \times S_{\text{avg}}} \right\rfloor$$
+$$B_{\max} = \left\lfloor \frac{M_{\text{free}}}{\text{KV per token} \times S_{\text{avg}}} \right\rfloor$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Arithmetic intensity:**
 
 $$I = \frac{\text{FLOPs}}{\text{Bytes loaded}} = \frac{2MNK}{(MN + NK + MK) \times \text{bytes}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For GEMM ($M \times K$ times $K \times N$):
+
 $$I \approx \frac{2}{\frac{1}{N} + \frac{1}{M}} \times \frac{1}{\text{bytes}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 When $M$ (batch tokens) is large, $I$ approaches $\frac{2N}{\text{bytes}}$ — compute-bound.
@@ -194,6 +211,7 @@ When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
 **Decode throughput bound:**
 
 $$\text{Tokens/sec} \leq \frac{\text{HBM bandwidth}}{\text{Bytes per token per layer} \times L}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Decode throughput is fundamentally limited by memory bandwidth rather than compute.
@@ -290,10 +308,18 @@ max_batch_size(80, 70, dtype="int4", seq_len=4096)
 
 ## Common Follow-Up Questions
 
-1. **How does PagedAttention affect memory?** — It eliminates internal fragmentation from variable-length sequences. Without it, you allocate max_seq_len per request, wasting 60-80%. With PagedAttention, memory is allocated in fixed pages, and only used pages consume memory.
-2. **Can you quantize the KV cache?** — Yes. FP8 or INT8 KV cache halves the cache memory with minimal quality loss. This effectively doubles max batch size. vLLM and TensorRT-LLM support this.
-3. **What about gradient checkpointing during inference?** — Not needed — inference doesn't store activations for backward. However, during fine-tuning, gradient checkpointing trades compute for memory by recomputing activations during backward pass.
-4. **How do you profile GPU memory?** — `torch.cuda.memory_summary()` shows allocation breakdown. `nvidia-smi` shows total utilization. For per-tensor tracking, use `torch.cuda.memory._record_memory_history()`.
+1. **How does PagedAttention affect memory?**
+
+   It eliminates internal fragmentation from variable-length sequences. Without it, you allocate max_seq_len per request, wasting 60-80%. With PagedAttention, memory is allocated in fixed pages, and only used pages consume memory.
+2. **Can you quantize the KV cache?**
+
+   Yes. FP8 or INT8 KV cache halves the cache memory with minimal quality loss. This effectively doubles max batch size. vLLM and TensorRT-LLM support this.
+3. **What about gradient checkpointing during inference?**
+
+   Not needed — inference doesn't store activations for backward. However, during fine-tuning, gradient checkpointing trades compute for memory by recomputing activations during backward pass.
+4. **How do you profile GPU memory?**
+
+   `torch.cuda.memory_summary()` shows allocation breakdown. `nvidia-smi` shows total utilization. For per-tensor tracking, use `torch.cuda.memory._record_memory_history()`.
 
 ## Common Mistakes
 

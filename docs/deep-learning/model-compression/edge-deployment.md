@@ -38,6 +38,8 @@ graph TD
     C --> C1["256KB-64MB RAM<br/>MCU: ARM Cortex-M, ESP32<br/>Power: ultra-low (mW)<br/>Frameworks: TFLite Micro, ONNX RT"]
     D --> D1["4-32 GB RAM<br/>GPU: NVIDIA Orin, Qualcomm Ride<br/>Safety: ASIL-D, deterministic<br/>Frameworks: TensorRT, TIDL"]
     E --> E1["2-16 GB RAM<br/>GPU: Jetson, custom accelerators<br/>Latency: real-time control loops<br/>Frameworks: TensorRT, ROS2"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Target | Typical Model Size | Latency Budget | Power Budget | Key Constraint |
@@ -65,6 +67,8 @@ graph LR
     E --> E1["Android NNAPI / MCU"]
     F --> F1["Mobile / Edge (Meta)"]
     G --> G1["CPU / Apple Silicon"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Common conversion issues include unsupported operators (custom ops need rewriting), dynamic shapes (some runtimes require fixed shapes), control flow (hard to represent in ONNX), and quantization mismatch (recalibrate after conversion if accuracy drops).

@@ -29,6 +29,7 @@ The deeper lesson: **managing the KV cache is a memory management problem, not a
 For a single layer of a transformer, the KV cache for one request is:
 
 $$\text{KV}_\text{layer} = 2 \times n_\text{kv heads} \times s \times d_\text{head} \times \text{dtype bytes}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Two matrices (keys + values) × number of KV heads × sequence length × head dimension × bytes per element.
@@ -49,11 +50,13 @@ Two matrices (keys + values) × number of KV heads × sequence length × head di
 Per layer:
 
 $$2 \times 8 \times 8192 \times 128 \times 2 = 33,554,432 \text{ bytes} \approx 33.6 \text{ MB}$$
+
 <!-- eli5-skip: notation restatement -->
 
 All 80 layers:
 
 $$33.6 \text{ MB} \times 80 = 2,684 \text{ MB} \approx 2.7 \text{ GB per request}$$
+
 <!-- eli5-skip: notation restatement -->
 
 At batch size 64: **~172 GB** — that's 2-3x the HBM of an A100-80GB, just for KV cache. And that's before fragmentation waste.
@@ -115,6 +118,8 @@ graph TB
     L1 --> BT1 --> P7
     L2 --> BT2 --> P2
     L3 --> BT3 --> P9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Contiguous allocation vs PagedAttention:**
@@ -134,6 +139,8 @@ graph LR
         P_R2[Req 2: ┌──┬──┬──┬──┬──┬──┐<br/>blocks 8-13, fills freed slots]
         P_R3[Req 3: ┌──┬──┬──┐<br/>blocks 14-16, immediate fit]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Results from vLLM:**
@@ -211,6 +218,7 @@ What if you just... don't keep all the tokens?
 **Fully Dimensional Compression** (Park et al., 2024) compresses the KV cache along both the sequence dimension and the head dimension. The idea: KV vectors are highly redundant across adjacent tokens and heads. Compress them jointly with a learned projection matrix:
 
 $$\text{K}_{\text{compressed}} = W_k \cdot \text{K}_{\text{original}} \quad \text{where} \quad W_k \in \mathbb{R}^{d_c \times d}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Typical compression ratios: 4-8x with <1% accuracy loss. The decompression is a simple linear projection during the attention computation.
@@ -241,6 +249,8 @@ graph TB
         B1[Block 1 → P1]
         B2[Block 2 → Phys 14<br/>'Write a poem...']
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 If Request A generates a token that differs from the shared prefix (e.g., user input diverges), the shared block is **copied before write** (copy-on-write), and subsequent tokens go to private blocks.
@@ -258,6 +268,7 @@ LMCache (Gao et al., 2024) extends sharing across requests that don't share exac
 **Total KV cache memory for a batch:**
 
 $$\text{KV}_\text{total} = 2 \times L \times n_\text{kv} \times s \times d_\text{head} \times \text{dtype bytes} \times B$$
+
 <!-- eli5-skip: notation restatement -->
 
 For Llama-3-70B, batch 64, seq 8192, FP16: ~172 GB.
@@ -265,6 +276,7 @@ For Llama-3-70B, batch 64, seq 8192, FP16: ~172 GB.
 **PagedAttention block efficiency:**
 
 $$\eta = \frac{\text{actual tokens}}{\text{allocated tokens}} = \frac{s}{B_s \times \lceil s / B_s \rceil} \to 1 \text{ as } s \gg B_s$$
+
 <!-- eli5-skip: notation restatement -->
 
 Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 16$: $\eta = 8192 / (16 \times 512) = 1.0$ (exact fit). For $s = 100, B_s = 16$: $\eta = 100 / (16 \times 7) \approx 0.89$ (11% internal fragmentation — far better than 60-80%).
@@ -272,6 +284,7 @@ Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 
 **Throughput improvement from PagedAttention:**
 
 $$\text{Speedup} = \frac{\text{fragmentation overhead}_\text{naive}}{\text{fragmentation overhead}_\text{paged}} \times \frac{\text{batch size}_\text{paged}}{\text{batch size}_\text{naive}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Typical: $2 \times$ to $4 \times$.
@@ -282,6 +295,7 @@ Typical: $2 \times$ to $4 \times$.
 **KV cache after quantization:**
 
 $$\text{KV}_\text{quant} = \text{KV}_\text{FP16} \times \frac{\text{bytes}_\text{quant}}{2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 INT8: 2x reduction. FP8: 2x reduction. INT4: 4x reduction.

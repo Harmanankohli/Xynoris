@@ -22,6 +22,8 @@ flowchart TD
     Input["n x n Matrix"] --> Transpose["Transpose\nSwap (i,j) with (j,i)"]
     Transpose --> Reverse["Reverse Each Row"]
     Reverse --> Done["Matrix Rotated 90\u00b0 CW"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Rotate Image (Medium)

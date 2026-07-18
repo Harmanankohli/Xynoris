@@ -19,6 +19,8 @@ flowchart LR
     Train --> Errors["Error Analysis"]
     Errors --> Data
     Train --> Deploy["Deploy"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -26,19 +28,34 @@ flowchart LR
 Data-centric AI is the paradigm shift from "fix the model" to "fix the data." For most practical ML problems, systematic data improvements yield more consistent gains than model architecture changes. Core principles: systematic fit (representativeness + coverage), consistency (annotation reliability), iterative feedback (model surfaces data weaknesses), and human-in-the-loop governance. This is the implicit philosophy behind the most common open-ended ML interview question: "your model underperforms, what do you do first?"
 
 ```mermaid
-mindmap
-  ((Data-Centric AI))
-    Data Quality
-      Systematic Improvement
-      Labeling Consistency
-    Data Flywheel
-      Self-Reinforcing Loops
-    Error Debugging
-      Error Taxonomy
-      Root Cause Analysis
-    Data Valuation
-      Active Learning
-      Data Selection
+flowchart LR
+    ROOT["Data-Centric AI"]
+
+    subgraph SG0["Data Quality"]
+        N0_0["Systematic Improvement"]
+        N0_1["Labeling Consistency"]
+    end
+
+    subgraph SG1["Data Flywheel"]
+        N1_0["Self-Reinforcing Loops"]
+    end
+
+    subgraph SG2["Error Debugging"]
+        N2_0["Error Taxonomy"]
+        N2_1["Cause Analysis"]
+    end
+
+    subgraph SG3["Data Valuation"]
+        N3_0["Active Learning"]
+        N3_1["Data Selection"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -66,6 +83,8 @@ graph LR
     G --> H[Iterate on Data]
     H --> I[Quality Improvement]
     I --> J[Consistent Gains]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Model-centric approach (2010–2020):**

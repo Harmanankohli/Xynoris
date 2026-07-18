@@ -184,6 +184,8 @@ graph TD
     H -->|Yes| I[SGLang]
     A --> J{HF ecosystem<br/>integration?}
     J -->|Yes| K[TGI]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -191,6 +193,7 @@ graph TD
 **Serving throughput:**
 
 $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time}} = \frac{\sum_i \text{tokens}_i}{T}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -198,17 +201,20 @@ $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time
 
 **Effective cost per token:**
 
-$$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num\_GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
+$$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **PagedAttention memory savings:**
 
-$$\text{Memory} = \text{num\_blocks} \times \text{block\_size} \times 2 \times d \times \text{bytes}$$
+$$\text{Memory} = \text{num blocks} \times \text{block size} \times 2 \times d \times \text{bytes}$$
+
 <!-- eli5-skip: notation restatement -->
 
 vs. contiguous allocation:
 
-$$\text{Memory}_{\text{contiguous}} = \text{max\_seq\_len} \times 2 \times d \times \text{bytes} \times \text{batch\_size}$$
+$$\text{Memory}_{\text{contiguous}} = \text{max seq len} \times 2 \times d \times \text{bytes} \times \text{batch size}$$
+
 <!-- eli5-skip: notation restatement -->
 
 PagedAttention eliminates internal fragmentation (typically 60-80% waste with contiguous allocation).
@@ -216,6 +222,7 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 **TTFT decomposition:**
 
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -238,10 +245,18 @@ Time-to-first-token decomposes into queue wait, prefill compute, and scheduling 
 
 ## Common Follow-Up Questions
 
-1. **Can these frameworks serve multiple models?** — vLLM and TGI can serve one model per process (run multiple processes). TensorRT-LLM builds engines per model. Ollama supports multiple models with hot-swapping. SGLang supports model composition within a workflow.
-2. **What about speculative decoding?** — All major frameworks support it. A small draft model proposes $k$ tokens; the large model verifies them in one forward pass. Effective when the draft model is 5-10x faster and acceptance rate >70%.
-3. **How do you handle rate limiting and auth?** — These frameworks focus on the inference engine. Use a reverse proxy (nginx, Kong) or API gateway in front for rate limiting, auth, and load balancing. vLLM has basic rate limiting built in.
-4. **What about non-NVIDIA hardware?** — vLLM supports AMD (ROCm) and has experimental CPU support. SGLang supports AMD. TGI supports CPU. TensorRT-LLM is NVIDIA-only. For Apple Silicon, use Ollama or llama.cpp.
+1. **Can these frameworks serve multiple models?**
+
+   vLLM and TGI can serve one model per process (run multiple processes). TensorRT-LLM builds engines per model. Ollama supports multiple models with hot-swapping. SGLang supports model composition within a workflow.
+2. **What about speculative decoding?**
+
+   All major frameworks support it. A small draft model proposes $k$ tokens; the large model verifies them in one forward pass. Effective when the draft model is 5-10x faster and acceptance rate >70%.
+3. **How do you handle rate limiting and auth?**
+
+   These frameworks focus on the inference engine. Use a reverse proxy (nginx, Kong) or API gateway in front for rate limiting, auth, and load balancing. vLLM has basic rate limiting built in.
+4. **What about non-NVIDIA hardware?**
+
+   vLLM supports AMD (ROCm) and has experimental CPU support. SGLang supports AMD. TGI supports CPU. TensorRT-LLM is NVIDIA-only. For Apple Silicon, use Ollama or llama.cpp.
 
 ## Common Mistakes
 

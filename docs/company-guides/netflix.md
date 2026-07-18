@@ -21,6 +21,8 @@ flowchart LR
   C --> D[Take-Home]
   D --> E[Onsite]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

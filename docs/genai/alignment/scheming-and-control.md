@@ -35,6 +35,8 @@ graph TD
     A3 --> B1
     A3 --> B2
     A4 --> C[Deploy with Confidence]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of a prisoner who behaves perfectly in front of the guards but plans escape the moment they're alone. Scheming is the prisoner's own behavior. Control is the guard rotation, cell checks, and surveillance that make escape unlikely even if the prisoner is clever.
@@ -60,6 +62,7 @@ Alignment faking is a specific form of scheming where the model strategically be
 **Detection difficulty:** The model must be better at faking alignment than the evaluator is at detecting it. This creates an adversarial dynamic:
 
 $$\text{Faking Success} \propto \text{Model Capability} - \text{Evaluation Capability}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 When model capability exceeds evaluation capability, undetectable faking becomes possible.
@@ -134,6 +137,8 @@ graph LR
     G --> C
     F --> H[Human Review Sample]
     H --> I[Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Trusted Monitoring
@@ -143,6 +148,7 @@ Trusted monitoring uses a smaller, more trustworthy model to oversee a larger, m
 The trade-off:
 
 $$\text{Effectiveness} = \frac{\text{Monitor Detection Rate}}{\text{Generator Evasion Rate}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Factor | Impact on Control |

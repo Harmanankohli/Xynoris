@@ -35,6 +35,8 @@ flowchart TD
     I --> FB
     R -->|"Yes, output is good"| F[Final Output]
     R -->|"Max iterations reached"| F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -85,6 +87,8 @@ flowchart TD
     T -->|Fail with errors| FB[Structured Feedback<br/>from tool]
     FB --> I[Improve Output]
     I --> T
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The feedback is no longer "the model thinks something might be wrong" — it's "the Python interpreter said `TypeError: 'int' object is not iterable`". This grounds refinement in objective reality.
@@ -105,6 +109,7 @@ The feedback is no longer "the model thinks something might be wrong" — it's "
 The expected improvement after $n$ self-refine iterations given grounded feedback:
 
 $$Q_n = Q_0 + \sum_{i=1}^{n} \Delta_i \cdot (1 - \text{overcorrection}_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $Q_0$ is initial quality, $\Delta_i$ is the improvement from iteration $i$, and overcorrection is the probability the refinement makes things worse.
@@ -126,6 +131,7 @@ where $Q_0$ is initial quality, $\Delta_i$ is the improvement from iteration $i$
 The ratio of improvement from grounded vs. ungrounded self-refinement:
 
 $$G = \frac{R_{\text{grounded}} - R_{\text{base}}}{R_{\text{ungrounded}} - R_{\text{base}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Empirically, $G \approx 2\text{--}5$: grounded refinement is 2–5x more effective per iteration than ungrounded.

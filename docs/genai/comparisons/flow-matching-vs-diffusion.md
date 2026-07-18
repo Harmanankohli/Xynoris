@@ -51,7 +51,8 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
     **Loss:**
 
     $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t, x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon, t) \|^2 \right]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Use when:**
     - Need backward compatibility with existing SD ecosystem
@@ -77,7 +78,8 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
     **Loss:**
 
     $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| (x_1 - x_0) - v_\theta((1 - t) x_0 + t x_1, t) \|^2 \right]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     **Use when:**
     - Starting a new project — flow matching is the new default

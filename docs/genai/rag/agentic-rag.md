@@ -24,6 +24,8 @@ flowchart LR
     Result --> Check["Check Sufficiency"]
     Check -->|"Not enough"| Router
     Check -->|"Done"| Answer["Final Answer"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -69,6 +71,8 @@ flowchart TD
     DR --> G
     DA --> G
     G --> R[Return Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **2. LLM-as-Controller**
@@ -137,6 +141,7 @@ Why this works: different phrasings of the same question surface different relev
 RRF score for a document $d$ across $m$ ranking lists:
 
 $$\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $r_i(d)$ is the rank of document $d$ in the $i$-th result list and $k$ is a smoothing constant (typically 60).
@@ -172,6 +177,8 @@ flowchart TD
     end
 
     S --> C[Answer with Citations]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key difference from multi-hop RAG: deep research agents backtrack. They don't follow a linear chain — they explore a search tree, abandon dead ends, circle back to promising leads, and cross-reference contradictory sources. This is 3-10x the token cost of standard RAG, but for questions like "What is the evidence for and against the efficacy of psilocybin for treatment-resistant depression?" it's the only approach that produces a defensible answer.
@@ -190,6 +197,8 @@ flowchart LR
     C -->|Relational| A5[Graph RAG]
     C -->|Open-ended| A6[Deep Research]
     C -->|Exhausted| A7[Web Search Fallback]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use vs. When Not To

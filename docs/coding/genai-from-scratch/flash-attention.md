@@ -19,7 +19,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement Flash Attention — an IO-aware exact attention algorithm that tiles the Q, K, V matrices on-chip to avoid reading/writing the full $N \times N$ attention matrix to HBM. Standard attention costs $O(N^2)$ HBM accesses; Flash Attention reduces this to $O(N^2 / M)$ where $M$ is SRAM size, yielding 2–4× wall-clock speedup with identical numerical outputs.
+We implement Flash Attention — a memory-efficient rewrite of standard attention that produces identical outputs 2–4× faster. Standard attention writes a giant matrix (one row per token, one column per token) to slow GPU memory (HBM) and then reads it back multiple times. Flash Attention avoids writing that giant matrix at all: it processes the computation in small tiles that fit in the GPU's fast on-chip memory (SRAM), combining partial results on the fly. Same math, different memory access pattern, dramatic speedup.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Normal attention writes down every single similarity score between every pair of words on a big whiteboard (HBM). Then it goes back to read them all and compute the final weighted sum. Flash Attention uses a much smaller sticky note (SRAM) that it can reach instantly. It processes the words in small groups, computing partial results that it carefully combines at the end. It never writes the giant whiteboard. The final answer is exactly the same — it just uses less time because the small sticky note is so much faster to read and write.
@@ -43,13 +43,17 @@ Flash Attention tiles the computation so that each tile of Q, K, V is loaded int
 The core trick is computing softmax incrementally across tiles. For a row vector $x$ split into tiles $x^{(1)}, x^{(2)}, \ldots$:
 
 $$m(x) = \max(x) \quad \ell(x) = \sum e^{x_i - m(x)} \quad \text{softmax}(x)_i = \frac{e^{x_i - m(x)}}{\ell(x)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 When processing tile 2, we know the max of tile 1 ($m_1$) and its sum of exponentials ($\ell_1$). After computing tile 2's max ($m_2$), the *combined* max is $m = \max(m_1, m_2)$. We then rescale tile 1's output:
 
 $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the attention output incrementally.
@@ -336,12 +340,14 @@ Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the at
     Let row $x$ be split into two tiles $x^{(1)}$ and $x^{(2)}$. After processing tile 1:
 
     $$m_1 = \max(x^{(1)}) \quad \ell_1 = \sum e^{x^{(1)}_i - m_1}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     After tile 2, let $m_2 = \max(x^{(2)})$. The global max is $m = \max(m_1, m_2)$. The first tile's values need rescaling:
 
     $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     The output $O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$
 

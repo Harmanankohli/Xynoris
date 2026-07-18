@@ -47,6 +47,8 @@ graph TD
     style P3 fill:#e0ffe0
     style L1 fill:#ffe0e0
     style L2 fill:#ffe0e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The tree encodes shared prefixes. Any request starting with "The capital of France is" shares KV blocks for the first three nodes. Only the unique leaf needs new computation.
@@ -57,7 +59,8 @@ SGLang converts JSON schemas, regex patterns, or context-free grammars into a fi
 
 The masked logits computation at each step:
 
-$$\text{logits}'_i = \begin{cases} \text{logits}_i & \text{if } \text{token}_i \in \text{valid\_set}(s_t) \\ -\infty & \text{otherwise} \end{cases}$$
+$$\text{logits}'_i = \begin{cases} \text{logits}_i & \text{if } \text{token}_i \in \text{valid set}(s_t) \\ -\infty & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The probability of any invalid token is zeroed by the mask before softmax.
@@ -84,7 +87,8 @@ The DSL compiles into an execution graph. The runtime supports parallel executio
 
 1. **Radix-tree prefix match count** — number of shared KV blocks reused:
 
-   $$N_{\text{shared}} = \frac{\text{LCP}(q_{\text{new}}, q_{\text{existing}})}{t}$$
+$$N_{\text{shared}} = \frac{\text{LCP}(q_{\text{new}}, q_{\text{existing}})}{t}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Where LCP is the longest common prefix in tokens, and $t$ is the block size.
@@ -103,14 +107,16 @@ The DSL compiles into an execution graph. The runtime supports parallel executio
 
 2. **FSM compression ratio** — comparing full FSM to compressed FSM:
 
-   $$\text{Compression} = \frac{|S_{\text{full}}|}{|S_{\text{compressed}}|} \approx 10^3\text{--}10^6$$
+$$\text{Compression} = \frac{|S_{\text{full}}|}{|S_{\text{compressed}}|} \approx 10^3\text{--}10^6$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The full FSM for a complex JSON schema may have millions of states. Compression via state merging reduces this to hundreds or thousands.
 
 3. **End-to-end latency with constrained decoding**:
 
-   $$T_{\text{total}} = T_{\text{prefill}} + N_{\text{tokens}} \times (T_{\text{decode}} + T_{\text{mask}})$$
+$$T_{\text{total}} = T_{\text{prefill}} + N_{\text{tokens}} \times (T_{\text{decode}} + T_{\text{mask}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
    $T_{\text{mask}}$ is the time to compute the valid token set from the FSM. SGLang's compressed FSM keeps $T_{\text{mask}} < 1\mu s$, making the constraint overhead negligible.

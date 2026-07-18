@@ -15,7 +15,7 @@ Generative Adversarial Networks (GANs) pit two neural networks against each othe
 
 ## TL;DR
 
-GANs pit two networks against each other in a minimax game — and that adversarial dynamic is both their genius and their flaw. The generator $G$ maps noise $z \sim p(z)$ to fake samples while the discriminator $D$ tries to catch them. The objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable: mode collapse, vanishing gradients, and training divergence are the norm. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and fast sampling distilled from diffusion models, but diffusion models have overtaken them for high-fidelity generation.
+**GANs** work like a forger vs. a detective. The **generator** (forger) starts with random noise and tries to create fake images that look real. The **discriminator** (detective) tries to tell real images from fakes. Both get better over time through competition. When it works, the generator produces incredibly realistic images. When it doesn't work — which is often — training collapses, gets stuck, or the generator learns to produce only a few types of outputs (called **mode collapse**). Diffusion models have mostly replaced GANs for generating images, but GANs are still used for fast image editing tasks like super-resolution.
 
 ## Intuition
 
@@ -30,6 +30,7 @@ The challenge: this game rarely converges cleanly. The counterfeiter might find 
 The GAN objective is a minimax game: the discriminator wants to maximize classification accuracy, the generator wants to minimize it. The original formulation from Goodfellow et al. (2014):
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -51,6 +52,8 @@ graph TD
     C --> C2[G receives near-zero gradient]
     D --> D1[Loss oscillates wildly]
     D --> D2[No convergence to equilibrium]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Mode collapse**: The generator finds a small set of outputs that fool the discriminator and maps most $z$ to those outputs. The full data distribution is not captured.
@@ -101,6 +104,7 @@ class DCGANGenerator(nn.Module):
 The Wasserstein GAN (WGAN) replaces the JS-divergence implicit in the original loss with the Earth Mover's (Wasserstein) distance, providing smoother gradients even when distributions don't overlap:
 
 $$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] - \mathbb{E}_{z \sim p(z)}[D(G(z))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -109,6 +113,7 @@ $$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] -
 where $\mathcal{D}$ is the set of 1-Lipschitz functions. The gradient penalty (WGAN-GP) enforces this constraint:
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -155,6 +160,7 @@ GANs remain relevant in specific niches even as diffusion models dominate high-f
 The minimax objective pits the generator against the discriminator.
 
 $$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -167,6 +173,7 @@ In practice, the generator uses a modified loss that avoids saturation.
 The generator loss uses the discriminator's confidence on generated samples.
 
 $$\mathcal{L}_G = -\mathbb{E}_{z \sim p(z)}[\log D(G(z))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -178,6 +185,7 @@ The original $\log(1 - D(G(z)))$ saturates when $D$ is strong. Replacing it with
 The Wasserstein distance measures the cost of transforming one distribution into another:
 
 $$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -189,6 +197,7 @@ To enforce the Lipschitz constraint, WGAN-GP adds a gradient penalty term. This 
 The gradient penalty enforces the Lipschitz constraint by penalizing deviations from unit gradient norm. The penalty term acts as a regularizer on the critic's parameter space. The gradient of the critic at interpolated points should have norm close to 1.
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -200,6 +209,7 @@ FID is the standard metric for evaluating GAN output quality.
 FID compares the statistics of real and generated image distributions in feature space. It uses the mean and covariance of Inception-v3 features.
 
 $$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -24,6 +24,8 @@ flowchart LR
     ThreeMonths --> Books["Books"]
     ThreeMonths --> Papers2["Papers"]
     ThreeMonths --> Platforms2["Platforms"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What's Here

@@ -31,6 +31,8 @@ flowchart TD
     Union --> DoneCheck{"V-1 Edges\nAdded?"}
     DoneCheck -->|No| Loop
     DoneCheck -->|Yes| Return["Return Total Cost"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 4. Min Cost to Connect All Points (Medium)

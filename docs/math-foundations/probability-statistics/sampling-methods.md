@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-When you can't compute an expectation analytically — which is most of the time in Bayesian inference and deep generative models — you sample. Rejection sampling is the simplest: propose from an easy distribution, accept with a probability proportional to the target density. Importance sampling weights samples to correct for using the wrong distribution. MCMC (Metropolis-Hastings, Hamiltonian Monte Carlo) builds a Markov chain whose stationary distribution is your target — expensive but asymptotically exact. Each method trades off computational cost, sample quality, and scaling with dimensionality.
+Sometimes you need to know the average or typical value of something, but the math is too complicated to work out exactly — so instead you **sample** (generate lots of random examples) and use those examples to estimate the answer. This comes up constantly in Bayesian models where you want to know the range of plausible answers. Three main strategies: **rejection sampling** (generate proposals, throw away ones that don't fit your target well — simple but wasteful), **importance sampling** (keep all proposals but weight each one by how representative it is), and **MCMC / Markov Chain Monte Carlo** (build a random walk that gradually gravitates toward the region you care about — slower to set up but works in high dimensions). Each is a tradeoff between simplicity and how well it scales.
 
 ## Intuition
 
@@ -40,6 +40,8 @@ graph TD
     B --> E
     C --> E
     D --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -49,11 +51,13 @@ graph TD
 In Bayesian inference, we often need expectations under the posterior $p(z \mid x)$:
 
 $$\mathbb{E}_{p(z|x)}[f(z)] = \int f(z) p(z|x) \, dz$$
+
 <!-- eli5-skip: explained in prose above -->
 
 But the posterior's normalizing constant $p(x) = \int p(x|z)p(z) \, dz$ is typically intractable. Sampling methods approximate the integral:
 
 $$\mathbb{E}_{p(z|x)}[f(z)] \approx \frac{1}{N} \sum_{i=1}^N f(z_i), \quad z_i \sim p(z|x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The challenge: we can evaluate $p(z|x)$ up to a constant (we can compute unnormalized density $\tilde{p}(z) = p(x|z)p(z)$) but cannot sample from it directly. All three methods leverage the unnormalized density.
@@ -84,6 +88,7 @@ The acceptance rate is proportional to $\int \tilde{p}(z) \, dz / M$ — if $M$ 
 Instead of rejecting samples, keep everything but assign weights:
 
 $$\mathbb{E}_p[f(z)] \approx \frac{1}{N} \sum_{i=1}^N w_i f(z_i), \quad w_i = \frac{\tilde{p}(z_i)}{q(z_i)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $z_i \sim q(z)$. Normalize weights for stability: $\tilde{w}_i = w_i / \sum w_j$.
@@ -106,6 +111,7 @@ If $q(z)$ is close to $p(z)$, all weights are similar and the estimator is effic
 When $\tilde{p}$ is known only up to a normalizing constant:
 
 $$\mathbb{E}_p[f(z)] \approx \frac{\sum_{i=1}^N w_i f(z_i)}{\sum_{i=1}^N w_i}, \quad w_i = \frac{\tilde{p}(z_i)}{q(z_i)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is biased for finite $N$ (ratio of expectations ≠ expectation of ratio) but consistent as $N \to \infty$. Most practical Bayesian applications use this form.
@@ -120,7 +126,8 @@ MCMC builds a Markov chain whose stationary distribution is the target $p(z)$. A
 2. Propose $z^* \sim q(z^* \mid z^{(t)})$ from a conditional proposal.
 3. Compute acceptance probability:
 
-   $$A = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
+$$A = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. Accept $z^*$ with probability $A$, otherwise stay at $z^{(t)}$.
@@ -146,11 +153,13 @@ The simplest proposal: $q(z^* \mid z^{(t)}) = \mathcal{N}(z^{(t)}, \sigma^2 I)$.
 HMC augments the parameter space with auxiliary momentum variables and simulates Hamiltonian dynamics. Proposals are far away with high acceptance probability:
 
 $$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $r$ is momentum and $M$ is the mass matrix. Simulate gradient-informed trajectories using leapfrog integration:
 
 $$r \leftarrow r - \frac{\epsilon}{2} \nabla_z U(z), \quad z \leftarrow z + \epsilon M^{-1} r, \quad r \leftarrow r - \frac{\epsilon}{2} \nabla_z U(z)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 HMC explores high-dimensional posteriors much more efficiently than RWM by using gradient information.
@@ -162,6 +171,7 @@ HMC explores high-dimensional posteriors much more efficiently than RWM by using
 A special case of MH where each coordinate is updated from its conditional distribution:
 
 $$z_i^{(t+1)} \sim p(z_i \mid z_1^{(t+1)}, \dots, z_{i-1}^{(t+1)}, z_{i+1}^{(t)}, \dots, z_d^{(t)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The acceptance probability is always 1 — Gibbs sampling never rejects. Requires tractable conditional distributions.
@@ -181,6 +191,7 @@ The acceptance probability is always 1 — Gibbs sampling never rejects. Require
 MCMC samples are autocorrelated, so the effective number of independent samples is:
 
 $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\rho_k$ is the autocorrelation at lag $k$. A well-tuned chain has $N_{\text{eff}} / N \approx 0.3\text{--}0.5$.
@@ -189,26 +200,30 @@ where $\rho_k$ is the autocorrelation at lag $k$. A well-tuned chain has $N_{\te
 
 1. **Importance Sampling Estimator** — weighted average from proposal distribution:
 
-   $$\mathbb{E}_p[f] \approx \frac{1}{N} \sum_{i=1}^N \frac{\tilde{p}(z_i)}{q(z_i)} f(z_i), \quad z_i \sim q(z)$$
+$$\mathbb{E}_p[f] \approx \frac{1}{N} \sum_{i=1}^N \frac{\tilde{p}(z_i)}{q(z_i)} f(z_i), \quad z_i \sim q(z)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Each sample is reweighted by the density ratio. Works when $q(z) > 0$ wherever $\tilde{p}(z) > 0$.
 
 2. **Metropolis-Hastings Acceptance Probability** — ensures detailed balance:
 
-   $$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
+$$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    If the proposal is symmetric ($q(z^* \mid z) = q(z \mid z^*)$), this simplifies to $\min(1, \tilde{p}(z^*)/\tilde{p}(z^{(t)}))$.
 
 3. **Effective Sample Size** — how many independent samples an MCMC chain is worth:
 
-   $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
+$$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. **HMC Hamiltonian** — energy function that guides proposals:
 
-   $$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
+$$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The gradient of $-\log \tilde{p}(z)$ provides the force that moves the proposal toward high-probability regions.

@@ -36,6 +36,8 @@ graph TD
     B --> D[Adaptive Acceptance]
     B --> E[Intelligent Routing]
     B --> F[Revenue Recovery]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -57,6 +59,8 @@ graph TD
     F -->|Low Risk| G[Approve]
     F -->|Medium Risk| H[3D Secure / Review]
     F -->|High Risk| I[Block]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Engineering
@@ -82,6 +86,8 @@ graph LR
     B[Merchant 2 sees fraud] --> D
     C[Merchant 3 sees fraud] --> D
     D --> E[All Merchants Protected]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 When a stolen card is used at one merchant, Stripe can block it at all merchants within minutes.
@@ -124,6 +130,8 @@ graph TD
     D --> F
     E --> F
     F --> G[Optimized Retry]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Optimization Techniques
@@ -162,6 +170,8 @@ graph TD
     D[Real-Time Signals] --> B
     B --> E[Feature Vector]
     E --> F[Model Serving]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Feature Type | Latency | Example |
@@ -214,6 +224,8 @@ graph TD
     D[Acquirer 2 Acceptance Rate] --> B
     E[Acquirer 3 Acceptance Rate] --> B
     B --> F[Selected Acquirer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Routing Factor | Weight |
@@ -247,6 +259,8 @@ graph TD
     C --> F[Optimized Recovery]
     D --> F
     E --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -276,6 +290,8 @@ graph LR
     C[Behavioral Signals] --> D
     D --> E[Risk Tier]
     E --> F[Trust Level]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

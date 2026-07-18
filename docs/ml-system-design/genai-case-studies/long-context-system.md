@@ -62,6 +62,8 @@ graph TD
     N[Prefix Cache<br/>Repeated Clauses] --> J
     O[Version Diff Engine] --> F
     P[Clause Database<br/>Pre-indexed Legal Patterns] --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

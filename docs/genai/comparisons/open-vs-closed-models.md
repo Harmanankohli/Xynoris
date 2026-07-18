@@ -32,6 +32,8 @@ graph TD
     E -->|High >1M/month| G{Have GPU infrastructure?}
     G -->|Yes| C
     G -->|No| H[Cost analysis needed]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Closed API"

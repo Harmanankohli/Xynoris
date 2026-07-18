@@ -69,6 +69,8 @@ flowchart TB
         O --> Q[Analytics Dashboard<br/>retail metrics]
         O --> R[Data Lake<br/>for model retraining]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Frame Sampling Strategies
@@ -93,6 +95,8 @@ flowchart LR
     C -->|No| E{Tracking active?}
     E -->|Yes| F[Lightweight tracking update<br/>Kalman filter only]
     E -->|No| G[Skip frame<br/>use cached result]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Keyframe Extraction
@@ -155,6 +159,8 @@ flowchart LR
     F --> G[Updated Tracks<br/>ID assignment]
     G --> H[Track Management<br/>create, update, delete]
     H --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Tracking Algorithms
@@ -191,6 +197,8 @@ flowchart LR
     E --> F{Objects<br/>of interest?}
     F -->|No| G[Log metadata only]
     F -->|Yes| G[Full Analysis Pipeline<br/>tracking + action + context]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Optimization Strategies
@@ -239,6 +247,8 @@ flowchart TB
     H -->|High| I[Auto-remove + notify]
     H -->|Medium| J[Human Review Queue]
     H -->|Low| K[Approve + monitor]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Retail Analytics

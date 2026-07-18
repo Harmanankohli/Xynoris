@@ -10,20 +10,32 @@ last_reviewed: 2026-07
 ## Comparisons Map
 
 ```mermaid
-mindmap
-  root(("ML Comparisons"))
-    Boosting vs Deep Learning
-      Tabular vs Unstructured
-      Training cost
-      Interpretability
-    Batch vs Online Learning
-      Full data vs Stream
-      Update frequency
-      Stability vs Adaptability
-    SQL vs NoSQL
-      Structured vs Flexible
-      Joins vs Denormalized
-      Consistency vs Scale
+flowchart LR
+    ROOT["ML Comparisons"]
+
+    subgraph SG0["Boosting vs Deep Learning"]
+        N0_0["Tabular vs Unstructured"]
+        N0_1["Training cost"]
+        N0_2["Interpretability"]
+    end
+
+    subgraph SG1["Batch vs Online Learning"]
+        N1_0["Full data vs Stream"]
+        N1_1["Update frequency"]
+        N1_2["Stability vs Adaptability"]
+    end
+
+    subgraph SG2["SQL vs NoSQL"]
+        N2_0["Structured vs Flexible"]
+        N2_1["Joins vs Denormalized"]
+        N2_2["Consistency vs Scale"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # ML Fundamentals Comparisons

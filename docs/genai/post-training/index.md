@@ -54,6 +54,8 @@ graph TD
     G --> M[Eval Suite]
     M -->|Regression| C
     M -->|Safety issues| F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### What Each Stage Contributes

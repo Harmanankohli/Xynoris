@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-SVMs are built on a deceptively simple idea: find the widest possible street separating two classes. The data points that define this street — the support vectors — are the only ones that matter for the decision boundary. For non-linearly separable data, the kernel trick maps features into higher dimensions where a linear separator exists, without ever computing the coordinates in that space. SVMs excel on small-to-medium datasets with clear margin structure.
+SVMs find the widest possible "no man's land" between two groups of points. Imagine drawing a road between red dots and blue dots: SVMs find the road position and angle that maximizes the road's width (the **margin**). Only the dots closest to the road edges matter — these are the **support vectors**. For data that cannot be separated by a straight line (like a ring of blue dots around a cluster of red dots), the **kernel trick** implicitly lifts the data into a higher-dimensional space where a straight separator does exist — without ever computing the new coordinates directly. SVMs work well on small-to-medium datasets where the groups have a clear gap between them.
 
 ## Intuition
 
@@ -27,14 +27,21 @@ For data that isn't linearly separable (like a circle of red points inside a rin
 For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin. The primal form maximizes the margin subject to all points being correctly classified:
 
 $$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 \;\forall\, i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The street width is **2/‖w‖** — keeping ‖w‖ small makes the street wide. The constraint **y^(i)(w^T x^(i) + b) ≥ 1** forces every point to sit on the correct side by at least one unit: label **y^(i) = +1** points satisfy **w^T x^(i) + b ≥ 1**, and **y^(i) = −1** points satisfy **w^T x^(i) + b ≤ −1**. No point can be inside the street — it's the widest possible gap with no violations.
+    The road (separator) is defined by a direction and an offset. The road's width is controlled by how
+    "stretched" its direction vector is — keeping the direction vector as compact as possible makes the
+    road as wide as possible. The constraint ensures every data point sits clearly on the correct side:
+    every "positive" example is at least 1 unit above the road centerline, and every "negative" example
+    is at least 1 unit below it. No point is allowed to sit in the road itself — it must be widest
+    possible gap with no violations.
 
 Equivalently, minimize the inverse margin:
 
 $$\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2 \quad \text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is the hard margin formulation — it only works when the data is perfectly separable.
@@ -44,6 +51,7 @@ This is the hard margin formulation — it only works when the data is perfectly
 Real data is rarely perfectly separable. The soft margin formulation introduces slack variables $\xi_i$ for each misclassified point:
 
 $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{m}\xi_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -52,6 +60,7 @@ $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=
 subject to the relaxed constraints, where $C$ controls the tradeoff between margin width and violations:
 
 $$\text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\xi_i$ are slack variables (margin violations) and $C$ controls the tradeoff:
@@ -63,6 +72,7 @@ where $\xi_i$ are slack variables (margin violations) and $C$ controls the trade
 When data isn't linearly separable, SVMs map $\mathbf{x} \to \phi(\mathbf{x})$ into a higher-dimensional space. Computing $\phi(\mathbf{x})$ explicitly can be expensive, but the kernel function computes dot products in the transformed space directly:
 
 $$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -82,6 +92,7 @@ Common kernels:
 The SVM optimization is typically solved in its dual form:
 
 $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j K(\mathbf{x}_i, \mathbf{x}_j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -90,6 +101,7 @@ $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alph
 subject to box constraints and a linear equality constraint on the dual variables:
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Only support vectors have $\alpha_i > 0$, making predictions sparse.
@@ -99,6 +111,8 @@ graph TD
     A[Input Space<br/>Not linearly separable] -->|Kernel Function K| B[High-Dimensional Feature Space]
     B --> C[Linear Hyperplane<br/>Maximum Margin]
     C --> D[Decision Boundary<br/>in Original Space]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Math & Code
@@ -362,7 +376,8 @@ graph TD
     Data is no longer perfectly separable. Use soft margin with $C = 10$:
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
     - Margin shrinks to $2 / 1.80 = 1.11$
@@ -421,7 +436,8 @@ graph TD
     Data is no longer perfectly separable. Use soft margin with $C = 10$:
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
     - Margin shrinks to $2 / 1.80 = 1.11$

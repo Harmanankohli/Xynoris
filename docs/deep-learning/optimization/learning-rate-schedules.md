@@ -34,6 +34,7 @@ Schedules solve both: small at the start, large in the middle, small at the end.
 Warmup linearly (or gradually) increases the learning rate from near-zero to the target rate over the first $T_w$ steps:
 
 $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -49,6 +50,7 @@ $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
 The simplest decay: multiply the learning rate by $\gamma$ every $k$ epochs:
 
 $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +65,7 @@ Common in ResNet training: divide by 10 every 30 epochs. Simple and effective bu
 Smoothly decays the learning rate following a cosine curve:
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -79,6 +82,7 @@ where $T$ is the total number of steps. The rate starts at $\eta_{\max}$, decays
 Simply interpolates linearly from $\eta_{\max}$ to 0 (or $\eta_{\min}$):
 
 $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -120,29 +124,37 @@ The insight: most of the training happens at a constant rate, and the final deca
 === "Math"
 
     **Linear warmup:**
+
     $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_target** is the full learning rate you eventually want to use. **T_w** is the warmup duration in steps. **t/T_w** is the fraction of warmup complete — linearly increasing from 0 to 1. So **η_t** ramps from 0 at step 0 to **η_target** at step **T_w**. This prevents early training instability: at the start, gradients are noisy and parameter scales are random, so a gentle ramp avoids immediately taking huge, destructive steps.
 
     **Step decay:**
+
     $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η₀** is the initial learning rate. **γ** is the decay factor (e.g., 0.1 = drop by 90%). **k** is the step interval (e.g., every 30 epochs). **⌊t/k⌋** is the number of complete intervals elapsed — an integer that increments by 1 every **k** steps. So **η_t = η₀ · γ^⌊t/k⌋**: the learning rate stays constant for **k** steps, then drops by factor **γ**, stays flat another **k** steps, drops again, etc. This gives a staircase schedule.
 
     **Cosine annealing:**
+
     $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_max** is the peak learning rate, **η_min** is the floor (often 0). **T** is the total number of training steps. **cos(πt/T)** starts at +1 (when **t=0**) and decreases to −1 (when **t=T**). So **(1 + cos(πt/T))** goes from 2 to 0, and after scaling by ½(η_max − η_min) and shifting by η_min, the learning rate smoothly decays from **η_max** to **η_min**. The cosine shape makes the decay fast in the middle and slow at the start and end — a gentle landing.
 
     **Linear decay:**
+
     $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_max** is the starting (maximum) learning rate. **t/T** is the fraction of training complete. **(1 − t/T)** linearly decreases from 1 at **t=0** to 0 at **t=T**. The learning rate **η_t** thus ramps down straight from **η_max** to 0 at a constant rate — no warmup, no cosine curve, just a straight line. Simple but effective for fine-tuning and many NLP tasks. The step at any point is proportional to how much training remains.
@@ -256,13 +268,21 @@ The insight: most of the training happens at a constant rate, and the final deca
 
 ## Common Follow-Up Questions
 
-1. **Why cosine over linear decay?** — Cosine decays slowly at the start and end, spending more time at higher learning rates (exploring) and having a gentler landing. Empirically it works slightly better, but the gap is small.
+1. **Why cosine over linear decay?**
 
-2. **How do you choose the warmup duration?** — Rule of thumb: 5-10% of total steps for cosine schedules, or a fixed number like 1000-5000 steps for large models. Too short warmup → instability; too long → wasted compute.
+   Cosine decays slowly at the start and end, spending more time at higher learning rates (exploring) and having a gentler landing. Empirically it works slightly better, but the gap is small.
 
-3. **Can you restart the schedule after loading a checkpoint?** — Yes, and you should. Set the scheduler's `last_epoch` to the saved step count. Some schedules (SGDR) explicitly use restarts as a feature.
+2. **How do you choose the warmup duration?**
 
-4. **Why does the decay phase matter so much for LLMs?** — Research on WSD schedules shows that the "stable" phase builds general capabilities, while the rapid "decay" phase collapses the model into a specific task distribution, improving quality on the target metrics.
+   Rule of thumb: 5-10% of total steps for cosine schedules, or a fixed number like 1000-5000 steps for large models. Too short warmup → instability; too long → wasted compute.
+
+3. **Can you restart the schedule after loading a checkpoint?**
+
+   Yes, and you should. Set the scheduler's `last_epoch` to the saved step count. Some schedules (SGDR) explicitly use restarts as a feature.
+
+4. **Why does the decay phase matter so much for LLMs?**
+
+   Research on WSD schedules shows that the "stable" phase builds general capabilities, while the rapid "decay" phase collapses the model into a specific task distribution, improving quality on the target metrics.
 
 ## Common Mistakes & Misconceptions
 

@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A churn classifier predicts *who will churn*. An uplift model predicts *who will stop churning because of your intervention*. The difference is critical: sending a retention offer to someone who would have churned anyway (and still churns) wastes money, and sending it to someone who would never have churned wastes money too. You want to target **persuadables** — users whose behavior *changes* because of the treatment. Uplift modeling estimates the individual treatment effect $\tau(x) = Y(1 \mid x) - Y(0 \mid x)$, enabling targeted interventions that maximize incremental impact rather than just response probability.
+A regular churn classifier predicts "who will churn?" — but that's the wrong question for interventions. An **uplift model** predicts "who will stop churning *because* we intervene?" — a much more valuable question. Consider four types of users: (1) **Persuadables** — would churn without the offer, won't churn with it. These are who you want to target. (2) **Sure things** — would stay regardless. Sending them a discount wastes money. (3) **Lost causes** — will churn no matter what you do. Wasted effort. (4) **Do-not-disturbs** — would stay but will churn *if* you annoy them with an offer. Sending them an offer actually hurts. Uplift modeling estimates which group each user falls into, so you can concentrate your intervention budget only on the persuadables.
 
 ## Intuition
 
@@ -51,6 +51,7 @@ Meta-learners decompose the uplift estimation problem into standard supervised l
 Train one model with treatment as a feature:
 
 $$\hat{\tau}(x) = \hat{f}(x, T = 1) - \hat{f}(x, T = 0)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,16 +64,19 @@ Simple but the model can ignore the treatment variable if other features are mor
 Train separate models for treated and control:
 
 $$\hat{\mu}_1(x) = \mathbb{E}[Y \mid T = 1, X = x]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This models the treated outcome.
 
 $$\hat{\mu}_0(x) = \mathbb{E}[Y \mid T = 0, X = x]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This models the control outcome. The uplift estimate is the difference:
 
 $$\hat{\tau}(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -87,6 +91,8 @@ graph TD
     B --> D["Uplift: τ̂(x) = μ̂₁(x) - μ̂₀(x)"]
     C --> D
     D --> E["Target users with highest τ̂(x)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 #### X-Learner (Cross-Learner)
@@ -117,6 +123,7 @@ Standard accuracy metrics don't work for uplift models because the ground truth 
 **Qini curve**: Sort users by predicted uplift (highest first). For each fraction $q$ of users targeted, plot the incremental gain:
 
 $$\text{Qini}(q) = \left(\sum_{i \in \text{treated, top } q} Y_i - \frac{\sum_{i \in \text{control, top } q} Y_i}{n_c(q)} \cdot n_t(q)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -129,6 +136,8 @@ graph LR
     A["Sort by predicted uplift"] --> B["Target top q% of users"]
     B --> C["Compare treated vs control outcomes in targeted group"]
     C --> D["Plot cumulative incremental gain"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Model Quality | Qini Curve Shape |

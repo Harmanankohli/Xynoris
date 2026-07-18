@@ -36,6 +36,8 @@ flowchart LR
     Alloc --> Cache["KV Cache Blocks"]
     Cache --> Attn["Attention<br>Scatter/Gather"]
     Note["<5% waste<br>vs 30-60% contiguous"] -.-> Alloc
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Intuition

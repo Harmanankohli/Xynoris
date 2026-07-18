@@ -24,6 +24,8 @@ graph LR
     Clean --> Transform["GroupBy / Agg"]
     Transform --> Widen["Pivot / Reshape"]
     Widen --> ML["ML Pipeline"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Creating DataFrames

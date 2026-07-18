@@ -24,6 +24,8 @@ graph LR
     Preproc --> Pipe["Pipeline"]
     Pipe --> Model["Model Training"]
     Model --> Eval["Evaluation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## The Estimator API — Everything Follows One Pattern

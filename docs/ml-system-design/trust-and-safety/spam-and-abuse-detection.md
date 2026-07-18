@@ -76,6 +76,8 @@ graph TB
     MESSAGING --> HARASSMENT
     MESSAGING --> SCAMS
     MESSAGING --> PHISHING
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -153,6 +155,8 @@ graph TB
     USER_REPORT --> MODEL_UPDATE
     HAM_CORRECTION --> MODEL_UPDATE
     MANUAL_LABEL --> MODEL_UPDATE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -266,6 +270,8 @@ graph TB
     ML --> SCORE[Fake Probability]
     RULES --> SCORE
     GRAPH --> SCORE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -359,6 +365,8 @@ graph TB
     PATTERN --> SCORE
     GRAPH --> SCORE
     URL_CHECK --> SCORE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Scam Pattern Detection
@@ -459,6 +467,8 @@ graph LR
     REVIEW --> LABEL
     LABEL --> RETRAIN[Retrain Model]
     LABEL --> REPUTATION[Update Reputation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Active Learning
@@ -497,13 +507,21 @@ graph LR
 
 ### Common Follow-Up Questions
 
-1. **"How do you handle a new spam campaign?"** — Rapid detection through anomaly detection (burst patterns), quick rule deployment, emergency model update, retroactive sweep of recent content.
+1. **"How do you handle a new spam campaign?"**
 
-2. **"What's the cost of a false positive?"** — Depends on context: email false positive = missed important message (high cost), comment false positive = user frustration (medium cost). Design thresholds accordingly.
+   Rapid detection through anomaly detection (burst patterns), quick rule deployment, emergency model update, retroactive sweep of recent content.
 
-3. **"How do you detect sophisticated phishing?"** — URL analysis (domain age, SSL cert, visual similarity to legitimate sites), content analysis (urgency, impersonation), sender reputation, sandboxed link following.
+2. **"What's the cost of a false positive?"**
 
-4. **"How do you handle adversarial attacks on your model?"** — Ensemble diversity, feature obfuscation, regular model refresh, adversarial training, rule-based fallbacks for known attack patterns.
+   Depends on context: email false positive = missed important message (high cost), comment false positive = user frustration (medium cost). Design thresholds accordingly.
+
+3. **"How do you detect sophisticated phishing?"**
+
+   URL analysis (domain age, SSL cert, visual similarity to legitimate sites), content analysis (urgency, impersonation), sender reputation, sandboxed link following.
+
+4. **"How do you handle adversarial attacks on your model?"**
+
+   Ensemble diversity, feature obfuscation, regular model refresh, adversarial training, rule-based fallbacks for known attack patterns.
 
 ### Key Metrics
 

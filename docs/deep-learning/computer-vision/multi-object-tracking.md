@@ -30,20 +30,25 @@ The Kalman filter predicts the current state from the previous state, then corre
 **Prediction step:**
 
 $$\hat{x}_{t|t-1} = F \cdot \hat{x}_{t-1|t-1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$P_{t|t-1} = F \cdot P_{t-1|t-1} \cdot F^T + Q$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Update step:**
 
 $$K_t = P_{t|t-1} \cdot H^T \cdot (H \cdot P_{t|t-1} \cdot H^T + R)^{-1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$\hat{x}_{t|t} = \hat{x}_{t|t-1} + K_t \cdot (z_t - H \cdot \hat{x}_{t|t-1})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$P_{t|t} = (I - K_t \cdot H) \cdot P_{t|t-1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: predict where the object should be based on a constant-velocity model ($F$). The prediction has uncertainty ($P$). When a new detection arrives as measurement $z_t$, compute the optimal blending factor $K_t$ (Kalman gain) between prediction and measurement. More certain prediction → trust prediction more; more certain measurement → trust measurement more.
@@ -69,6 +74,7 @@ Read this as: predict where the object should be based on a constant-velocity mo
 Given a cost matrix $C$ of size $N_{\text{tracks}} \times N_{\text{detections}}$ (cost = 1 - IoU for SORT, or a weighted combination of appearance and motion distance for DeepSORT), the optimal assignment minimizes the total cost:
 
 $$\min_{\pi} \sum_{i=1}^{N_{\text{tracks}}} C[i, \pi(i)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\pi$ is a one-to-one assignment function. The Hungarian algorithm solves this in $O(n^3)$ time, but with at most a few hundred tracks/detections per frame, this is effectively real-time.
@@ -82,7 +88,7 @@ SORT uses the minimal setup for tracking-by-detection:
 1. **Detection:** Run an object detector (e.g., YOLO) on each frame.
 2. **Motion prediction:** A Kalman filter with constant-velocity model predicts each track's position in the next frame.
 3. **Data association:** Compute IoU between predicted track boxes and detected boxes. Build the cost matrix as $1 - \text{IoU}$. Use Hungarian algorithm for optimal assignment.
-4. **Track management:** Unmatched detections become new tracks. Unmatched tracks are kept for $\text{Amax}$ frames ($\text{Amax} = 1$ in standard SORT — one missed frame terminates the track). Tracks matched for fewer than $\text{min\_hits}$ frames are not published (to filter false positives).
+4. **Track management:** Unmatched detections become new tracks. Unmatched tracks are kept for $\text{Amax}$ frames ($\text{Amax} = 1$ in standard SORT — one missed frame terminates the track). Tracks matched for fewer than $\text{min hits}$ frames are not published (to filter false positives).
 
 ### DeepSORT
 
@@ -111,6 +117,8 @@ graph TD
     F --> G
     G --> H[Publish tracks]
     H --> I[Predict positions for frame t+1]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

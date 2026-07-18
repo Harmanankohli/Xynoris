@@ -111,6 +111,8 @@ graph TB
     E --> F
     F --> G[Relevance Ranking]
     G --> H[Context Assembly]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Memory Types
@@ -155,6 +157,8 @@ graph LR
     F --> H
     G --> H
     H --> I[LLM]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Prompt Construction
@@ -278,6 +282,8 @@ graph TB
     E --> H
     F --> I
     G --> J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Sync Strategy
@@ -360,6 +366,8 @@ graph TB
     F --> M
     D --> N
     G --> O
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

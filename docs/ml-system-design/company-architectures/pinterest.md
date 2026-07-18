@@ -34,6 +34,8 @@ graph TD
     B --> G[Homefeed Ranking]
     B --> H[Visual Search]
     B --> I[Shopping]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -51,6 +53,8 @@ graph TD
     C --> D[Similarity Search]
     D --> E[Visual Results]
     D --> F[Shopping Results]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### How Visual Search Works
@@ -75,6 +79,8 @@ graph LR
     C --> F["Shop Similar: Sofa"]
     D --> G["Shop Similar: Lamp"]
     E --> H["Shop Similar: Rug"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Visual Embedding Architecture
@@ -95,6 +101,8 @@ graph TD
     B --> D[Object Head]
     B --> E[Style Head]
     B --> F[Shopping Head]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -128,6 +136,8 @@ graph TD
     C --> D[Heavy Ranker]
     D --> E[Diversity Re-ranking]
     E --> F[Homefeed]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Engagement Prediction
@@ -155,6 +165,8 @@ graph LR
     B --> D[Combined Embedding]
     C --> D
     D --> E[Similarity Search]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Collaborative Filtering
@@ -193,6 +205,8 @@ graph TD
     C --> D[eCPM Calculation]
     D --> E[Quality Adjustment]
     E --> F[Final Ad Rank]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### eCPM Optimization
@@ -239,6 +253,8 @@ graph TD
     C --> D[Visual Embedding]
     D --> E[Catalog Match]
     E --> F[Product Listing]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Visual Similarity for Shopping

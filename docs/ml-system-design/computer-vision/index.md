@@ -21,6 +21,8 @@ flowchart LR
     B --> C[Model Inference<br/>classification, detection, segmentation]
     C --> D[Post-Processing<br/>NMS, thresholding, tracking]
     D --> E[Serving<br/>API, webhook, database]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Every CV system in production follows this pattern. The design decisions are in each stage:
@@ -176,6 +178,8 @@ flowchart TD
     G --> U{Real-time stream?}
     U -->|Yes| V["Cascaded: detect → track → classify"]
     U -->|No, batch| W[Full analysis pipeline]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## CV Evaluation Cheat Sheet

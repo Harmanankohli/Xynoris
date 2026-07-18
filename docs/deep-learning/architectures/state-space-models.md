@@ -16,7 +16,7 @@ State Space Models (SSMs) offer a path beyond the $O(n^2)$ cost of transformers 
 
 ## TL;DR
 
-Transformers achieve quality through attention, but attention is $O(n^2)$ in sequence length. SSMs parameterize sequence modeling as a continuous-time linear system discretized for token sequences, enabling $O(n)$ or $O(n \log n)$ processing. The S4 model (Structured State Spaces for Sequences) introduced a diagonal-plus-low-rank parameterization with an efficient FFT-based convolution. Mamba added input-dependent (selective) gating, making the state transitions depend on the current token — a key departure from linear time-invariant (LTI) systems. Hybrid architectures (e.g., Jamba) interleave Mamba layers with sparse attention layers, attempting to capture the best of both worlds. As of 2025–2026, attention still dominates frontier LLMs, but SSMs are competitive on tasks requiring long-range context and are actively researched.
+Transformers read sequences by letting every word look at every other word — this is powerful but slow: if the sequence is twice as long, the computation takes four times as long. **State Space Models (SSMs)** take an alternative approach inspired by physics: instead of comparing every word to every other word, maintain a compact "state" (summary of what you've read so far) and update it one token at a time. This scales much more smoothly with sequence length. **Mamba** is the most influential SSM: it adds a trick where the state update rules change based on the current input, so the model can choose what to remember and forget (unlike older SSMs which treated all tokens the same way). As of 2025–2026, Transformers still lead on most benchmarks, but SSMs are competitive for very long sequences and actively researched.
 
 ## Intuition
 
@@ -31,6 +31,7 @@ The catch: if the update rule is the same for every token (linear time-invariant
 Standard self-attention computes:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -41,7 +42,9 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 ### The SSM Formulation
 
 An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ evolves over time, driven by the input $x(t)$, and the output $y(t)$ reads from the state. The evolution and output are both linear:
+
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -49,13 +52,16 @@ $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 The state derivative depends linearly on the current state and input; the output then reads from the state.
 
 $$y(t) = \boldsymbol{C} h(t)$$
+
 <!-- eli5-skip: explained in prose above -->
 ???+ eli5 "🧸 Explain Like I'm 5"
     The state holds the system's whole memory, and the readout picks out what matters now. The state **h(t)** accumulates everything — like the room's full thermal history. The readout matrix **C** decides which parts of that history matter for the current output; maybe you care about the average temperature, not the exact fluctuations. So **C** picks out the relevant dimensions. Together, **A**, **B**, and **C** form a complete recipe: evolve the state with **A** and **B**, then read it with **C**.
 The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolves on its own, $\boldsymbol{B}$ maps the input into the state, and $\boldsymbol{C}$ extracts the output.
 
 For discrete tokens, discretize with step size $\Delta$. The continuous update becomes a recurrence: the new state depends on the previous state and the current input:
+
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +69,7 @@ $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
 The discretized output equation mirrors the continuous form.
 
 $$y_t = \boldsymbol{C} h_t$$
+
 <!-- eli5-skip: explained in prose above -->
 ???+ eli5 "🧸 Explain Like I'm 5"
     The output at each step is just the readout applied to the current state. It is the readout **C** applied to **hₜ**, and the same matrix **C** is reused at every step — this is the linear time-invariant property. Because the system is linear and the parameters are shared across time, the entire sequence can be computed as a convolution, which is why SSMs can be trained in parallel like Transformers.
@@ -71,6 +78,7 @@ where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol
 This is a linear recurrence — equivalent to a global convolution with kernel:
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -93,6 +101,8 @@ graph LR
     E --> D
     style C fill:#e1f5fe
     style E fill:#e8f5e8
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key insight: the recurrence and convolution are dual views of the same operation. Use the convolution view for efficient parallel training; use the recurrence view for autoregressive generation.
@@ -102,6 +112,7 @@ The key insight: the recurrence and convolution are dual views of the same opera
 Mamba (Gu & Dao, 2023) breaks the LTI constraint by making $\boldsymbol{B}$, $\boldsymbol{C}$, and $\Delta$ input-dependent:
 
 $$\boldsymbol{B}_t = \text{Linear}_B(x_t), \quad \boldsymbol{C}_t = \text{Linear}_C(x_t), \quad \Delta_t = \text{softplus}(\text{Linear}_\Delta(x_t))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -137,6 +148,8 @@ graph TD
     subgraph "Ratio"
         G["~7:1 Mamba:Attention layers"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Jamba** (AI21, 2024) interleaves Mamba and attention layers at a roughly 7:1 ratio, with MoE on the attention layers. This captures:
@@ -176,6 +189,7 @@ The most promising direction may be hybrids that use SSMs for most layers and at
 The continuous-time SSM defines how the hidden state evolves and produces output.
 
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t), \quad y(t) = \boldsymbol{C} h(t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -188,6 +202,7 @@ In practice, we discretize this continuous system for processing token sequences
 After discretization, the SSM operates as a recurrent neural network.
 
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t, \quad y_t = \boldsymbol{C} h_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -200,6 +215,7 @@ The discretization step size controls how much each token influences the state.
 Zero-order hold discretization converts the continuous parameters to discrete form.
 
 $$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -212,6 +228,7 @@ These discrete parameters define the recurrence and convolution views.
 The recurrence can be unrolled into a convolution kernel for parallel training.
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots, \boldsymbol{C}\bar{\boldsymbol{A}}^{n-1}\bar{\boldsymbol{B}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -224,6 +241,7 @@ Mamba's selective mechanism breaks this convolution view by making parameters in
 With input-dependent parameters, the SSM becomes selective but loses the convolution view.
 
 $$h_t = \text{diag}(\bar{\boldsymbol{A}}_t) h_{t-1} + \bar{\boldsymbol{B}}_t x_t, \quad y_t = \boldsymbol{C}_t \cdot h_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

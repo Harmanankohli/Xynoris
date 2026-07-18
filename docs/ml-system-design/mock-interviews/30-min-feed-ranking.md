@@ -542,7 +542,9 @@ We'd run A/B tests and measure CTR. If CTR goes up, the new model is better. We'
         O --> P
         P --> Q[Re-Ranking<br/>Diversity + Well-being]
         Q --> R[Top 50 Posts]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Candidate Generation:** three sources — followee content (pre-computed pool, updated on new post), social graph expansion (friends-of-friends), interest-based discovery. Merged → ~500 candidates. **Stage 2 — Lightweight Ranking:** small GBDT or logistic regression on ~50 features; filters to ~200 candidates. **Stage 3 — Multi-Task DNN:** shared 3-layer backbone (512→256→128) with 7 task-specific heads (click, like, comment, share, dwell>30s as positives; hide, report as negatives). Multi-objective score = Σ(w_positive × P(positive)) − Σ(w_negative × P(negative)). Weights tuned via A/B with long-term retention as ultimate metric. **Stage 4 — Re-Ranking:** diversity (max 3 consecutive from same creator), exploration slots (10 %), new creator boost, well-being guardrail (max 2 consecutive negative-impact posts), ad insertion, freshness boost.
 

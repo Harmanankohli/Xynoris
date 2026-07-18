@@ -21,6 +21,8 @@ flowchart LR
     FE --> Small["Small dataset"]
     FT --> Large["Large dataset"]
     PEFT --> Efficient["Efficient adaptation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -94,12 +96,16 @@ graph TD
         F3 --> T1[Conv 4 - Fine-tuned]
         T1 --> H2["New Head: 10 Medical Classes"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **Feature Extraction (Frozen Backbone):**
-   $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
+
+$$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -110,7 +116,9 @@ graph TD
    - Only $W_{\text{new}}, b_{\text{new}}$ receive gradient updates
 
 2. **Fine-Tuning with Discriminative Learning Rates:**
-   $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
+
+$$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -121,7 +129,9 @@ graph TD
    - $L$: task loss on the target dataset
 
 3. **Effective Data Multiplier:**
-   $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
+
+$$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -132,7 +142,9 @@ graph TD
    - $\beta > 1$: transfer amplification factor (transfer makes each target sample more valuable)
 
 4. **Freezing Threshold Heuristic:**
-   $$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
+
+$$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

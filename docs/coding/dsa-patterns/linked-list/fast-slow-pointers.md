@@ -28,6 +28,8 @@ flowchart TD
     Loop -->|No| NoCycle["Return False\nNo Cycle"]
     Cycle --> FindStart["Find Cycle Start\nReset slow to head\nMove both at speed 1"]
     FindStart --> Meet2["Meeting Point = Cycle Start"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 5. Linked List Cycle (Easy)

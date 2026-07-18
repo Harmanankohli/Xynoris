@@ -616,7 +616,9 @@ We'd run A/B tests comparing the new model to the old one. If CTR and conversion
         I --> J[Neural Re-Ranker<br/>Top-50 Cross-Encoder]
         J --> K[Re-Ranking<br/>Sponsored + Diversity]
         K --> L[Top 40 Results]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Query Understanding:** spell correction (edit distance + context-aware), synonym expansion, intent classification (~5ms). **Stage 2 — Retrieval:** BM25 (Elasticsearch, top-500) + dense bi-encoder ANN (E5-Large/BGE-Large, ScaNN 512 shards, top-500). RRF fusion → top-1000 (~20ms). **Stage 3 — Pre-Ranking:** lightweight GBDT on ~50 features; filters to top-200 (~10ms). **Stage 4 — Ranking:** LambdaMART (2000 trees, depth 8, 200+ features). Pairwise loss directly optimizes NDCG via LambdaRank gradient. Fast (~1ms for 200 candidates). Optionally: cross-encoder (BERT-style) on top-50 for semantic precision (~20ms). **Stage 5 — Re-Ranking:** insert sponsored at positions 1/4/8, diversity (multi-brand), freshness boost, business rules (~5ms). Total: ~75ms (within 200ms budget).
 

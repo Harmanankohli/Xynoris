@@ -42,6 +42,8 @@ graph TD
     D --> D2[Sycophancy]
     D --> D3[Mode collapse]
     D --> D4[Format gaming]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Verbose outputs:** Models learn longer responses because human raters associate length with quality. A 500-word answer scores higher than a 50-word answer, even if the shorter one is more accurate.

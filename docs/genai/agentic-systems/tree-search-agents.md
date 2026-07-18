@@ -48,6 +48,8 @@ flowchart TD
         C3 -->|"pruned"| Y[Low score]
         C5 --> D3[Final - correct]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -99,6 +101,8 @@ flowchart LR
         Sim2 --> B1[Update all nodes<br/>in path]
         B1 --> S1
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 3. LATS — Language Agent Tree Search
@@ -124,6 +128,7 @@ def ucb_score(node, parent_visits, c=1.41):
 The UCB score for selecting which child node to explore:
 
 $$\text{UCB}(s, a) = Q(s, a) + c \cdot \sqrt{\frac{\ln N(s)}{N(s, a)}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: pick the child with the highest average reward plus an exploration bonus. The bonus shrinks as you visit the child more often ($N(s, a)$ in the denominator), forcing the algorithm to eventually try all children.
@@ -145,6 +150,7 @@ Read this as: pick the child with the highest average reward plus an exploration
 The improvement in expected reward from tree search with branching factor $b$ and depth $d$:
 
 $$P(\text{correct} \mid b, d) \geq 1 - (1 - p_{\text{step}})^{b^d}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_{\text{step}}$ is the probability a single random path finds the correct answer.

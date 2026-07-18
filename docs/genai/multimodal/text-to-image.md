@@ -28,6 +28,8 @@ flowchart TD
     UN -->|Iterate T times| Z0[Clean Latent z₀]
     Z0 --> DEC[VAE Decoder]
     DEC --> IMG[Generated Image 512×512]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 1. **Text encoding**: CLIP text encoder converts the prompt to a sequence of embeddings
@@ -45,6 +47,8 @@ flowchart TD
     CN -->|Zero convolution| M[Merge into\nBase UNet]
     T[Text Prompt] --> M
     M --> O[Conditioned Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key mechanism**: The ControlNet branch mirrors the U-Net encoder. Its outputs are added to the base U-Net via **zero convolutions** ($3\times3$ convolutions initialized to zero), so at the start of training, the ControlNet has no effect — training starts from the base model's behavior.
@@ -60,6 +64,7 @@ IP-Adapter injects a reference image as a "visual prompt" alongside text. Instea
 3. Injects them into the U-Net via **decoupled cross-attention** — a separate cross-attention layer that attends to image features, parallel to the text cross-attention
 
 $$\text{Attention} = \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_t^T}{\sqrt{d}}\right)\mathbf{V}_t + \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_i^T}{\sqrt{d}}\right)\mathbf{V}_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This lets the model combine text guidance ("a painting of a cat") with visual style guidance (a reference image's aesthetic) independently.
@@ -95,6 +100,7 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 **CLIP Score**: Measures cosine similarity between the generated image's CLIP embedding and the text prompt's CLIP embedding. Higher means better text alignment. Doesn't measure image quality.
 
 $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text{img}}(x_i), \text{CLIP}_{\text{txt}}(y_i)))$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Human evaluation** remains the gold standard — ELO ratings from head-to-head comparisons (as in Chatbot Arena but for images).
@@ -102,13 +108,17 @@ $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text
 ## Key Equations
 
 **ControlNet zero convolution output**:
+
 $$\mathbf{y} = \mathcal{F}(\mathbf{x}; \Theta) + \mathcal{Z}(\mathcal{F}(\mathbf{x} + \mathcal{C}(\mathbf{c}); \Theta_c))$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\mathcal{Z}$ is zero convolution (initialized so $\mathcal{Z}(\cdot) = 0$ at training start), $\mathcal{C}$ is the condition encoder, and $\Theta_c$ are trainable ControlNet parameters.
 
 **LoRA weight update**:
+
 $$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}\mathbf{x}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\alpha$ is a scaling factor, $r$ is the rank, and $\frac{\alpha}{r}$ controls adaptation strength.

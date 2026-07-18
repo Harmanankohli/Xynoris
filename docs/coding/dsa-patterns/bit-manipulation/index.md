@@ -28,6 +28,8 @@ flowchart TD
     Power -->|No| Mask{"Bit Mask /<br>Subset Enum?"}
     Mask -->|Yes| BitMask["Use (1 << i)"]
     Mask -->|No| Ops["AND / OR / Shift"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Bit Operation Cheat Sheet

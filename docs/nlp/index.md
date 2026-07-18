@@ -11,30 +11,48 @@ last_reviewed: 2026-07
 ## Section Map
 
 ```mermaid
-mindmap
-  root(("NLP"))
-    Text Preprocessing
-      Tokenization
-      Embeddings
-      Subword Methods
-    Classical NLP
-      TF-IDF / BoW
-      NER
-      Text Classification
-    Language Models
-      BERT Family
-      GPT Family
-      T5
-      Scaling Laws
-    Fine-Tuning
-      Full FT
-      LoRA / PEFT
-      Instruction Tuning
-      RLHF / DPO
-    Evaluation
-      Perplexity
-      BLEU / ROUGE
-      LLM as Judge
+flowchart LR
+    ROOT["NLP"]
+
+    subgraph SG0["Text Preprocessing"]
+        N0_0["Tokenization"]
+        N0_1["Embeddings"]
+        N0_2["Subword Methods"]
+    end
+
+    subgraph SG1["Classical NLP"]
+        N1_0["TF-IDF / BoW"]
+        N1_1["NER"]
+        N1_2["Text Classification"]
+    end
+
+    subgraph SG2["Language Models"]
+        N2_0["BERT Family"]
+        N2_1["GPT Family"]
+        N2_2["T5"]
+        N2_3["Scaling Laws"]
+    end
+
+    subgraph SG3["Fine-Tuning"]
+        N3_0["Full FT"]
+        N3_1["LoRA / PEFT"]
+        N3_2["Instruction Tuning"]
+        N3_3["RLHF / DPO"]
+    end
+
+    subgraph SG4["Evaluation"]
+        N4_0["Perplexity"]
+        N4_1["BLEU / ROUGE"]
+        N4_2["LLM as Judge"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -66,25 +84,43 @@ NLP is the backbone of GenAI. Understanding how tokenization works, why BERT use
    → [LLM as Judge](evaluation/llm-as-judge.md)
 
 ```mermaid
-mindmap
-  root(Natural Language Processing)
-    Text Preprocessing
-      Tokenization
-      Embeddings
-    Classical NLP
-      TF-IDF
-      NER
-    Language Models
-      BERT
-      GPT
-      T5
-    Fine-Tuning
-      Full Fine-Tuning
-      LoRA
-      RLHF
-    Evaluation
-      Perplexity
-      BLEU
+flowchart LR
+    ROOT["Natural Language Processing"]
+
+    subgraph SG0["Text Preprocessing"]
+        N0_0["Tokenization"]
+        N0_1["Embeddings"]
+    end
+
+    subgraph SG1["Classical NLP"]
+        N1_0["TF-IDF"]
+        N1_1["NER"]
+    end
+
+    subgraph SG2["Language Models"]
+        N2_0["BERT"]
+        N2_1["GPT"]
+        N2_2["T5"]
+    end
+
+    subgraph SG3["Fine-Tuning"]
+        N3_0["Full Fine-Tuning"]
+        N3_1["LoRA"]
+        N3_2["RLHF"]
+    end
+
+    subgraph SG4["Evaluation"]
+        N4_0["Perplexity"]
+        N4_1["BLEU"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Subsections

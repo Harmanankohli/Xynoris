@@ -21,6 +21,8 @@ flowchart LR
   C --> D[Technical Coding]
   D --> E[Product Decomposition]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

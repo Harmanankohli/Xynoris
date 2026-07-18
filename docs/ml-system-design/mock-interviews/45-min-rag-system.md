@@ -658,7 +658,9 @@ We'd track user ratings (thumbs up/down) and monitor response time. If ratings d
         I --> J{Pass?}
         J -->|Yes| K[Response + Citations]
         J -->|No| L[Refuse / Flag for Review]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Query Understanding:** classify query type (factual/multi-hop/informational), decompose into sub-queries for multi-hop cases, expand with synonyms. **Stage 2 — Hybrid Retrieval:** BM25 (exact keyword match) + vector ANN (semantic match) with ACL pre-filter. RRF merge → top-50. **Stage 3 — Re-Ranking:** cross-encoder (MiniLM or similar) on top-50 → top-10 most relevant chunks. **Stage 4 — Generation:** Llama-3.1-70B (self-hosted) with strict prompt: "Answer ONLY from context, cite sources [Source: doc, section], refuse if insufficient." Multi-hop: iterative retrieval up to 3 rounds. **Stage 5 — Faithfulness Check:** post-generation NLI-based verification — each claim checked against retrieved context. Unsupported claims trigger refusal or flag for review.
 

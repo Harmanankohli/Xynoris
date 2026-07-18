@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Beam search maintains $B$ candidate sequences (beams) at each step, expanding all of them and keeping the top $B$ by cumulative log-probability. It's better than greedy for tasks with a clear correct answer (translation, summarization) but worse than sampling for creative generation. We implement it from scratch with length normalization, early stopping, and n-gram blocking.
+We implement beam search — a smarter alternative to greedy decoding for language model generation. Greedy decoding picks the single most likely next word at each step, which can paint itself into a corner: a word that looks best locally might lead to a poor overall sentence. Beam search instead keeps several candidate sequences going in parallel (the "beams"), expands all of them at each step, and keeps only the top candidates overall. By exploring multiple paths simultaneously rather than committing to one, it consistently finds better complete sequences. It works well for tasks with a correct answer (translation, summarization) but produces repetitive text for creative tasks where randomness is desirable.
 
 ## Intuition
 
@@ -38,6 +38,8 @@ flowchart TD
     Check -->|Yes| Output["Top Sequences"]
     Note1["Length Normalization"] -.-> Score
     Note2["N-gram Blocking"] -.-> Expand
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -56,6 +58,7 @@ flowchart TD
 Without normalization, shorter sequences always score higher (log-probabilities are negative and accumulate). Length normalization fixes this:
 
 $$\text{score}(y) = \frac{\log P(y)}{|y|^\alpha}$$
+
 <!-- eli5-skip: notation restatement of length-normalized score; concept explained in preceding paragraph -->
 
 where $\alpha \in [0, 1]$ controls how much to penalize length. $\alpha = 0$ is no normalization; $\alpha = 1$ is pure per-token average.
@@ -69,16 +72,19 @@ To prevent repetitive output, we can ban n-grams that have already appeared in t
 **Beam search score:**
 
 $$\text{score}(y_{1:t}) = \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Length-normalized score:**
 
 $$\text{score}_{\text{norm}}(y_{1:t}) = \frac{1}{|y|^\alpha} \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Complexity:**
 
 $$O(B \times V \times T)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.

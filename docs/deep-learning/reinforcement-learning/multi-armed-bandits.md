@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A multi-armed bandit is an RL problem with a single state: you have $K$ actions (arms), each with an unknown reward distribution, and you must balance **exploration** (trying arms to learn their rewards) and **exploitation** (pulling the best-known arm). The three main strategies are $\epsilon$-greedy (simple, effective), UCB (principled optimism), and Thompson sampling (Bayesian, often best in practice). Contextual bandits extend this by conditioning on features. Bandits appear everywhere in industry: ad selection, content ranking, dynamic pricing, and A/B test acceleration.
+The **multi-armed bandit** is the simplest possible version of the RL explore-vs-exploit dilemma. Imagine a row of slot machines (bandits), each with a different unknown payout rate. You want to maximize your total winnings. You have two choices: keep pulling the machine that's worked best so far (**exploit**), or try other machines to find out if they're better (**explore**). Pull too often to exploit: you might be stuck with a mediocre machine. Explore too much: you waste pulls on bad machines. Bandit algorithms solve this systematically — they're used in ad selection, recommendation ranking, and A/B testing to find the best option while minimizing the cost of experimenting.
 
 ## Intuition
 
@@ -30,6 +30,7 @@ The key tension: pure exploitation (always pick the current best) might miss a r
 **Regret definition:**
 
 $$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} \mu_{A_t}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mu^* = \max_i \mu_i$ is the optimal arm's mean reward and $\mu_{A_t}$ is the mean of the arm you pulled.
@@ -47,6 +48,8 @@ graph TD
     E --> A
 
     F["Goal: minimize total regret over T rounds"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### $\epsilon$-Greedy
@@ -65,6 +68,7 @@ The simplest strategy: with probability $\epsilon$, pull a random arm; otherwise
 UCB implements **optimism in the face of uncertainty**: for each arm, maintain an upper confidence bound on its mean reward, and always pull the arm with the highest bound.
 
 $$A_t = \arg\max_i \left[\hat{\mu}_i + \sqrt{\frac{2 \ln t}{N_i(t)}}\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\hat{\mu}_i$ is the observed mean reward of arm $i$ and $N_i(t)$ is the number of times arm $i$ has been pulled.
@@ -85,6 +89,8 @@ graph LR
     D --> G["Pull Arm 2 (highest UCB)"]
     E --> G
     F --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Thompson Sampling (Bayesian)
@@ -139,6 +145,7 @@ In many real problems, you have features (context) that inform the decision. A c
 **LinUCB**: Assume the reward for arm $i$ in context $x_t$ is linear: $r_{t,i} = x_t^T \theta_i + \epsilon$. Maintain a ridge regression estimate for each arm:
 
 $$A_t = \arg\max_i \left[x_t^T \hat{\theta}_i + \alpha \sqrt{x_t^T A_i^{-1} x_t}\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $A_i = X_i^T X_i + I$ is the regularized design matrix for arm $i$.

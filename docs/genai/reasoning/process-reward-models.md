@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Process Reward Models (PRMs) score each intermediate reasoning step rather than just the final answer. This enables three critical capabilities: (1) **best-of-N reranking** — score multiple full solutions and pick the best; (2) **beam search with PRM** — generate step-by-step, keeping the $k$ most promising partial solutions at each step; (3) **MCTS with PRM as value function** — explore the reasoning tree using PRM scores to guide expansion and backpropagation. The key design decisions are: how to aggregate step scores (product vs. min vs. last), how to train (human labels vs. automated rollouts vs. code execution), and how to deploy (discriminative vs. generative). The frontier is **conditional reward modeling**, where the PRM learns to predict future outcome from current process, and **verifier-guided hybrid scaling**, where process rewards and outcome verification combine at test time for optimal cost-accuracy tradeoffs.
+**Process Reward Models (PRMs)** evaluate whether each step of a model's reasoning is correct, rather than only checking whether the final answer is correct. Think of the difference between a teacher who only grades the final answer vs. a teacher who grades every line of working. PRMs enable smarter test-time search: instead of generating one chain of reasoning and hoping it's right, you can generate many partial solutions in parallel, score each step with the PRM, and focus your compute on the most promising branches. This is why modern reasoning models (o1, DeepSeek-R1, etc.) can "think longer" on hard problems — they're exploring a tree of possible reasoning paths and using a PRM to guide the search toward steps that look correct, before committing to a final answer.
 
 ## Intuition
 
@@ -28,6 +28,7 @@ You're climbing a mountain with a guide. The **ORM guide** waits at the summit a
 Generate $N$ complete solutions from the policy, score each with the PRM, pick the one with the highest score:
 
 $$y^* = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(y_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{PRM}}$ is the aggregate score (product, min, or last-step score).
@@ -56,6 +57,7 @@ Monte Carlo Tree Search treats the solution space as a tree where each node is a
 - **Selection**: Traverse from the root using UCT (Upper Confidence bounds applied to Trees):
 
 $$\text{UCT}(n) = Q(n) + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
@@ -68,6 +70,7 @@ where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 - **Backpropagation**: Update $Q(n)$ along the path to the root (typically with a discount factor $\gamma$):
 
 $$Q_{\text{new}}(n) = \max\left(Q_{\text{old}}(n), R_{\text{PRM}}(\text{child})\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Advantage**: Balances exploration vs. exploitation. The tree is built adaptively — more compute goes to promising regions.
@@ -93,6 +96,8 @@ graph TD
         N --> O[Backpropagate scores]
         O --> L
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Step Score Aggregation
@@ -114,6 +119,7 @@ In practice, **min** or **geometric mean** tend to work best for search guidance
 Instead of scoring each step independently, a **conditional PRM** learns: *given the current partial solution, what is the probability that the final answer is correct?* This is mathematically equivalent to a well-calibrated step-level PRM under the Markov assumption:
 
 $$P(\text{correct} \mid t_1, \ldots, t_i) = \prod_{j=1}^i P(\text{step } j \text{ correct} \mid \text{past steps})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 But conditional PRMs are trained differently: the label for step $i$ is the *eventual outcome* of the full solution, not a human judgment of step $i$'s correctness. This makes training cheaper (outcome-level labels), but the model must learn to credit individual steps implicitly.
@@ -174,11 +180,13 @@ The difficulty classifier can be a lightweight model (e.g., a logistic regressio
 **PRM-guided beam search**: At step $t$, beam $B_t$ contains $k$ partial solutions. Each is extended to $m$ candidates:
 
 $$B_{t+1} = \text{top-}k\left(\bigcup_{s \in B_t} \bigcup_{j=1}^m \text{PRM-score}(s \oplus \text{step}_j)\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **MCTS UCT with PRM value**:
 
 $$\text{UCT}(n) = \frac{W(n)}{N(n)} + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visit count.
@@ -186,6 +194,7 @@ where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visi
 **Conditional reward model objective**:
 
 $$\mathcal{L}_{\text{cond}} = -\mathbb{E}_{(s, y)} \left[ y \log V_\theta(s) + (1 - y) \log(1 - V_\theta(s)) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $s$ is a partial solution (state), $y \in \{0, 1\}$ is the eventual outcome, and $V_\theta(s)$ is the predicted value.

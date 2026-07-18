@@ -29,6 +29,8 @@ flowchart TD
     Pair --> Done["O(n) Time, O(1) Space"]
     Area --> Done
     Pal --> Done
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

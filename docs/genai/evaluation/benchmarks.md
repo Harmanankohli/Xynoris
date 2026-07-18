@@ -54,6 +54,8 @@ graph TD
     F --> F1["MedQA (medical)"]
     F --> F2["LegalBench (legal)"]
     F --> F3["Multi-language"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Benchmarks in Detail
@@ -69,6 +71,7 @@ graph TD
 **Evaluation:** Accuracy on held-out test set.
 
 $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \times 100$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Scoring methods:**
@@ -93,6 +96,7 @@ $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \tim
 **Evaluation:** pass@k — the fraction of problems where at least one of $k$ generated samples passes all test cases.
 
 $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $n$ is total generated samples per problem and $c$ is correct samples.
@@ -304,6 +308,8 @@ graph TD
     MMLU --> GPQA
     GSM8K --> AIME
     HumanEval --> SWEBench
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Reading a Model Card in 2026
@@ -330,6 +336,7 @@ When you see a model card, ignore the saturated benchmarks. Focus on the active 
 **Few-shot evaluation:** Provide $k$ example question-answer pairs before the test question.
 
 $$\text{few-shot prompt} = \text{examples}_1 \oplus \text{examples}_2 \oplus \ldots \oplus \text{examples}_k \oplus \text{test question}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Standard is 5-shot for most benchmarks, following GPT-3's evaluation protocol.
@@ -576,10 +583,18 @@ class BenchmarkSuite:
 
 ## Common Follow-Up Questions
 
-1. **What is Goodhart's Law in the context of benchmarks?** — "When a measure becomes a target, it ceases to be a good measure." If teams optimize specifically for MMLU, the score goes up but the underlying capability may not improve proportionally. Contamination is an extreme case.
-2. **How do you evaluate a model on tasks that don't have benchmarks?** — Create a custom evaluation set with diverse, representative examples. Use LLM-as-judge for scalable evaluation, validated by human evaluation on a subset.
-3. **Why are some benchmarks "saturated"?** — When frontier models achieve >95% accuracy, the benchmark loses discriminative power. Solutions: create harder benchmarks (MATH for GSM8K, SWE-bench for HumanEval) or use more challenging subsets.
-4. **What's the difference between open and closed benchmarks?** — Open benchmarks have publicly available test sets (risking contamination). Closed/held-out benchmarks keep test data private (used by HELM, Chatbot Arena). Private test sets are more reliable but less transparent.
+1. **What is Goodhart's Law in the context of benchmarks?**
+
+   "When a measure becomes a target, it ceases to be a good measure." If teams optimize specifically for MMLU, the score goes up but the underlying capability may not improve proportionally. Contamination is an extreme case.
+2. **How do you evaluate a model on tasks that don't have benchmarks?**
+
+   Create a custom evaluation set with diverse, representative examples. Use LLM-as-judge for scalable evaluation, validated by human evaluation on a subset.
+3. **Why are some benchmarks "saturated"?**
+
+   When frontier models achieve >95% accuracy, the benchmark loses discriminative power. Solutions: create harder benchmarks (MATH for GSM8K, SWE-bench for HumanEval) or use more challenging subsets.
+4. **What's the difference between open and closed benchmarks?**
+
+   Open benchmarks have publicly available test sets (risking contamination). Closed/held-out benchmarks keep test data private (used by HELM, Chatbot Arena). Private test sets are more reliable but less transparent.
 
 ## Common Mistakes & Misconceptions
 

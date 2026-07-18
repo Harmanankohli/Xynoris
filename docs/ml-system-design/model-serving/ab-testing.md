@@ -221,15 +221,25 @@ Interviewers ask: **"How do you know if the new model is better?"** They want to
 
 ## Common Follow-Up Questions
 
-1. **"What if you can't randomize by user?"** — Use request-level randomization (each request independently assigned). Be aware this breaks user-level consistency — the same user may see different models on consecutive visits.
+1. **"What if you can't randomize by user?"**
 
-2. **"How long should you run the experiment?"** — At least one full business cycle (usually 1–2 weeks). Weekend behavior differs from weekday. Run until you hit the pre-computed sample size, not a fixed duration.
+   Use request-level randomization (each request independently assigned). Be aware this breaks user-level consistency — the same user may see different models on consecutive visits.
 
-3. **"What about multi-armed bandits instead of A/B tests?"** — Bandits dynamically shift traffic toward the better-performing variant, minimizing regret. Good for exploration with many variants. Bad when you need rigorous causal inference or when the reward signal is delayed.
+2. **"How long should you run the experiment?"**
 
-4. **"How do you handle Simpson's paradox?"** — A model may win overall but lose in every segment (or vice versa). Always check segment-level results. Use CUPED (Controlled-experiment Using Pre-Experiment Data) to reduce variance and reveal true effects.
+   At least one full business cycle (usually 1–2 weeks). Weekend behavior differs from weekday. Run until you hit the pre-computed sample size, not a fixed duration.
 
-5. **"Can you A/B test a latency optimization?"** — Yes. Route traffic to optimized vs. original serving path. Measure both latency and accuracy. A latency improvement that costs 2% accuracy might not be worth it.
+3. **"What about multi-armed bandits instead of A/B tests?"**
+
+   Bandits dynamically shift traffic toward the better-performing variant, minimizing regret. Good for exploration with many variants. Bad when you need rigorous causal inference or when the reward signal is delayed.
+
+4. **"How do you handle Simpson's paradox?"**
+
+   A model may win overall but lose in every segment (or vice versa). Always check segment-level results. Use CUPED (Controlled-experiment Using Pre-Experiment Data) to reduce variance and reveal true effects.
+
+5. **"Can you A/B test a latency optimization?"**
+
+   Yes. Route traffic to optimized vs. original serving path. Measure both latency and accuracy. A latency improvement that costs 2% accuracy might not be worth it.
 
 ## Common Mistakes
 

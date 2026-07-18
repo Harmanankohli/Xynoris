@@ -37,28 +37,46 @@ ML coding interviews are different from generic software engineering interviews.
    → [KV-Cache](genai-from-scratch/kv-cache.md)
 
 ```mermaid
-mindmap
-  root(Coding for ML)
-    Python for ML
-      NumPy
-      Pandas
-      PyTorch
-    Implement from Scratch
-      Linear Regression
-      Neural Network
-      Transformer
-    GenAI from Scratch
-      BPE Tokenizer
-      KV-Cache
-      LoRA
-    DSA Patterns
-      Arrays
-      Trees
-      Graphs
-      DP
-    SQL for ML
-      Window Functions
-      Aggregation
+flowchart LR
+    ROOT["Coding for ML"]
+
+    subgraph SG0["Python for ML"]
+        N0_0["NumPy"]
+        N0_1["Pandas"]
+        N0_2["PyTorch"]
+    end
+
+    subgraph SG1["Implement from Scratch"]
+        N1_0["Linear Regression"]
+        N1_1["Neural Network"]
+        N1_2["Transformer"]
+    end
+
+    subgraph SG2["GenAI from Scratch"]
+        N2_0["BPE Tokenizer"]
+        N2_1["KV-Cache"]
+        N2_2["LoRA"]
+    end
+
+    subgraph SG3["DSA Patterns"]
+        N3_0["Arrays"]
+        N3_1["Trees"]
+        N3_2["Graphs"]
+        N3_3["DP"]
+    end
+
+    subgraph SG4["SQL for ML"]
+        N4_0["Window Functions"]
+        N4_1["Aggregation"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Subsections

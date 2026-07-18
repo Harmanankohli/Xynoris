@@ -27,7 +27,9 @@ last_reviewed: 2026-07
         DL --> SD
         SD --> Beh[Behavioral<br/>Week 4]
         Gen --> Beh
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

@@ -9,41 +9,68 @@ last_reviewed: 2026-07
 ## GenAI Landscape
 
 ```mermaid
-mindmap
-  root(("Generative AI"))
-    LLM Internals
-      Tokenization
-      Attention
-      KV-Cache
-      Decoding
-    Inference
-      Quantization
-      Parallelism
-      Speculative Decoding
-    Pre-training
-      Data Curation
-      Objectives
-      Scaling Laws
-    Post-Training
-      RLHF
-      DPO
-      Model Merging
-    RAG & Grounding
-      Retrieval
-      Agentic RAG
-      Text-to-SQL
-    Agentic Systems
-      Tool Use
-      Multi-Agent
-      MCP / A2A
-    Multimodal
-      Vision-Language
-      Diffusion
-      Speech
-    Safety & Security
-      Guardrails
-      Alignment
-      Red Teaming
+flowchart LR
+    ROOT["Generative AI"]
+
+    subgraph SG0["LLM Internals"]
+        N0_0["Tokenization"]
+        N0_1["Attention"]
+        N0_2["KV-Cache"]
+        N0_3["Decoding"]
+    end
+
+    subgraph SG1["Inference"]
+        N1_0["Quantization"]
+        N1_1["Parallelism"]
+        N1_2["Speculative Decoding"]
+    end
+
+    subgraph SG2["Pre-training"]
+        N2_0["Data Curation"]
+        N2_1["Objectives"]
+        N2_2["Scaling Laws"]
+    end
+
+    subgraph SG3["Post-Training"]
+        N3_0["RLHF"]
+        N3_1["DPO"]
+        N3_2["Model Merging"]
+    end
+
+    subgraph SG4["RAG & Grounding"]
+        N4_0["Retrieval"]
+        N4_1["Agentic RAG"]
+        N4_2["Text-to-SQL"]
+    end
+
+    subgraph SG5["Agentic Systems"]
+        N5_0["Tool Use"]
+        N5_1["Multi-Agent"]
+        N5_2["MCP / A2A"]
+    end
+
+    subgraph SG6["Multimodal"]
+        N6_0["Vision-Language"]
+        N6_1["Diffusion"]
+        N6_2["Speech"]
+    end
+
+    subgraph SG7["Safety & Security"]
+        N7_0["Guardrails"]
+        N7_1["Alignment"]
+        N7_2["Red Teaming"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+    ROOT --> SG7
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Generative AI
@@ -86,28 +113,46 @@ The definitive GenAI interview prep section — from LLM internals to production
 | [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks, agent evaluation, benchmark contamination, dynamic evaluation | 6 |
 
 ```mermaid
-mindmap
-  root(Generative AI)
-    LLM Internals
-      Tokenization
-      KV-Cache
-      MoE
-    Inference Optimization
-      Quantization
-      Serving
-      GPU Memory
-    RAG
-      Retrieval
-      Generation
-      Evaluation
-    Agentic Systems
-      Tool Use
-      Multi-Agent
-      Memory
-    Safety
-      Hallucination
-      Alignment
-      Red Teaming
+flowchart LR
+    ROOT["Generative AI"]
+
+    subgraph SG0["LLM Internals"]
+        N0_0["Tokenization"]
+        N0_1["KV-Cache"]
+        N0_2["MoE"]
+    end
+
+    subgraph SG1["Inference Optimization"]
+        N1_0["Quantization"]
+        N1_1["Serving"]
+        N1_2["GPU Memory"]
+    end
+
+    subgraph SG2["RAG"]
+        N2_0["Retrieval"]
+        N2_1["Generation"]
+        N2_2["Evaluation"]
+    end
+
+    subgraph SG3["Agentic Systems"]
+        N3_0["Tool Use"]
+        N3_1["Multi-Agent"]
+        N3_2["Memory"]
+    end
+
+    subgraph SG4["Safety"]
+        N4_0["Hallucination"]
+        N4_1["Alignment"]
+        N4_2["Red Teaming"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

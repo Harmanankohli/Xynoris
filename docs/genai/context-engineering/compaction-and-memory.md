@@ -34,7 +34,9 @@ Good compaction is good note-taking. It preserves what matters, discards what do
         D -->|No| F{Reasoning or meta?}
         F -->|Reasoning| G["Summarize: conclusion"]
         F -->|Meta| H["Discard"]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Preserve verbatim:** File paths, URLs, IDs, version numbers, user preferences, decisions with rationale, error messages, config values
 

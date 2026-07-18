@@ -40,6 +40,8 @@ graph LR
     style C fill:#e0f0ff
     style D fill:#e0f0ff
     style E fill:#ffe0e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Used by:** GPT-2/3/4, LLaMA 1/2/3, Mistral, Claude, Gemini, PaLM
@@ -89,6 +91,8 @@ graph LR
     style C fill:#d0ffd0
     style D fill:#e0f0ff
     style E fill:#ffe0e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### T5 Span Corruption
@@ -155,6 +159,7 @@ BERT's original pre-training combined MLM with NSP (predict if sentence B follow
 **Causal LM objective** — maximize the log-likelihood of each token given its left context:
 
 $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1}; \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -163,6 +168,7 @@ $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1
 **Masked LM objective** — maximize the log-likelihood of masked tokens given bidirectional context:
 
 $$\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid x_{\setminus \mathcal{M}}; \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}}$ denotes all unmasked tokens.
@@ -173,6 +179,7 @@ where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}
 **T5 span corruption objective** — for $k$ masked spans with sentinel tokens $s_1, \ldots, s_k$:
 
 $$\mathcal{L}_{\text{span}} = -\sum_{j=1}^{k} \sum_{t=1}^{|y_j|} \log P(y_{j,t} \mid y_{j,<t}, x_{\text{visible}}, s_1, \ldots, s_j; \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $y_j$ is the $j$-th corrupted span and $x_{\text{visible}}$ is the uncorrupted input.

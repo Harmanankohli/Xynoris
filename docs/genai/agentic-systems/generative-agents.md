@@ -51,6 +51,8 @@ flowchart TB
         MEM --> PL
         MEM --> A
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -413,15 +415,25 @@ A: Key strategies: (1) Tiered processing — use cheap models for routine action
 
 ## Common Follow-Up Questions
 
-1. **Can generative agents learn and improve over time?** — They learn in the sense that memories persist and influence future behavior. But there's no weight update — the LLM weights don't change. True learning would require fine-tuning on the agent's accumulated experience, which is an active research area.
+1. **Can generative agents learn and improve over time?**
 
-2. **How do you create diverse personalities?** — Through identity descriptions (occupation, traits, goals), the memory stream (different experiences lead to different reflections), and LLM temperature variation. The Stanford experiment found that distinct identities naturally produced distinct behaviors without special mechanisms.
+   They learn in the sense that memories persist and influence future behavior. But there's no weight update — the LLM weights don't change. True learning would require fine-tuning on the agent's accumulated experience, which is an active research area.
 
-3. **What happens if a generative agent encounters a situation its identity can't handle?** — The agent falls back to general LLM knowledge. The identity prompt anchors the agent, but the underlying model's broad capabilities still apply. This is a feature — agents can improvise — but also a risk: an agent might act out-of-character if the identity prompt is weak.
+2. **How do you create diverse personalities?**
 
-4. **How do you evaluate generative agents?** — Believability is the primary metric. Evaluation methods: human evaluation (does the agent act like a real person?), consistency checks (does the agent contradict itself?), goal adherence (did the agent achieve its daily plan?), and emergent behavior detection (did unplanned social phenomena occur?).
+   Through identity descriptions (occupation, traits, goals), the memory stream (different experiences lead to different reflections), and LLM temperature variation. The Stanford experiment found that distinct identities naturally produced distinct behaviors without special mechanisms.
 
-5. **What are the ethical concerns with generative agents?** — Anthropomorphism (users may form emotional attachments to simulated entities), privacy (agents might share information that was told in confidence), bias (agents inherit biases from the LLM), and deception (users should know they're interacting with a simulation). Disclosure is essential.
+3. **What happens if a generative agent encounters a situation its identity can't handle?**
+
+   The agent falls back to general LLM knowledge. The identity prompt anchors the agent, but the underlying model's broad capabilities still apply. This is a feature — agents can improvise — but also a risk: an agent might act out-of-character if the identity prompt is weak.
+
+4. **How do you evaluate generative agents?**
+
+   Believability is the primary metric. Evaluation methods: human evaluation (does the agent act like a real person?), consistency checks (does the agent contradict itself?), goal adherence (did the agent achieve its daily plan?), and emergent behavior detection (did unplanned social phenomena occur?).
+
+5. **What are the ethical concerns with generative agents?**
+
+   Anthropomorphism (users may form emotional attachments to simulated entities), privacy (agents might share information that was told in confidence), bias (agents inherit biases from the LLM), and deception (users should know they're interacting with a simulation). Disclosure is essential.
 
 ---
 

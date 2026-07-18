@@ -29,6 +29,8 @@ flowchart TD
     Extend -->|No| Update["max = max(max, streak)"]
     Update --> Loop
     Loop -->|Done| Result["Return max"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 8. Valid Sudoku (Medium)

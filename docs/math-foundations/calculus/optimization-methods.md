@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Gradient descent variants form the backbone of neural network training. Full-batch GD is stable but slow; SGD adds noise that helps escape poor local minima; mini-batch strikes the practical balance. Momentum, Adam, and AdamW address specific failure modes — oscillation, vanishing gradients, and weight-decay coupling. Convex problems have unique global minima and guarantees; non-convex landscapes dominate deep learning and force us to rely on heuristics that empirically work but lack strong theoretical guarantees.
+Training a neural network is really just searching for the weight values that minimize mistakes. **Gradient descent** is the search algorithm: at each step, measure the slope of the error (how quickly the error is rising or falling as you change each weight), then adjust weights in whichever direction reduces the error. Three main variants exist: **Full-batch** — compute the slope using all training data (accurate but very slow). **SGD** — compute the slope using just one example at a time (fast but noisy). **Mini-batch** — compute using a small group (32–512 examples), which is the practical sweet spot. **Adam** is a smarter version that automatically adjusts how big a step to take for each weight individually.
 
 ## Intuition
 
@@ -44,6 +44,8 @@ graph TD
     E --> F
     F --> G
     F --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -53,6 +55,7 @@ graph TD
 The core update rule moves parameters opposite the loss gradient:
 
 $$\theta_{t+1} = \theta_t - \alpha \nabla L(\theta_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: from your current position $\theta_t$, compute the steepest ascent direction $\nabla L$, flip it to descent, and move $\alpha$ fraction of that distance. Repeat until convergence.
@@ -85,8 +88,11 @@ Mini-batch SGD is the practical choice for deep learning. The noise helps genera
 Momentum accumulates past gradients to smooth the update trajectory:
 
 $$v_{t+1} = \beta v_t + (1 - \beta)\nabla L(\theta_t)$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$\theta_{t+1} = \theta_t - \alpha v_{t+1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: build a velocity vector $v$ by blending the previous velocity with the current gradient. The parameter $\beta$ controls how much momentum — how much to trust past directions. Momentum helps cross plateaus and damps oscillation in narrow valleys.
@@ -104,12 +110,19 @@ Read this as: build a velocity vector $v$ by blending the previous velocity with
 Adam combines momentum with per-parameter adaptive learning rates:
 
 $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)\nabla L(\theta_t)$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$v_{t+1} = \beta_2 v_t + (1 - \beta_2)(\nabla L(\theta_t))^2$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$\hat{m} = \frac{m_{t+1}}{1 - \beta_1^t}, \quad \hat{v} = \frac{v_{t+1}}{1 - \beta_2^t}$$
+
 <!-- eli5-skip: explained in prose above -->
+
 $$\theta_{t+1} = \theta_t - \alpha \frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The first moment $m_t$ is the mean gradient (momentum). The second moment $v_t$ is the uncentered variance — it captures how large gradients typically are for each parameter. Dividing by $\sqrt{\hat{v}}$ normalizes each parameter's step by its historical gradient magnitude.
@@ -131,6 +144,7 @@ The first moment $m_t$ is the mean gradient (momentum). The second moment $v_t$ 
 AdamW separates weight decay from the gradient update. In standard Adam, L2 regularization is added to the loss, then differentiated — which interacts with the adaptive learning rates and makes weight decay dependent on the gradient history. AdamW applies weight decay directly to the parameters:
 
 $$\theta_{t+1} = \theta_t - \alpha \left(\frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon} + \lambda \theta_t\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\lambda$ is the weight decay coefficient. This improves generalization and makes hyperparameter tuning simpler — $\lambda$ and $\alpha$ are decoupled.
@@ -151,6 +165,8 @@ graph LR
     end
     A --> C["Closed-form or guaranteed GD"]
     B --> D["Heuristics: momentum,<br/>scheduling, annealing"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Saddle points are particularly problematic in high dimensions. The gradient is near zero, but the curvature goes up in some directions and down in others. Gradient methods stall because they lack curvature information. Second-order methods (Newton, K-FAC) handle this but are computationally prohibitive.
@@ -174,24 +190,30 @@ For non-convex, GD with appropriate schedule converges to a stationary point ($\
 
 1. **Gradient Descent Update** — moving parameters opposite the gradient:
 
-   $$\theta \leftarrow \theta - \alpha \nabla L(\theta)$$
+$$\theta \leftarrow \theta - \alpha \nabla L(\theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 2. **SGD with Momentum** — smoothing updates with velocity:
 
-   $$v \leftarrow \beta v + (1 - \beta)\nabla L(\theta), \quad \theta \leftarrow \theta - \alpha v$$
+$$v \leftarrow \beta v + (1 - \beta)\nabla L(\theta), \quad \theta \leftarrow \theta - \alpha v$$
+
 <!-- eli5-skip: explained in prose above -->
 
 3. **Adam Update** — per-parameter adaptive learning rate with momentum:
 
-   $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)g_t, \quad v_{t+1} = \beta_2 v_t + (1 - \beta_2)g_t^2$$
+$$m_{t+1} = \beta_1 m_t + (1 - \beta_1)g_t, \quad v_{t+1} = \beta_2 v_t + (1 - \beta_2)g_t^2$$
+
 <!-- eli5-skip: explained in prose above -->
-   $$\theta_{t+1} = \theta_t - \alpha \frac{m_{t+1}/(1 - \beta_1^{t+1})}{\sqrt{v_{t+1}/(1 - \beta_2^{t+1})} + \epsilon}$$
+
+$$\theta_{t+1} = \theta_t - \alpha \frac{m_{t+1}/(1 - \beta_1^{t+1})}{\sqrt{v_{t+1}/(1 - \beta_2^{t+1})} + \epsilon}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. **Convergence Rate (Convex, L-smooth)** — how fast GD improves:
 
-   $$L(\theta_k) - L(\theta^*) \leq \frac{L\|\theta_0 - \theta^*\|^2}{2k}$$
+$$L(\theta_k) - L(\theta^*) \leq \frac{L\|\theta_0 - \theta^*\|^2}{2k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    For $L$-smooth convex functions, GD reaches $\epsilon$ accuracy in $O(1/\epsilon)$ steps.

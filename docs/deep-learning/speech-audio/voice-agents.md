@@ -28,6 +28,8 @@ flowchart LR
     TTS --> SPK[Speaker Output\n<500ms total]
     VAD -.->|silence detected| LLM
     LLM -.->|barge-in cancel| ASR
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Deep Dives
@@ -39,6 +41,7 @@ VAD determines whether someone is speaking. It's the cheapest component (50ms bu
 **Energy-based VAD:** Simple threshold on signal energy. Fails in noisy environments.
 
 $$E(t) = \sum_{n=t}^{t+N} x[n]^2, \quad \text{VAD}(t) = \begin{cases} \text{speech}, & E(t) > \theta \\ \text{silence}, & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: sum the squared samples in a window. If the energy is above a threshold, label it as speech.
@@ -85,6 +88,7 @@ Each component streams partial results:
 ### Latency Budget
 
 $$L_{\text{total}} = L_{\text{VAD}} + L_{\text{ASR}} + L_{\text{LLM}} + L_{\text{TTS}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Earliest usable response: LLM first-token + TTS first-chunk. Target: <500ms total perceived latency.
@@ -105,6 +109,7 @@ The cascade architecture has fundamental limits: each component is independently
 Native speech-to-speech models process audio tokens directly:
 
 $$P(y_{\text{audio}} \mid x_{\text{audio}}) = \prod_{t=1}^{T} P(\text{token}_t \mid \text{token}_{<t}, x_{\text{audio}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 In plain terms: the model receives audio tokens (from a neural codec like EnCodec), and generates audio tokens autoregressively. No intermediate text step. This preserves emotion, tone, and speaking rate — the model can laugh, whisper, or speed up.
@@ -120,6 +125,8 @@ flowchart TD
     LLM --> AUDIO_DEC[Audio Decoder\nEnCodec Decoder / HiFi-GAN]
     AUDIO_DEC --> AUDIO_OUT[Audio Output]
     TEXT[Text Input] --> LLM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Challenges:**

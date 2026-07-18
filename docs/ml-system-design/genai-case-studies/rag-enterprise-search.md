@@ -61,6 +61,8 @@ graph TD
     S --> F
     M --> T[ACL Sync]
     T --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

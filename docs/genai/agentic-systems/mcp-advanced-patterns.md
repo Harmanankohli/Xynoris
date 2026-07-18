@@ -52,6 +52,8 @@ flowchart TB
 
     Primitives --> Patterns
     Patterns --> App["Sophisticated Agent Behavior"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -176,6 +178,8 @@ flowchart LR
     P1["Step 1: analyze_prompt"] --> P2["Step 2: research_prompt"]
     P2 --> P3["Step 3: summarize_prompt"]
     P3 --> Result["Final conversation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Sampling — Server-Initiated LLM Completions
@@ -279,6 +283,8 @@ flowchart LR
     ReadKB --> ReadSchema["Read resource: db/schema/latest"]
     ReadSchema --> ReadConfig["Read resource: config/production"]
     ReadConfig --> StartConv["Start LLM conversation<br/>with context"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This is equivalent to RAG for MCP — the resources replace document retrieval with structured, URI-addressable data access.

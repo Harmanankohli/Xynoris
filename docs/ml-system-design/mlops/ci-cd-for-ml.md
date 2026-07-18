@@ -279,10 +279,18 @@ CI/CD for ML tests your understanding of **deployment risk management** and **au
 
 ## Common Follow-Up Questions
 
-1. **How do you handle data-triggered retraining?** — The data pipeline emits an event on completion. The CI/CD system listens for this event, pulls the latest data, retrains, and runs the evaluation gate. If the new model passes, promote it.
-2. **How do you test feature engineering changes?** — Unit test individual feature transforms. Integration test the feature pipeline end-to-end on a sample. Compare feature distributions before and after the change.
-3. **How do you handle expensive training (large models, long training times)?** — Use a lightweight CI check (train on a small sample, verify loss decreases) for quick feedback. Full training happens post-merge. Consider distributed training to reduce wall-clock time.
-4. **How do you manage multiple models in production?** — Each model has its own CI/CD pipeline, but they share infrastructure (feature store, serving layer). Use a model registry to track versions and a metadata store to track dependencies between models.
+1. **How do you handle data-triggered retraining?**
+
+   The data pipeline emits an event on completion. The CI/CD system listens for this event, pulls the latest data, retrains, and runs the evaluation gate. If the new model passes, promote it.
+2. **How do you test feature engineering changes?**
+
+   Unit test individual feature transforms. Integration test the feature pipeline end-to-end on a sample. Compare feature distributions before and after the change.
+3. **How do you handle expensive training (large models, long training times)?**
+
+   Use a lightweight CI check (train on a small sample, verify loss decreases) for quick feedback. Full training happens post-merge. Consider distributed training to reduce wall-clock time.
+4. **How do you manage multiple models in production?**
+
+   Each model has its own CI/CD pipeline, but they share infrastructure (feature store, serving layer). Use a model registry to track versions and a metadata store to track dependencies between models.
 
 ---
 

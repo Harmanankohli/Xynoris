@@ -25,6 +25,8 @@ flowchart TD
     Check -->|No| Loop
     Update --> Loop
     Loop --> Result["Return Longest"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 5. Longest Palindromic Substring (Medium)

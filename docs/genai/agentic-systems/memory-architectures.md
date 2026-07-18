@@ -114,6 +114,8 @@ flowchart TD
     Episodic -->|"extract/consolidate"| Semantic
     Semantic -->|"distill"| Procedural
     Procedural -->|"inject into context"| Working
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Type | Capacity | Fidelity | Update Frequency | Example |
@@ -149,6 +151,8 @@ flowchart TD
     MC --> LLM
     AS -->|"retrieve"| MM
     RS -->|"relevant history"| MM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key idea: the agent decides what to remember and what to forget. It can `core_memory_append` to add to always-present context, `archival_memory_insert` to store in long-term storage, and `archival_memory_search` to retrieve when needed.
@@ -284,6 +288,8 @@ flowchart LR
         T1["edge: prefers<br/>valid: 2024-01-15 → present<br/>ingested: 2024-01-15"]
         T2["edge: works_at<br/>valid: 2023-06-01 → present<br/>ingested: 2024-03-10"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -365,6 +371,8 @@ flowchart TD
     end
 
     Full -->|"summarize old, keep recent"| Compressed
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -425,6 +433,8 @@ flowchart TD
     Tier2 -->|"top-K per query"| LLM
     LLM -->|"write important"| Tier3
     Tier3 -->|"search"| Tier2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -493,6 +503,8 @@ flowchart LR
         F2 --> F3["Evict lowest scores"]
         F3 --> F4["Privacy-compliant deletion"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Write** — The gatekeeper. Not everything deserves storage. Use the LLM itself to score importance (0–1), check for duplicates against existing memories, and tag with metadata (type, source, timestamp). A common pattern: ask the LLM "Is this worth remembering? Rate 1-10" before storing.
@@ -513,6 +525,8 @@ flowchart TD
     STORE --> RETRIEVE["Later session retrieves this memory"]
     RETRIEVE --> INJECT["Injected into context as 'past fact'"]
     INJECT --> BEHAVIOR["Agent behavior corrupted"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Defenses:**
@@ -559,24 +573,31 @@ Additional safety measures: **sandboxing** (never let retrieved memories modify 
 ## Interview Angle
 
 **Q: Walk me through the four types of agent memory.**
+
 A: Working memory is the current context window. Episodic stores past events ("what happened Tuesday"). Semantic stores extracted facts ("user prefers Python"). Procedural stores learned behaviors ("check logs first when debugging"). Each type has different storage, retrieval, and lifecycle characteristics.
 
 **Q: You're designing memory for a customer support agent handling thousands of users. Which pattern?**
+
 A: Hybrid tiered. Core memory holds persona and current user profile (Tier 1). Vector retrieval pulls relevant past interactions per user (Tier 2). Archival storage holds all history (Tier 3). Per-user scoping keeps retrieval relevant. MemGPT-style OS management is overkill — the agent doesn't need to decide what to remember.
 
 **Q: How do you handle contradictions in stored memories?**
+
 A: Detect at write time. Search for existing facts with the same subject/relation. If found and conflicting, supersede by setting validity end date. In vector stores, this means deduplication; in KGs, temporal edge invalidation. Old facts are marked historical, not deleted.
 
 **Q: What's the MemGPT approach and when would you use it?**
+
 A: Treats the LLM as an OS kernel. Context window = RAM; external storage = disk. The agent issues explicit operations: `core_memory_append`, `archival_memory_insert`, `archival_memory_search`. Use for long-running research agents or personal assistants with deep user history. Skip for simple chatbots.
 
 **Q: How do you prevent prompt injection through stored memories?**
+
 A: Three layers: validate at write time (scan for instruction-like patterns), sandbox at read time (retrieved memories in a marked section, never in the system prompt), and provenance tracking (tag every memory with its source).
 
 **Q: How do you implement "forgetting"?**
+
 A: Three strategies that coexist: capacity-based (evict lowest-scoring when over threshold), time-based (TTL auto-expiry), and user-initiated (privacy-compliant deletion). The tricky part is cascading — deleting from the vector store doesn't remove facts from summaries or KG edges.
 
 **Q: Bitemporal vs. monotemporal memory?**
+
 A: Monotemporal tracks event time. Bitemporal adds ingestion time (when the agent learned it). Enables "what did the agent know on date X?" queries — critical for auditing and compliance.
 
 ---

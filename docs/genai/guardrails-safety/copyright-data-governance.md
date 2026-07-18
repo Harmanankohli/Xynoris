@@ -48,6 +48,8 @@ graph TD
     E --> E1[Data Provenance]
     E --> E2[Model Cards]
     E --> E3[Datasheets for Datasets]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Training Data and Copyright
@@ -102,6 +104,7 @@ def detect_memorization(model, prefix: str, threshold: float = 0.8):
 **Membership inference attacks:** Determine if a specific document was in the training data.
 
 $$P(\text{in training} | x) \approx \frac{P(x | \theta_{\text{trained}})}{P(x | \theta_{\text{untrained}})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 If the trained model assigns significantly higher probability to a document than an untrained model, it was likely in the training set.
@@ -155,6 +158,8 @@ graph LR
     G --> D
     G --> E
     G --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation
@@ -290,10 +295,18 @@ class MemorizationDetector:
 
 ## Common Follow-Up Questions
 
-1. **Can you train a model entirely on public domain data?** — Yes, but it limits quality and coverage. Models trained on less data are generally less capable. Some organizations (e.g., Adobe with Firefly) use licensed or public domain data exclusively.
-2. **What about synthetic data to avoid copyright issues?** — Synthetic data helps but doesn't eliminate risk. If the synthetic data generator was trained on copyrighted data, the outputs may still carry copyright risk. It's a mitigation, not a solution.
-3. **How does the EU AI Act address training data?** — It requires transparency about copyrighted training data, mandates compliance with EU copyright law (including opt-out), and requires model cards documenting data sources.
-4. **What indemnification do cloud providers offer?** — Microsoft, Google, and Adobe offer copyright indemnification for their AI services, meaning they'll defend customers against copyright claims. This shifts risk from users to providers.
+1. **Can you train a model entirely on public domain data?**
+
+   Yes, but it limits quality and coverage. Models trained on less data are generally less capable. Some organizations (e.g., Adobe with Firefly) use licensed or public domain data exclusively.
+2. **What about synthetic data to avoid copyright issues?**
+
+   Synthetic data helps but doesn't eliminate risk. If the synthetic data generator was trained on copyrighted data, the outputs may still carry copyright risk. It's a mitigation, not a solution.
+3. **How does the EU AI Act address training data?**
+
+   It requires transparency about copyrighted training data, mandates compliance with EU copyright law (including opt-out), and requires model cards documenting data sources.
+4. **What indemnification do cloud providers offer?**
+
+   Microsoft, Google, and Adobe offer copyright indemnification for their AI services, meaning they'll defend customers against copyright claims. This shifts risk from users to providers.
 
 ## Common Mistakes & Misconceptions
 

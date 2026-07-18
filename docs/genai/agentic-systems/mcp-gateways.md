@@ -58,6 +58,8 @@ flowchart TB
         G --> S6["Server 3 (pool)"]
         G -.->|"Centralized auth,<br/>rate limits, logging"| N2["✅"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -216,6 +218,8 @@ flowchart LR
     LB --> R2["Server Replica 2"]
     LB --> R3["Server Replica 3"]
     LB -->|"Health check: 404"| R4["Server Replica 4<br/>Unhealthy — removed"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -225,6 +229,7 @@ flowchart LR
 **Effective throughput with gateway:**
 
 $$T_{eff} = \frac{N_{replicas} \times T_{per\_server}}{1 + L_{gateway}/L_{server}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: effective throughput scales linearly with server replicas, discounted by the fraction of total latency spent in the gateway. If the gateway adds 5ms and the server takes 100ms, the discount is ~5%. If the server takes 5ms, the discount is ~50%.
@@ -241,6 +246,7 @@ Read this as: effective throughput scales linearly with server replicas, discoun
 **Cache hit ratio for gateway-level caching:**
 
 $$R_{cache} = \frac{L_{idempotent}}{L_{total}} \times P_{repeat}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: cache hit ratio is the fraction of idempotent (repeatable) operations multiplied by the probability those operations repeat. Read-only tools benefit most; write tools should never be cached.

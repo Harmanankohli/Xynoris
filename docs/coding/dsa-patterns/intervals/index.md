@@ -27,6 +27,8 @@ flowchart TD
     MergeI --> Insert{"Also Insert?"}
     Insert -->|Yes| InsertI["Insert + Merge<br>Three-Phase Pattern"]
     GreedyI --> Rooms["Meeting Rooms II<br>Min-Heap of End Times"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Template

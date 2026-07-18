@@ -62,6 +62,8 @@ graph LR
     D1 --> E
     D2 --> E
     D3 --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The scaling laws perspective: Chinchilla scaling laws tell us how to optimally split compute between model size and data. Reasoning models add a **third axis** — inference compute. The optimal split depends on the task:
@@ -112,6 +114,8 @@ graph TD
     H --> K
     I --> K
     J --> K
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Connections

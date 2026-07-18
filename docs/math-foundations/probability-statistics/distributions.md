@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Probability distributions are shape descriptions for uncertainty. Most ML models don't invent new distributions — they combine a small set of well-understood ones: Bernoulli for binary outcomes, Gaussian for continuous measurements, Poisson for counts. The exponential family unifies many of these under a single framework with nice properties (conjugate priors, sufficient statistics, convex MLE). The Central Limit Theorem makes the Gaussian the default approximation for averages and estimators.
+A **probability distribution** is just a description of how likely each possible outcome is. Think of it as a histogram shape — where are outcomes likely to land, and how spread out are they? ML models use a small set of well-understood distribution shapes for different data types: **Bernoulli** for yes/no questions (coin flips, pass/fail), **Gaussian (Normal)** for continuous measurements (heights, temperatures, errors), **Poisson** for counting rare events (emails per hour, typos per page). The **Central Limit Theorem** is the reason the Gaussian appears everywhere: average enough independent random things together and the result always looks bell-shaped, regardless of what each individual thing looks like.
 
 ## Foundational Intuition & Formal Theory
 
@@ -47,16 +47,15 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
         events fill a fixed window; Geometric cares about how many trials pass before one event lands.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        **N(x|μ, σ²) = (1/√(2πσ²)) exp(−(x−μ)²/(2σ²))** has three parts. The exponent
-        **(x−μ)²/(2σ²)** is the key: it measures how many "standard spreads" **x** sits from the
-        center **μ** — close to **μ** gives a small number, so the density **exp(−small)** stays
-        near 1 (high probability); far from **μ** gives a large number, so **exp(−large) ≈ 0** (low
-        probability). The **σ²** in the denominator controls how fast the exponent grows: small **σ²**
-        means the exponent blows up quickly (narrow bell), large **σ²** means it grows slowly (wide
-        bell). The prefactor **1/√(2πσ²)** just makes everything integrate to 1. In the multivariate
-        case **N(x|μ, Σ)**, the single ratio **(x−μ)²/σ²** becomes the Mahalanobis distance
-        **(x−μ)ᵀΣ⁻¹(x−μ)**, which accounts for different spreads and correlations across all
-        **d** dimensions via the covariance matrix **Σ**.
+        The Normal (Gaussian) distribution is the classic bell curve. It has two knobs: the
+        **center** (where the hump is) and the **spread** (how wide or narrow the hump is). Values
+        close to the center are very likely; values far from the center are very unlikely, and the
+        probability drops off the same way on both sides. The formula does three things: measure how
+        far a value is from the center (in units of "how many standard spreads away"), turn that into
+        a fast drop-off using the exponential function, and add a normalizing constant so all
+        probabilities sum to 1. When you have many input features, the same idea extends: instead of
+        measuring distance along one dimension, you measure distance in multiple dimensions at once,
+        accounting for correlations between features.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Not knowing when something will happen splits into two kinds of uncertainty.
@@ -77,28 +76,26 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
         until the next event" shape.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        **p(x|η) = h(x) exp(ηᵀT(x) − A(η))** gives every distribution in the family the same
-        four-piece skeleton. **h(x)** is the base measure — a fixed function of **x** that doesn't
-        depend on the parameters (for Gaussian it's the constant prefactor). **T(x)** is the
-        sufficient statistic — the only function of **x** that the parameters **η** interact with
-        (for Gaussian it's **[x, x²]**). **η** (eta) are the natural parameters — the dials you tune
-        to shift and reshape the distribution (for Gaussian they encode **μ/σ²** and **−1/(2σ²)**).
-        **A(η)** is the log-partition function — the "budget book" that tracks how much probability the
-        distribution uses so everything integrates to 1. The magical payoff: **∇A(η) = E[T(x)]**, so
-        the gradient of the log-partition function *is* the expected sufficient statistics — which
-        makes MLE and variational inference tractable for any member of the family.
+        The exponential family is a single template that dozens of well-known distributions
+        (Gaussian, Bernoulli, Poisson, Gamma…) all fit into by choosing different settings. Every
+        member of the family has the same four ingredients: (1) a fixed base function of the data,
+        (2) a set of "sufficient statistics" — summaries of the data that capture everything the
+        parameters need to know (for Gaussian, these are just the sum and sum-of-squares), (3) the
+        parameters themselves (like mean and variance), and (4) a normalizing function that makes
+        probabilities sum to 1. The payoff of this unified form: you can derive properties like
+        maximum likelihood estimation and Bayesian updating in a generic way that applies to all
+        members, rather than re-deriving everything for each distribution separately.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        **( X̄_n − μ ) / (σ/√n) → N(0,1)** has two moving parts. **X̄_n − μ** centers the sample
-        mean: it measures how far the average of **n** draws sits from the true mean **μ**. Dividing by
-        **σ/√n** scales it: **σ** is the per-observation spread, and the **1/√n** factor captures that
-        averaging **n** items shrinks the spread — double the sample size and the uncertainty drops by
-        **1/√2**, not by **1/2**. The result after scaling is a standard **N(0,1)** regardless of what
-        distribution each **Xᵢ** comes from (as long as variance is finite). That's the magic: all the
-        weirdness of the original distribution washes out when you average enough of them, leaving only
-        the bell curve. Every confidence interval and t-test in statistics relies on this — and it's
-        why batch normalization in neural networks works by pushing activations toward a **N(0,1)**-like
-        shape.
+        The Central Limit Theorem says: average enough independent random things together and the
+        result will always look bell-shaped (Gaussian), no matter how weird each individual thing
+        looks. Roll a die once — you get a flat distribution (every number equally likely). Roll 30
+        dice and average them — the distribution of averages is bell-shaped. Roll 1000 dice and
+        average — even more so. The magic is two-fold: (1) the center of the bell is at the true
+        expected value, and (2) the spread shrinks as you average more — doubling the sample size
+        shrinks the uncertainty by a factor of about 1.4. This is why almost every statistical test
+        (t-test, confidence intervals) assumes a bell curve, and it is also why batch normalization
+        in neural networks effectively standardizes activations toward a bell-curve shape.
 
 === "Formal"
 
@@ -109,6 +106,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Models a single binary trial with success probability $p$ — the simplest possible distribution:
 
     $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -127,6 +125,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
 
     $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -146,6 +145,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
 
     $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -161,6 +161,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
 
     $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -179,6 +180,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
 
     $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -197,6 +199,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Number of trials until first success — the waiting time distribution:
 
     $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -217,6 +220,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
 
     $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -231,6 +235,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     **Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
 
     $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
@@ -242,6 +247,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
 
     $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -257,6 +263,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Time between events in a Poisson process — the memoryless waiting distribution:
 
     $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -275,6 +282,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
 
     $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
@@ -295,6 +303,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Distribution over positive reals, conjugate prior for Poisson rate:
 
     $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -314,6 +323,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
 
     $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
@@ -348,6 +358,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
     The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
 
     $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
@@ -403,6 +414,8 @@ graph TD
     C3 --> C5
     C4 -->|"conjugate to"| D1
     C5 -->|"conjugate to"| D5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations

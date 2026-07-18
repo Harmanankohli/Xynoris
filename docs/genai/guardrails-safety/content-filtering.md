@@ -59,6 +59,8 @@ graph LR
     D -.-> J[Toxicity Classifier]
     D -.-> K[PII Detector]
     D -.-> L[Policy Classifier]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Rule-Based Filtering
@@ -110,6 +112,7 @@ Each attribute returns a score $p \in [0, 1]$. Thresholds are tuned per applicat
 **Architecture:** Typically a fine-tuned encoder model (BERT, DeBERTa, RoBERTa):
 
 $$P(\text{toxic} | x) = \sigma(W \cdot \text{CLS}(x) + b)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The [CLS] token embedding captures the full sequence representation, and a binary/multi-label head classifies the content.
@@ -181,6 +184,7 @@ Beyond toxicity, LLM outputs must comply with application-specific policies.
 Each policy dimension is a separate binary classifier, and the filtering logic combines them:
 
 $$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 An output is allowed only when every policy classifier scores below its threshold. This gives you independent control over each content dimension.
@@ -322,10 +326,18 @@ print(f"Redacted: {result.redactions}")
 
 ## Common Follow-Up Questions
 
-1. **How do you evaluate content filter performance?** — Standard precision/recall/F1 on labeled datasets, but also adversarial robustness testing with red-teaming. Measure human review volume as a proxy for false positive rate.
-2. **How do you handle multilingual content filtering?** — Use multilingual classifiers (XLM-R based) or translate to English first (adds latency and loses nuance). Language-specific filters often outperform translated approaches.
-3. **What about cultural context in content filtering?** — Toxicity is culturally dependent. A word acceptable in one dialect may be offensive in another. Production systems need region-specific thresholds and culturally diverse training data.
-4. **How do you prevent prompt injection at scale?** — No single solution. Layer classifier-based detection, instruction hierarchy (system > user), output monitoring, and sandboxing. Treat it as an adversarial arms race.
+1. **How do you evaluate content filter performance?**
+
+   Standard precision/recall/F1 on labeled datasets, but also adversarial robustness testing with red-teaming. Measure human review volume as a proxy for false positive rate.
+2. **How do you handle multilingual content filtering?**
+
+   Use multilingual classifiers (XLM-R based) or translate to English first (adds latency and loses nuance). Language-specific filters often outperform translated approaches.
+3. **What about cultural context in content filtering?**
+
+   Toxicity is culturally dependent. A word acceptable in one dialect may be offensive in another. Production systems need region-specific thresholds and culturally diverse training data.
+4. **How do you prevent prompt injection at scale?**
+
+   No single solution. Layer classifier-based detection, instruction hierarchy (system > user), output monitoring, and sandboxing. Treat it as an adversarial arms race.
 
 ## Common Mistakes & Misconceptions
 

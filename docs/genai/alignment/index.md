@@ -35,6 +35,8 @@ graph TD
     A -.->|Gap: Outer Alignment| B
     B -.->|Gap: Reward Hacking| C
     C -.->|Gap: Inner Alignment| D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Outer alignment:** The reward function doesn't capture what we actually want. We can't write down human values precisely.

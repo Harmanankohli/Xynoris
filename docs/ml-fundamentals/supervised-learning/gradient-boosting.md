@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Gradient Boosting is the algorithm that dominates tabular ML — Kaggle winners, industry pipelines, and credit risk models all rely on it. It builds trees sequentially, each one correcting the mistakes of the previous ensemble by fitting the negative gradient of the loss function. XGBoost and LightGBM add regularization, efficient split-finding, and histogram-based training that make it fast enough for production.
+Gradient Boosting is the algorithm behind XGBoost and LightGBM — the top performers on almost every tabular dataset (think bank fraud, credit risk, ad click prediction). The idea is simple: start with a rough prediction, identify where you went wrong, then add a small "correction" model that specifically targets those mistakes. Repeat: identify remaining errors, add another correction model. After hundreds of correction rounds, the predictions become very accurate. Each correction model is a small decision tree, so the whole ensemble is interpretable and handles mixed data types well without preprocessing.
 
 ## Intuition
 
@@ -27,7 +27,9 @@ Think of it like a study group where each student focuses on the topics the grou
 Start with an initial prediction (e.g., the mean for regression). Then iterate:
 
 1. Compute the negative gradient (pseudo-residuals) of the loss function:
-   $$r_i^{(t)} = -\frac{\partial L(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \bigg|_{F = F_{t-1}}$$
+
+$$r_i^{(t)} = -\frac{\partial L(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \bigg|_{F = F_{t-1}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -36,7 +38,9 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 2. Fit a new decision tree $h_t$ to the pseudo-residuals $\{(\mathbf{x}_i, r_i^{(t)})\}$.
 
 3. Update the ensemble:
-   $$F_t(\mathbf{x}) = F_{t-1}(\mathbf{x}) + \eta \cdot h_t(\mathbf{x})$$
+
+$$F_t(\mathbf{x}) = F_{t-1}(\mathbf{x}) + \eta \cdot h_t(\mathbf{x})$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +63,7 @@ XGBoost (eXtreme Gradient Boosting) adds several innovations over vanilla gradie
 **Regularized Objective:**
 
 $$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)) + \Omega(f_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,6 +72,7 @@ $$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i))
 where the regularization term penalizes tree complexity:
 
 $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda\sum_{j=1}^{T}w_j^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -79,6 +85,7 @@ $T$ = number of leaves, $w_j$ = leaf weights, $\gamma$ = complexity penalty, $\l
 Uses both first ($g_i$) and second ($h_i$) derivatives of the loss for more accurate splits:
 
 $$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\partial \hat{y}_i^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -87,6 +94,7 @@ $$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\
 **Optimal Split Gain:**
 
 $$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -111,6 +119,8 @@ graph TD
     D --> E{Max iterations<br/>reached?}
     E -->|No| B
     E -->|Yes| F[Final Model<br/>Sum of all trees]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Math & Code
@@ -306,7 +316,7 @@ graph TD
 
 ??? example "Step 2: Fit first tree to residuals"
     
-    Train a shallow decision tree ($\text{max\_depth} = 3$) to predict the residuals.
+    Train a shallow decision tree ($\text{max depth} = 3$) to predict the residuals.
     
     Tree 1 splits on:
     1. Square footage $> 1,800$ → split residual space
@@ -326,7 +336,8 @@ graph TD
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
     Sample 1 (leaf 2): $F_1 = 3.8 + 0.1 \times (-0.18) = 3.782$
@@ -386,7 +397,7 @@ graph TD
 
 ??? example "Step 2: Fit first tree to residuals"
     
-    Train a shallow decision tree ($\text{max\_depth} = 3$) to predict the residuals.
+    Train a shallow decision tree ($\text{max depth} = 3$) to predict the residuals.
     
     Tree 1 splits on:
     1. Square footage $> 1,800$ → split residual space
@@ -406,7 +417,8 @@ graph TD
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
     Sample 1 (leaf 2): $F_1 = 3.8 + 0.1 \times (-0.18) = 3.782$
@@ -470,6 +482,8 @@ graph LR
     end
     A --> B
     C --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Leaf-wise growth** further improves efficiency: LightGBM grows the leaf with the largest loss reduction (not level-by-level), producing deeper trees where needed. This can overfit on small data but is more efficient on large data. Control it with `num_leaves` and `min_data_in_leaf`.

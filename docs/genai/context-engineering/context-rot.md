@@ -55,6 +55,8 @@ graph TD
 
     F --> F1["Source: old belief vs. new evidence in window"]
     F --> F2["Fix: conflict detection, temporal ordering labels"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Context Poisoning"

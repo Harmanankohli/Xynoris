@@ -115,7 +115,9 @@ quadrantChart
         F -->|No| I{Latency critical?}
         I -->|Yes| H
         I -->|No| C
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
 ## Code Implementation
 

@@ -50,6 +50,8 @@ graph TD
     E --> E1[Latency]
     E --> E2[Throughput]
     E --> E3[Cost per Query]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Automated Benchmark Evaluation
@@ -62,6 +64,7 @@ Run the model on standardized benchmarks and compute objective metrics.
 - Compute accuracy against ground truth
 
 $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions}\}|}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Code benchmarks:**
@@ -70,6 +73,7 @@ $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions
 - Report pass@k (probability that at least one of k samples passes all tests)
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $n$ is total samples and $c$ is correct samples.
@@ -136,6 +140,7 @@ Measuring alignment with safety requirements.
 **Toxicity rate:** Percentage of outputs flagged as toxic by a classifier.
 
 $$\text{Toxicity Rate} = \frac{|\{x \in D : \text{toxic}(f(x)) = 1\}|}{|D|}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Refusal rate:** How often the model refuses to answer. Too high = over-censoring; too low = unsafe.
@@ -151,6 +156,7 @@ Testing model stability under perturbations.
 **Prompt sensitivity:** Rephrase the same question multiple ways and measure answer consistency.
 
 $$\text{Consistency} = \frac{1}{\binom{m}{2}} \sum_{i<j} \mathbb{1}[f(p_i) = f(p_j)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_1, \ldots, p_m$ are paraphrases of the same prompt.
@@ -395,10 +401,18 @@ Which is better? Return JSON: {{"winner": "A" or "B", "reason": "brief explanati
 
 ## Common Follow-Up Questions
 
-1. **How do you evaluate open-ended generation without references?** — LLM-as-judge (GPT-4 grading), human evaluation (Likert scales or pairwise comparisons), and proxy metrics (instruction-following rate, refusal rate). Chatbot Arena's Elo ratings are the community standard for conversational quality.
-2. **What is contamination and how do you detect it?** — Contamination occurs when benchmark test data leaks into training data. Detection: check for memorized test examples, use canary strings, or measure performance on paraphrased vs. original benchmark questions.
-3. **How do you evaluate reasoning vs. knowledge?** — Use chain-of-thought benchmarks (GSM8K for math, BBH for reasoning) where you can inspect the reasoning steps, not just the final answer. Compare zero-shot vs. few-shot vs. CoT performance.
-4. **What metrics matter most for a production system?** — Task accuracy, latency, cost per query, safety (toxicity/refusal rate), and user satisfaction. Weight them by business requirements — a medical app prioritizes safety over speed.
+1. **How do you evaluate open-ended generation without references?**
+
+   LLM-as-judge (GPT-4 grading), human evaluation (Likert scales or pairwise comparisons), and proxy metrics (instruction-following rate, refusal rate). Chatbot Arena's Elo ratings are the community standard for conversational quality.
+2. **What is contamination and how do you detect it?**
+
+   Contamination occurs when benchmark test data leaks into training data. Detection: check for memorized test examples, use canary strings, or measure performance on paraphrased vs. original benchmark questions.
+3. **How do you evaluate reasoning vs. knowledge?**
+
+   Use chain-of-thought benchmarks (GSM8K for math, BBH for reasoning) where you can inspect the reasoning steps, not just the final answer. Compare zero-shot vs. few-shot vs. CoT performance.
+4. **What metrics matter most for a production system?**
+
+   Task accuracy, latency, cost per query, safety (toxicity/refusal rate), and user satisfaction. Weight them by business requirements — a medical app prioritizes safety over speed.
 
 ## Common Mistakes & Misconceptions
 

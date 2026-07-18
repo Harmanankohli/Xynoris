@@ -11,31 +11,49 @@ last_reviewed: 2026-07
 ## Section Map
 
 ```mermaid
-mindmap
-  root(("ML Fundamentals"))
-    Supervised Learning
-      Linear & Logistic Regression
-      Decision Trees & Ensembles
-      SVMs & Naive Bayes
-    Unsupervised Learning
-      Clustering
-      Dimensionality Reduction
-      Anomaly Detection
-    Evaluation Metrics
-      Classification
-      Regression
-      Ranking
-      Calibration
-    Feature Engineering
-      Selection
-      Transformation
-      Missing Data
-      Encoding
-    Core Concepts
-      Bias-Variance
-      Regularization
-      Cross-Validation
-      Hyperparameter Tuning
+flowchart LR
+    ROOT["ML Fundamentals"]
+
+    subgraph SG0["Supervised Learning"]
+        N0_0["Linear & Logistic Regression"]
+        N0_1["Decision Trees & Ensembles"]
+        N0_2["SVMs & Naive Bayes"]
+    end
+
+    subgraph SG1["Unsupervised Learning"]
+        N1_0["Clustering"]
+        N1_1["Dimensionality Reduction"]
+        N1_2["Anomaly Detection"]
+    end
+
+    subgraph SG2["Evaluation Metrics"]
+        N2_0["Classification"]
+        N2_1["Regression"]
+        N2_2["Ranking"]
+        N2_3["Calibration"]
+    end
+
+    subgraph SG3["Feature Engineering"]
+        N3_0["Selection"]
+        N3_1["Transformation"]
+        N3_2["Missing Data"]
+        N3_3["Encoding"]
+    end
+
+    subgraph SG4["Core Concepts"]
+        N4_0["Bias-Variance"]
+        N4_1["Regularization"]
+        N4_2["Cross-Validation"]
+        N4_3["Hyperparameter Tuning"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -78,26 +96,44 @@ Can you answer these confidently? If yes, you may only need targeted review:
    → [Clustering](unsupervised-learning/clustering.md)
 
 ```mermaid
-mindmap
-  root(ML Fundamentals)
-    Supervised Learning
-      Regression
-      Classification
-      Ensemble Methods
-    Unsupervised Learning
-      Clustering
-      Dimensionality Reduction
-    Evaluation Metrics
-      Classification
-      Regression
-      Ranking
-    Feature Engineering
-      Selection
-      Transformation
-    Core Concepts
-      Bias-Variance
-      Regularization
-      Cross-Validation
+flowchart LR
+    ROOT["ML Fundamentals"]
+
+    subgraph SG0["Supervised Learning"]
+        N0_0["Regression"]
+        N0_1["Classification"]
+        N0_2["Ensemble Methods"]
+    end
+
+    subgraph SG1["Unsupervised Learning"]
+        N1_0["Clustering"]
+        N1_1["Dimensionality Reduction"]
+    end
+
+    subgraph SG2["Evaluation Metrics"]
+        N2_0["Classification"]
+        N2_1["Regression"]
+        N2_2["Ranking"]
+    end
+
+    subgraph SG3["Feature Engineering"]
+        N3_0["Selection"]
+        N3_1["Transformation"]
+    end
+
+    subgraph SG4["Core Concepts"]
+        N4_0["Bias-Variance"]
+        N4_1["Regularization"]
+        N4_2["Cross-Validation"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Subsections

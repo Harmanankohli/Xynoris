@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Every ML algorithm is a probabilistic statement — whether it's explicit (Bayesian inference) or implicit (MLE loss functions). Bayes' theorem shows how to update beliefs with evidence. MLE finds parameters that best explain observed data; MAP adds prior knowledge as a regularizer. These three concepts underpin classification, generative modeling, and Bayesian inference across all of ML.
+Most of what ML algorithms do can be understood as reasoning under uncertainty. Three ideas appear everywhere: **Bayes' theorem** — a formula for updating your belief about something once you've seen evidence (if a medical test comes back positive, how likely is it that you actually have the disease?). **MLE (Maximum Likelihood Estimation)** — finding the model parameters that make the training data as probable as possible (what setting of knobs would have most naturally produced the data I'm seeing?). **MAP (Maximum a Posteriori)** — same as MLE, but also incorporating prior beliefs to prevent overfitting (like MLE but with a gentle nudge toward simpler answers). Understanding these three ideas reveals why common loss functions like cross-entropy exist and what they're actually optimizing for.
 
 ## Intuition
 
@@ -25,6 +25,7 @@ MLE says: "What disease would make this X-ray most likely?" It ignores priors an
 The cornerstone of probabilistic inference:
 
 $$P(A|B) = \frac{P(B|A) \cdot P(A)}{P(B)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -33,6 +34,7 @@ $$P(A|B) = \frac{P(B|A) \cdot P(A)}{P(B)}$$
 In ML context, we typically write this as:
 
 $$P(\theta | D) = \frac{P(D | \theta) \cdot P(\theta)}{P(D)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -47,6 +49,7 @@ Where:
 **Key insight**: The posterior is proportional to likelihood times prior:
 
 $$P(\theta | D) \propto P(D | \theta) \cdot P(\theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -59,6 +62,7 @@ This is why we often don't compute $P(D)$ — it's a constant with respect to $\
 MLE finds the parameter values that maximize the likelihood of the observed data:
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta P(D | \theta) = \arg\max_\theta \prod_{i=1}^{n} P(x_i | \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -67,6 +71,7 @@ $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta P(D | \theta) = \arg\max_\theta \p
 In practice, we maximize the **log-likelihood** (products become sums, easier to optimize):
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -87,6 +92,7 @@ $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta
 MAP incorporates a prior distribution over parameters:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta P(\theta | D) = \arg\max_\theta P(D | \theta) \cdot P(\theta)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -95,6 +101,7 @@ $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta P(\theta | D) = \arg\max_\theta P(
 Equivalently:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | \theta) + \log P(\theta)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -114,6 +121,7 @@ $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | 
 A direct application of Bayes' theorem to classification. For class $c$ and features $x_1, \ldots, x_d$:
 
 $$P(c | x) \propto P(c) \prod_{j=1}^{d} P(x_j | c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -136,6 +144,7 @@ Generative models can generate new data samples and handle missing data naturall
 **Bayes' Theorem**:
 
 $$P(\theta | D) = \frac{P(D | \theta) P(\theta)}{P(D)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -149,6 +158,7 @@ Where:
 **MLE for Gaussian parameters**:
 
 $$\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n} x_i, \quad \hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n}(x_i - \hat{\mu})^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -159,6 +169,7 @@ Note: MLE gives the biased variance estimator (divides by $n$, not $n-1$).
 **MAP with Gaussian prior (Ridge)**:
 
 $$\hat{w}_{\text{MAP}} = \arg\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -169,6 +180,7 @@ This is equivalent to MLE with prior $w \sim \mathcal{N}(0, \frac{1}{\lambda}I)$
 **Naive Bayes decision rule**:
 
 $$\hat{y} = \arg\max_c P(c) \prod_{j=1}^{d} P(x_j | c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -309,10 +321,18 @@ print(f"MAP ≈ Ridge: {np.allclose(w_map, ridge.coef_)}")
 
 ## Common Follow-Up Questions
 
-1. **Why does MLE give the biased variance estimator?** — MLE maximizes the likelihood, which for the Gaussian leads to dividing by $n$ instead of $n-1$. The $n-1$ correction (Bessel's correction) comes from requiring an unbiased estimator, which is a different criterion.
-2. **What happens to MAP as data grows?** — The likelihood term dominates, and MAP converges to MLE. The prior becomes irrelevant with enough data.
-3. **Is logistic regression MLE or MAP?** — Standard logistic regression is MLE (maximizes the conditional log-likelihood). With L2 penalty, it's MAP with a Gaussian prior on weights.
-4. **Can you do full Bayesian inference instead of MAP?** — Yes. Full Bayesian inference computes the entire posterior distribution, not just its mode. This gives uncertainty estimates but is computationally harder (MCMC, variational inference).
+1. **Why does MLE give the biased variance estimator?**
+
+   MLE maximizes the likelihood, which for the Gaussian leads to dividing by $n$ instead of $n-1$. The $n-1$ correction (Bessel's correction) comes from requiring an unbiased estimator, which is a different criterion.
+2. **What happens to MAP as data grows?**
+
+   The likelihood term dominates, and MAP converges to MLE. The prior becomes irrelevant with enough data.
+3. **Is logistic regression MLE or MAP?**
+
+   Standard logistic regression is MLE (maximizes the conditional log-likelihood). With L2 penalty, it's MAP with a Gaussian prior on weights.
+4. **Can you do full Bayesian inference instead of MAP?**
+
+   Yes. Full Bayesian inference computes the entire posterior distribution, not just its mode. This gives uncertainty estimates but is computationally harder (MCMC, variational inference).
 
 ## Common Mistakes & Misconceptions
 

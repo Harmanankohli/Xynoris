@@ -46,6 +46,8 @@ graph TD
     D --> D1[Dashboards]
     D --> D2[Alerting]
     D --> D3[Trend detection]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Trace-Level Observability

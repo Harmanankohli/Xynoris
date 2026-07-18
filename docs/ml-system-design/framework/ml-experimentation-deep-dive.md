@@ -46,6 +46,7 @@ The techniques in this page handle these real-world complications.
 **Upper Confidence Bound (UCB):** Choose the arm with the highest upper confidence bound:
 
 $$\text{UCB}_k = \hat{\mu}_k + c \sqrt{\frac{\ln t}{n_k}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\hat{\mu}_k$ is the empirical mean reward, $n_k$ is the number of pulls, $t$ is the total number of pulls, and $c$ is an exploration constant. Arms with fewer pulls get higher uncertainty bonuses.
@@ -88,6 +89,8 @@ graph LR
     I --> U[User clicks]
     U --> C[Credit: A or B?]
     C --> W[Winner]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Variance Reduction: CUPED

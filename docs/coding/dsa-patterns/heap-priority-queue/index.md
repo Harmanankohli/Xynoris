@@ -29,6 +29,8 @@ flowchart TD
     Merge -->|No| Sched{"Schedule by<br>Priority?"}
     Sched -->|Yes| MaxH["Max-Heap"]
     MaxH --> Done["O(log n) per op"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

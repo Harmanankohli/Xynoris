@@ -25,6 +25,8 @@ graph LR
 
     style A fill:#e3f2fd
     style E fill:#e8f5e9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Pages in This Section

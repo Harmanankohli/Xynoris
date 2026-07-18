@@ -47,6 +47,7 @@ Each task has its own parameters, but a regularizer (e.g., $\ell_2$ distance, tr
 **MMoE (Multi-gate Mixture-of-Experts)** replaces the single shared bottom with multiple expert networks and a per-task gating network. Each task learns which experts to route through:
 
 $$y_k = g_k(x) \cdot E(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $E(x)$ is the vector of expert outputs and $g_k(x)$ is the softmax gating vector for task $k$.
@@ -87,6 +88,8 @@ graph TD
         T1 --> O1[Output A]
         T2 --> O2[Output B]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Optimization Pathologies
@@ -145,6 +148,8 @@ graph TD
         X3["Input + Prompt<br/>(task as context)"] --> T3[Transformer Decoder]
         T3 --> O3[Output]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

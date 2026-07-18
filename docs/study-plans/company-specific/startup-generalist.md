@@ -26,6 +26,8 @@ graph TD
     Prod --> Co[Company-Specific<br/>Week 3]
     Agents --> Co
     Co --> Beh[Behavioral<br/>Week 3]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "What to Study"

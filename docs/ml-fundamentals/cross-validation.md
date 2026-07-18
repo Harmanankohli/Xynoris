@@ -21,6 +21,8 @@ flowchart LR
     Strat --> Estimate
     Time --> Estimate
     Nested --> Estimate
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -90,6 +92,7 @@ This prevents the optimistic bias that occurs when you use the same data for hyp
 **K-fold CV estimate of generalization error**:
 
 $$\text{CV}_{(k)} = \frac{1}{k} \sum_{i=1}^{k} L(\hat{f}_{-i}, D_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -104,6 +107,7 @@ Where:
 **Variance of the CV estimator**:
 
 $$\text{Var}(\text{CV}_{(k)}) \approx \frac{1}{k} \sigma^2 + \frac{k-1}{k} \rho \sigma^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -263,10 +267,18 @@ def nested_cv(X, y, model_class, param_grid, outer_k=5, inner_k=5, scoring='accu
 
 ## Common Follow-Up Questions
 
-1. **Why 5 or 10 folds?** — Empirically, 5-fold gives a good bias-variance tradeoff for the CV estimate. 10-fold is slightly less biased but more expensive. Beyond 10, the gains diminish.
-2. **Should you shuffle before k-fold?** — Yes, unless the data has temporal structure. Shuffling ensures folds are representative.
-3. **Can CV score be worse than hold-out?** — Yes, if the dataset is very small (CV training sets are smaller than the full training set) or if there's high variance in the data.
-4. **How do you report final results?** — Report mean ± std across folds. For publication, also report the single hold-out test score from a model trained on all CV training data.
+1. **Why 5 or 10 folds?**
+
+   Empirically, 5-fold gives a good bias-variance tradeoff for the CV estimate. 10-fold is slightly less biased but more expensive. Beyond 10, the gains diminish.
+2. **Should you shuffle before k-fold?**
+
+   Yes, unless the data has temporal structure. Shuffling ensures folds are representative.
+3. **Can CV score be worse than hold-out?**
+
+   Yes, if the dataset is very small (CV training sets are smaller than the full training set) or if there's high variance in the data.
+4. **How do you report final results?**
+
+   Report mean ± std across folds. For publication, also report the single hold-out test score from a model trained on all CV training data.
 
 ## Common Mistakes & Misconceptions
 

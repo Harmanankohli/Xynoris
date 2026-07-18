@@ -59,6 +59,8 @@ graph TD
 
     L[Model Registry<br/>Versioned Predictors] --> D
     L --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

@@ -21,6 +21,8 @@ flowchart LR
   C --> D[Take-Home or Job Talk]
   D --> E[Final Panel]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

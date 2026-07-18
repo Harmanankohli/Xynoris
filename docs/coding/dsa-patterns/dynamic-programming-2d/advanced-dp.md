@@ -27,6 +27,8 @@ flowchart TD
     CalcR --> Update
     Update --> Loop
     Loop --> Result["Return max(sold, rest)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 7. Best Time to Buy and Sell Stock with Cooldown (Medium)

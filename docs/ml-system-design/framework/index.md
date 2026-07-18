@@ -12,16 +12,35 @@ last_reviewed: 2026-07
 An 8-step framework for tackling ML and LLM system design interviews. This is your mental checklist — use it to stay organized, cover every critical area, and demonstrate depth without getting lost in the weeds.
 
 ```mermaid
-mindmap
-  ((ML System Design Framework))
-    Requirements and Scope
-    Metrics Design
-    Data Strategy
-    Feature Engineering
-    Model Selection and Training
-    Serving and Inference
-    Evaluation and Experimentation
-    Monitoring and Iteration
+flowchart LR
+    ROOT["ML System Design Framework"]
+
+    SG0["Requirements and Scope"]
+
+    SG1["Metrics Design"]
+
+    SG2["Data Strategy"]
+
+    SG3["Feature Engineering"]
+
+    SG4["Model Selection and Training"]
+
+    SG5["Serving and Inference"]
+
+    SG6["Evaluation and Experimentation"]
+
+    SG7["Monitoring and Iteration"]
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+    ROOT --> SG7
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -47,6 +66,8 @@ flowchart TD
     style F fill:#E8A838,color:#fff
     style G fill:#D9534F,color:#fff
     style H fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Step | Page | Focus |

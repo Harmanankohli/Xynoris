@@ -70,6 +70,8 @@ flowchart TD
 
     style K fill:#f9f,stroke:#333
     style N fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

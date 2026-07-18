@@ -153,6 +153,8 @@ flowchart LR
     H -->|Labeled example| D[Training Data]
     D -->|Fine-tune or update prompt| A
     A -->|High-confidence| O[Auto-execute]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Active learning loops are most effective when the agent's accuracy measurably improves with each batch of human labels. If the model cannot learn from the feedback (e.g., it's a frozen API), skip this pattern — you're just generating busywork for the reviewer.
@@ -300,39 +302,56 @@ The human is the bottleneck. Track queue backlog, time-to-review, and abandonmen
 ## Interview Angle
 
 **Q: How do you decide which actions require human approval?**
+
 A: Tier by risk. Irreversible actions (payments, deletions, public posts) are Level 0 — always require approval. Reversible actions with moderate impact are Level 1 (approval) or Level 2 (notify). Read-only, low-impact actions are Level 3 (full autonomy). The tier is a configuration, not hardcoded — you tune it based on observed failure rates.
 
 **Q: How do you handle the agent pausing for human input?**
+
 A: Serialize the agent's full state (current plan, results so far, context window, pending actions) to a database. Store it with a session ID. When the human approves or rejects, load the state and resume from where it paused. This requires your agent framework to support state serialization — LangGraph does this naturally with its state management.
 
 **Q: What if the human doesn't respond?**
+
 A: Implement a timeout. For low-risk items, auto-approve after the timeout. For high-risk items, auto-reject or escalate to a backup reviewer. Log the timeout as a signal — if it happens often, the review queue is backed up and you need more reviewers or higher autonomy.
 
 **Q: How do you present context to the human reviewer?**
+
 A: Show the reasoning chain, supporting evidence, confidence score, risk assessment, and alternatives considered. The reviewer should not have to hunt for context — the full picture must be in one view. Think of it as a dashboard for a single decision.
 
 **Q: What's the active learning feedback loop?**
+
 A: Low-confidence predictions are labeled by humans, the labeled data is used to improve the model or update prompts, and over time the escalation rate drops. It works best when the model can learn from feedback — frozen API models benefit less, since you can only update prompts rather than fine-tune.
 
 **Q: How do you handle an agent that's already executing when you need to interrupt?**
+
 A: The agent must check for pause/interrupt signals between steps. The system shows a snapshot of current state — reasoning so far, current action, next planned actions. The human can modify the plan, change parameters, or cancel. Implementation requires the agent to be designed for interruptibility from day one — adding it after the fact is hard.
 
 **Q: What's the cost of adding HITL to an agent?**
+
 A: Latency increases (waiting for humans), throughput drops, and you need a review interface. The benefit is far fewer catastrophic mistakes. For most production systems, the trade-off is worth it — a fully autonomous agent that occasionally deletes production data is worse than a slightly slower one that asks first.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Can the same person review and approve their own agent's actions?** — Depends on the risk. For low-risk, yes. For high-risk, require a second person (four-eyes principle).
+1. **Can the same person review and approve their own agent's actions?**
 
-2. **How do you test HITL workflows?** — Simulate the human reviewer. Write automated tests that approve or reject, and verify the agent behaves correctly in both paths. Use mocks for the review interface.
+   Depends on the risk. For low-risk, yes. For high-risk, require a second person (four-eyes principle).
 
-3. **What about multiple humans in the loop?** — Some workflows require multiple approvals (e.g., manager + legal). The agent collects all approvals before executing. This multiplies latency — design for it.
+2. **How do you test HITL workflows?**
 
-4. **How do you handle human errors?** — The human can make the wrong call too. Log all review decisions, audit periodically, and allow the agent to flag unusual approvals (e.g., approving a $1M payment when the average is $5K).
+   Simulate the human reviewer. Write automated tests that approve or reject, and verify the agent behaves correctly in both paths. Use mocks for the review interface.
 
-5. **Does HITL prevent all agent failures?** — No. Humans rubber-stamp approvals, miss context, or just get tired. HITL is a safety layer, not a guarantee.
+3. **What about multiple humans in the loop?**
+
+   Some workflows require multiple approvals (e.g., manager + legal). The agent collects all approvals before executing. This multiplies latency — design for it.
+
+4. **How do you handle human errors?**
+
+   The human can make the wrong call too. Log all review decisions, audit periodically, and allow the agent to flag unusual approvals (e.g., approving a $1M payment when the average is $5K).
+
+5. **Does HITL prevent all agent failures?**
+
+   No. Humans rubber-stamp approvals, miss context, or just get tired. HITL is a safety layer, not a guarantee.
 
 ---
 

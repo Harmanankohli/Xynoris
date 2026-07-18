@@ -35,6 +35,7 @@ In standard ML, the only constraint is the data distribution. In scientific ML, 
 A function $f$ is **equivariant** to a transformation $g$ if applying $g$ to the input is equivalent to applying $g$ to the output:
 
 $$f(g \cdot x) = g \cdot f(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -43,6 +44,7 @@ $$f(g \cdot x) = g \cdot f(x)$$
 A function is **invariant** if the output doesn't change:
 
 $$f(g \cdot x) = f(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -92,18 +94,21 @@ For 3D molecular data, you need the model to understand that rotating the molecu
 **EGNN message passing** (simplest equivariant approach):
 
 $$m_{ij} = \phi_e(h_i, h_j, \|x_i - x_j\|^2, e_{ij})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **m_{ij}** is the message atom **j** sends to atom **i**. It's computed by network **φ_e** from: atom **i**'s features **hᵢ**, atom **j**'s features **hⱼ**, the squared distance between them **‖xᵢ − xⱼ‖²** (a rotation-invariant scalar — no raw coordinates), and any bond features **e_{ij}**. Using squared distance instead of raw coordinates is the key trick that makes this equivariant: rotating the molecule changes **xᵢ** and **xⱼ** but not their distance, so the messages are rotation-invariant.
 
 $$x_i' = x_i + \frac{1}{|\mathcal{N}(i)|} \sum_{j \in \mathcal{N}(i)} (x_i - x_j) \phi_x(m_{ij})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **xᵢ'** is the updated 3D coordinate of atom **i**. The update is a weighted sum of displacement vectors **xᵢ − xⱼ** — pointing from neighbor **j** toward **i** — each scaled by **φ_x(m_{ij})** (a scalar learned from the message). Crucially, these displacements are in the coordinate frame of the molecule, so rotating the whole molecule rotates each **xᵢ − xⱼ** the same way — making the coordinate update equivariant by construction. **|N(i)|** normalizes by the number of neighbors.
 
 $$h_i' = \phi_h(h_i, \sum_{j \in \mathcal{N}(i)} m_{ij})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

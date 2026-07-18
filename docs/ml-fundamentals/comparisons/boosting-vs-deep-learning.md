@@ -67,7 +67,9 @@ last_reviewed: 2026-07
         C -->|>1M rows| G{Need interpretability?}
         G -->|Yes| F
         G -->|No| H[Try both, compare]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Hybrid approach:** Neural network embeddings as features for boosting
 

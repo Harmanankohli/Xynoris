@@ -44,6 +44,8 @@ graph TD
     D --> D2[Mislabeled data]
     D --> D3[Distribution shift]
     D --> D4[Genuine hard case]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Step 1: Error Categorization

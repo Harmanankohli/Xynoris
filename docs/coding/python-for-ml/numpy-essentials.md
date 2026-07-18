@@ -24,6 +24,8 @@ graph LR
     Reshape --> Index["Indexing & Slicing"]
     Index --> Compute["Vectorized Ops"]
     Compute --> Result["ML-Ready Arrays"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Array Creation

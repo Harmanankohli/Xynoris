@@ -50,6 +50,8 @@ flowchart TB
     Stdio --> P1["Local subprocess<br/>Zero network config"]
     Http --> P2["Remote server<br/>OAuth, scaling"]
     SSE --> P3["Legacy remote<br/>Migrate to HTTP"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -86,6 +88,8 @@ flowchart LR
         H3["Host"] -->|"POST /message"| S3["MCP Server"]
         S3 -->|"SSE /events"| H3
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### stdio Transport
@@ -180,6 +184,7 @@ The transport layer directly impacts system performance. Three metrics matter mo
 **End-to-end latency per tool call:**
 
 $$L_{total} = L_{connect} + L_{serialize} + L_{transfer} + L_{execute} + L_{deserialize}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: total latency is the sum of connection setup, JSON serialization, data transfer, server execution, and JSON deserialization. stdio minimizes `L_{connect}` and `L_{transfer}` by eliminating the network stack.
@@ -197,6 +202,7 @@ Read this as: total latency is the sum of connection setup, JSON serialization, 
 **Throughput under concurrent requests:**
 
 $$T = \frac{N}{L_{serialize} + L_{transfer} + \max(L_{execute})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: throughput is the number of concurrent requests divided by the critical path through serialization, transfer, and the slowest execution. stdio excels here because `L_{transfer}` is near zero and there's no connection pool limit.
@@ -209,6 +215,7 @@ Read this as: throughput is the number of concurrent requests divided by the cri
 **Connection overhead ratio:**
 
 $$R = \frac{L_{connect}}{L_{connect} + L_{serialize} + L_{transfer} + L_{execute}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the fraction of total time spent on connection setup. For stdio, `R` approaches 0 after the initial spawn. For HTTP, `R` can be 10-30% unless connection pooling is used.

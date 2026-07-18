@@ -59,6 +59,8 @@ graph LR
     
     S[Agent Dashboard] --> J
     J --> T[Human Agent<br/>with Context]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -331,7 +333,9 @@ User message arrives (1M conversations/day, ~50 turns avg, ~50M turns/day ≈ 58
         F --> G
         G --> H[Safety Filter<br/>DeBERTa-base]
         H --> I[Response]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     Intent classifier is a fine-tuned DeBERTa-V3-Large (350M params, ~10ms inference). RAG pipeline uses dense (E5-Large) + sparse (BM25) retrieval fused via RRF, then cross-encoder reranking (MiniLM-L6) on top-10 passages. Generation uses LoRA fine-tuned Llama-3-8B (4-bit AWQ quantized, ~500ms full response). Action agent calls APIs via function calling with a permission layer. Safety classifier runs post-generation (~5ms).
 

@@ -52,6 +52,8 @@ graph TD
     E --> E1[Load balancing]
     E --> E2[Fallback chains]
     E --> E3[Caching]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Tracing & Observability

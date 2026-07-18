@@ -9,24 +9,39 @@ last_reviewed: 2026-07
 ## Platform Categories
 
 ```mermaid
-mindmap
-  root(("Practice Platforms"))
-    Coding
-      LeetCode
-      HackerRank
-      CodeSignal
-    ML Design
-      ML System Design
-      Interview Query
-      PrepVector
-    Mock Interviews
-      Pramp
-      Interviewing.io
-      MeetAPro
-    AI Practice
-      Agora
-      Shortcut
-      Build Space
+flowchart LR
+    ROOT["Practice Platforms"]
+
+    subgraph SG0["Coding"]
+        N0_0["LeetCode"]
+        N0_1["HackerRank"]
+        N0_2["CodeSignal"]
+    end
+
+    subgraph SG1["ML Design"]
+        N1_0["ML System Design"]
+        N1_1["Interview Query"]
+        N1_2["PrepVector"]
+    end
+
+    subgraph SG2["Mock Interviews"]
+        N2_0["Pramp"]
+        N2_1["Interviewing.io"]
+        N2_2["MeetAPro"]
+    end
+
+    subgraph SG3["AI Practice"]
+        N3_0["Agora"]
+        N3_1["Shortcut"]
+        N3_2["Build Space"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # Practice Platforms

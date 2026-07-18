@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Low-Rank Adaptation (LoRA) fine-tunes large models by freezing the base weights and adding a low-rank decomposition $\Delta W = BA$ where $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, and $r \ll \min(d, k)$. This reduces trainable parameters by 100-1000x while matching full fine-tuning performance. We implement the full LoRA wrapper in PyTorch.
+We implement LoRA (Low-Rank Adaptation) from scratch in PyTorch. The idea: instead of updating all of a large model's weights during fine-tuning (billions of numbers), freeze the original weights and train only two small "correction" matrices that sit alongside each layer. The corrections are much thinner than the full weight matrices — e.g., a 4096×4096 matrix is replaced by a 4096×8 matrix times an 8×4096 matrix. Training only those small matrices reduces the number of trainable parameters by 100–1000x, while the final adapted model behaves very similarly to one that was fully fine-tuned.
 
 ## Intuition
 
@@ -35,6 +35,8 @@ flowchart LR
     LoRA --> Sum
     Sum --> Output["Output h"]
     Note["r ≪ min(d, k)<br>100-1000x fewer params"] -.-> LoRA
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -44,6 +46,7 @@ flowchart LR
 For a frozen pre-trained weight $W_0 \in \mathbb{R}^{d \times k}$, the forward pass becomes:
 
 $$h = W_0 x + \frac{\alpha}{r} \cdot BAx$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where:
@@ -72,6 +75,7 @@ The factor $\alpha / r$ controls the magnitude of the LoRA update. Common practi
 **Forward pass:**
 
 $$h = (W_0 + \frac{\alpha}{r} BA) x$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Parameter count:**
@@ -83,6 +87,7 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 **Merge for inference:**
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -410,6 +415,7 @@ This adds zero inference latency — the LoRA matrices are folded into the base 
     After training, $BA$ can be added directly to $W_0$:
 
     $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+
     <!-- eli5-skip: same merge equation already covered in Key Equations section above -->
 
     This eliminates any extra computation during inference — the model runs at the same speed as the original.

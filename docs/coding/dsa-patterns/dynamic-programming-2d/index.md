@@ -35,6 +35,8 @@ Include/Exclude"]
     KS --> Opt
     Opt -->|Yes| Roll["Use 1D Rolling Array"]
     Opt -->|No| Table["Keep 2D Table"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Three Types

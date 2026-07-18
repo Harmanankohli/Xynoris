@@ -28,6 +28,8 @@ flowchart TD
     Num -->|Exponentiation| FastExp["Fast Exponentiation<br>O(log n)"]
     Num -->|Digit Ops| Digit["Digit Extraction<br>Modulo / Division"]
     Num -->|Coordinate| Coord["Coordinate Hashing"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Techniques

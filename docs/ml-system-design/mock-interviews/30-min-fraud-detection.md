@@ -488,7 +488,9 @@ We'd track precision and recall daily. If recall drops, we retrain the model. We
         H --> I{Auto-Block}
         H --> J{Review Queue}
         H --> K{Auto-Approve}
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Layer 1 — Rules engine:** auto-block on stolen card match, velocity >10 in 5min, amount >$10K from new account, known fraudulent device; auto-approve for trusted users (account >2yr, zero fraud history). Handles ~30 % of transactions with zero ML latency. **Layer 2 — LightGBM:** 1000 trees, max_depth=8, learning_rate=0.05. Scale_pos_weight=1000 for class imbalance. SHAP values for regulatory explainability (top features: new device +0.15, amount 3× above avg +0.12, international +0.08). **Handling imbalance:** class weights (1000×), focal loss, SMOTE (carefully — risk of overfit), stratified mini-batches. Daily retrain; online learning for emerging patterns within hours.
 

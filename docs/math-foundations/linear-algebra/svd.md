@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$, where $\mathbf{U}$ and $\mathbf{V}$ are orthogonal and $\boldsymbol{\Sigma}$ is diagonal with non-negative entries. It is the most important matrix factorization in ML — powering PCA, recommender systems, image compression, and low-rank approximation.
+SVD (Singular Value Decomposition) is a way to break any data table (matrix) into three simpler pieces. Imagine any transformation a matrix does as three sequential steps: first rotate the input, then stretch each dimension by a specific amount, then rotate the output. The stretching amounts (called **singular values**) reveal how much "information" each dimension carries. Small singular values mean their dimensions barely matter — you can discard them to compress data with minimal loss. This is the math behind image compression, collaborative filtering in recommender systems, and PCA for dimensionality reduction.
 
 ## Foundational Intuition & Formal Theory
 
@@ -32,12 +32,12 @@ Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf
         the most universally useful factorization in linear algebra.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        Low-rank approximation says: if some singular values are tiny, tossing them away loses
-        almost nothing. **A_k = Σ σᵢ uᵢ vᵢᵀ** rebuilds the matrix from just the top **k** singular
-        triplets. The error formulas tell you precisely what's lost: in the Frobenius norm (all
-        entries squared), the error is the square root of the sum of squares of the dropped
-        singular values — the total "mass" of discarded information; in the spectral norm
-        (worst-case direction), it's simply the first dropped singular value, the biggest stretch
+        Low-rank approximation says: if some stretch factors (singular values) are tiny, tossing
+        those dimensions away loses almost nothing. You rebuild the matrix using only the top **k**
+        most important directions — the ones with the largest stretch factors. The error you make
+        is precisely measurable: the total loss is determined by how big the discarded stretch
+        factors were. In practice this means: keep the top 50 dimensions of a 10,000-dimension
+        image representation, and you often keep 99% of the "meaning" at 1% of the storage. The
         you threw away. The theorem guarantees no other rank-**k** approximation can beat SVD for
         compression, which is why image compression, recommender systems, and PCA all lean on it.
 
@@ -48,6 +48,7 @@ Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf
     For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
 
     $$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where:
@@ -67,16 +68,19 @@ Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf
     The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) keeps only the top $k$ singular triplets:
 
     $$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The approximation error is:
 
     $$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     In the spectral norm, the error is just the first dropped singular value:
 
     $$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
@@ -95,6 +99,7 @@ Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf
     For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
 
     $$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
+
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
@@ -130,6 +135,8 @@ graph TD
     D --> J["Singular Values² =<br/>Eigenvalues of A^T A"]
     J --> K["Connection to<br/>Eigendecomposition"]
     B --> L["Pseudoinverse<br/>A⁺ = V Σ⁺ U^T"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -252,15 +259,19 @@ assert np.allclose(x_pinv, x_normal)
 ## Common Follow-Up Questions
 
 **Q: Why is SVD preferred over eigendecomposition for PCA in practice?**
+
 A: Computing $\mathbf{X}^\top \mathbf{X}$ squares the condition number, amplifying numerical errors. SVD of $\mathbf{X}$ directly gives the singular vectors without forming $\mathbf{X}^\top \mathbf{X}$, making it more numerically stable. Additionally, SVD handles the $n < d$ case efficiently via the "thin SVD."
 
 **Q: What are "latent factors" in a recommendation context?**
+
 A: The right singular vectors (columns of $\mathbf{V}$) represent latent dimensions in item space — abstract features like "action-ness" or "romance-ness" for movies. The left singular vectors ($\mathbf{U}$) represent users' preferences along these dimensions. A user's predicted rating is the dot product of their latent vector with the item's latent vector, scaled by singular values.
 
 **Q: How do you choose $k$ for low-rank approximation?**
+
 A: Common approaches: (1) Keep enough singular values to capture 95-99% of the total variance: $\sum_{i=1}^k \sigma_i^2 / \sum_{i=1}^r \sigma_i^2 \geq 0.95$. (2) Look for an "elbow" in the singular value plot where values drop off sharply. (3) Use cross-validation in a downstream task.
 
 **Q: What's the computational complexity of SVD?**
+
 A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-$k$) can be computed in $O(mnk)$ using iterative methods like Lanczos/randomized SVD, which is much faster for low-rank approximations.
 
 ## Common Mistakes & Misconceptions
@@ -298,7 +309,8 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ???+ example "Step 1: Small matrix SVD"
     
     $$A = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \in \mathbb{R}^{2 \times 3}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Full SVD: $A = U \Sigma V^T$
     - $U \in \mathbb{R}^{2 \times 2}$: left singular vectors (orthogonal)
@@ -308,41 +320,53 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ??? example "Step 2: Compute $A A^T$ and find $U$"
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition of $A A^T$:
+
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
 
 ??? example "Step 3: Compute $V$ from $A^T A$"
     
     $$A^T A = \begin{bmatrix} 10 & 0 & 2 \\ 0 & 10 & 2 \\ 2 & 2 & 2 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition. For $\lambda = 12$ (same as $\sigma_1^2$):
+
     $$\mathbf{v}_1 = [0.707, 0.707, 0]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     For $\lambda = 10$ ($\sigma_2^2$): $\mathbf{v}_2 = [-0.707, 0.707, 0]^T$
     For $\lambda = 0$: $\mathbf{v}_3 = [0, 0, 1]^T$
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
 
@@ -351,7 +375,8 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
     
     $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$
     
@@ -365,7 +390,8 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ???+ example "Step 1: Small matrix SVD"
     
     $$A = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \in \mathbb{R}^{2 \times 3}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Full SVD: $A = U \Sigma V^T$
     - $U \in \mathbb{R}^{2 \times 2}$: left singular vectors (orthogonal)
@@ -375,41 +401,53 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ??? example "Step 2: Compute $A A^T$ and find $U$"
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition of $A A^T$:
+
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
+
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
 
 ??? example "Step 3: Compute $V$ from $A^T A$"
     
     $$A^T A = \begin{bmatrix} 10 & 0 & 2 \\ 0 & 10 & 2 \\ 2 & 2 & 2 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition. For $\lambda = 12$ (same as $\sigma_1^2$):
+
     $$\mathbf{v}_1 = [0.707, 0.707, 0]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     For $\lambda = 10$ ($\sigma_2^2$): $\mathbf{v}_2 = [-0.707, 0.707, 0]^T$
     For $\lambda = 0$: $\mathbf{v}_3 = [0, 0, 1]^T$
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
 
@@ -418,7 +456,8 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
     
     $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$
     

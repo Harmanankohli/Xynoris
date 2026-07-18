@@ -18,7 +18,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Attention is the critical path for both training and inference. **FlashAttention** rewrote the rulebook by making attention IO-aware — tiling the $O(N^2)$ computation into fast on-chip SRAM instead of materializing the full matrix in HBM. The lineage runs FA-1 (IO-aware tiling, online softmax) → FA-2 (better work partitioning, 2× speedup) → FA-3 (async execution on H100, FP8 tensor cores). **SageAttention** pushes further with INT8 quantization of the attention computation itself. Meanwhile, **sparse attention patterns** (sliding window, dilated, mixture) trade global context for $O(N)$ or $O(N \log N)$ complexity, and **Ring Attention** distributes attention across devices to reach million-token sequences. These techniques aren't mutually exclusive — you combine them. FlashAttention for the dense kernel, sparse patterns for the algorithm, Ring Attention for the multi-GPU scope.
+Standard attention is the biggest computational bottleneck in Transformers: every token must attend to every other token, so doubling the sequence length quadruples the computation and memory. **FlashAttention** is a hardware-aware rewrite that achieves the same result while keeping data in the GPU's fast on-chip memory (SRAM) rather than writing it back to slow GPU memory (HBM) at each step. This 2-4x speedup comes from better memory access patterns, not mathematical shortcuts — the output is identical. **Sparse attention** (used in Mistral, Longformer) limits each token to attending only to a local window of nearby tokens, making the computation grow linearly instead of quadratically with sequence length — at the cost of losing long-range connections. **Ring Attention** distributes the attention computation across multiple GPUs to handle sequences of millions of tokens.
 
 ## Intuition
 
@@ -46,12 +46,15 @@ The core idea: divide $Q$, $K$, $V$ into blocks that fit in SRAM (~20 MB on A100
 Standard softmax requires the full vector to compute the denominator. FlashAttention processes tiles sequentially while maintaining:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+
 <!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{old}} + \text{diag}(l_{\text{tile}} / l_{\text{new}})^{-1} P_{\text{tile}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $m$ is the running max and $l$ is the running sum of exponentials. This guarantees numerical stability and exact (up to floating-point) results.
@@ -62,6 +65,7 @@ where $m$ is the running max and $l$ is the running sum of exponentials. This gu
 **HBM access reduction**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{FA-1: } O\left(\frac{N^2 d^2}{M}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $M = 20\text{ MB}$, $N = 4096$:
@@ -126,6 +130,7 @@ Full attention is $O(N^2)$. Sparse patterns reduce this by only computing a subs
 Each token attends to a fixed window of $w$ neighbors:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w]}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -141,6 +146,7 @@ $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\
 Attend to every $k$-th token within a window:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w:\,k]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w:\,k]}$$
+
 <!-- eli5-skip: notation restatement -->
 
 - Captures long-range structure without $O(N^2)$ cost.
@@ -211,6 +217,8 @@ graph LR
     GPU0 -- "K₀,V₀ →" --> GPU1
     GPU1 -- "K₁,V₁ →" --> GPU2
     GPU2 -- "K₂,V₂ →" --> GPU0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Memory per GPU**: $O(N/P)$ — linear scaling. For $N = 1M$ and $P = 8$, each GPU holds $125K$ tokens worth of KV-cache.
@@ -269,6 +277,8 @@ graph TD
     style Kj fill:#6f6,color:#000
     style Vj fill:#6f6,color:#000
     style Stats fill:#6f6,color:#000
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -276,17 +286,21 @@ graph TD
 **Online softmax (per-tile update)**:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+
 <!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 $$o_{\text{new}} = o_{\text{old}} \cdot \frac{l_{\text{old}}}{l_{\text{new}}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + o_{\text{tile}} \cdot \frac{l_{\text{tile}}}{l_{\text{new}}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **HBM access reduction**:
 
 $$\text{HBM accesses} = O\left(N + \frac{N^2 d}{M}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $M$ is the SRAM size.
@@ -294,6 +308,7 @@ where $M$ is the SRAM size.
 **Block sizes**:
 
 $$B_r \times B_c \leq \frac{M}{2d + 1}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \leq M$ (Qi, Kj, and scores must all fit in SRAM simultaneously).
@@ -301,6 +316,7 @@ Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \
 **Ring Attention communication volume**:
 
 $$\text{Comm per step} = 2 \cdot \frac{N}{P} \cdot d \cdot \text{bytes}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Each GPU sends/receives its local KV block per rotation step.

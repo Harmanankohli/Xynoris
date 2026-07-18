@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Most real-world classification problems have imbalanced classes — fraud (0.1%), rare disease (0.01%), or click-through (1%). Standard accuracy is useless here (99.9% is trivially achieved by predicting "not fraud" for everything). The solution has three layers: **data-level** (SMOTE oversampling, random undersampling), **algorithm-level** (class weights, cost-sensitive learning), and **evaluation-level** (precision-recall AUC, F1, Matthews correlation). SMOTE is the most popular data approach: interpolate between minority samples to create synthetic examples.
+When one category in your data is much rarer than another — like 0.1% fraud out of 99.9% legitimate transactions — standard "accuracy" is meaningless (a model that always says "not fraud" is 99.9% accurate but worthless). Three layers of fixes: **(1) Fix the data** — either duplicate rare examples (oversampling) or remove some common examples (undersampling). SMOTE is the most popular: it creates new synthetic minority examples by interpolating between existing ones, rather than just copying. **(2) Tell the algorithm to care more** — assign higher penalty to mistakes on the rare class during training. **(3) Use better metrics** — instead of accuracy, use precision, recall, or F1 which specifically measure performance on the rare class you care about.
 
 ## Intuition
 
@@ -35,6 +35,8 @@ graph TD
     C --> D
     C --> E
     C --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -46,6 +48,7 @@ Most classifiers minimize overall error rate. With 99:1 imbalance, they can achi
 Standard accuracy is misleading:
 
 $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For a fraud dataset with 1% fraud rate, always predicting "not fraud" gives 99% accuracy — but 0% detection rate.
@@ -73,7 +76,8 @@ SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic minority ex
 2. Randomly select one neighbor $x_{nn}$.
 3. Create a synthetic sample along the line segment:
 
-   $$x_{\text{new}} = x_i + \lambda \cdot (x_{nn} - x_i), \quad \lambda \sim U[0, 1]$$
+$$x_{\text{new}} = x_i + \lambda \cdot (x_{nn} - x_i), \quad \lambda \sim U[0, 1]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 4. Repeat until the desired class balance is reached.
@@ -109,6 +113,7 @@ Trade-off: oversampling (SMOTE) creates synthetic data (may introduce noise), un
 Instead of modifying the data, modify the loss function to penalize minority mistakes more heavily:
 
 $$L = \sum_{i=1}^n w_{y_i} \cdot L(y_i, \hat{y}_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $w_{\text{minority}} = n / (n_{\text{classes}} \cdot n_{\text{minority}})$, or inversely proportional to class frequency. In scikit-learn: `class_weight='balanced'`.
@@ -116,6 +121,7 @@ where $w_{\text{minority}} = n / (n_{\text{classes}} \cdot n_{\text{minority}})$
 For deep learning, **Focal Loss** extends this idea by down-weighting easy examples:
 
 $$L_{\text{focal}} = -(1 - p_t)^\gamma \log(p_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $p_t$ is the model's estimated probability for the true class, and $\gamma$ controls the focusing strength. As $p_t \to 1$ (easy example), $(1-p_t)^\gamma \to 0$, down-weighting the loss contribution. This lets the model focus on hard, rare examples.
@@ -137,21 +143,24 @@ By default, classifiers threshold at 0.5 for binary decisions. For imbalanced da
 
 1. **Focal Loss** — adaptively down-weights easy examples to focus on hard, rare ones:
 
-   $$L_{\text{focal}} = -\sum_{i} (1 - p_{t,i})^\gamma \log(p_{t,i})$$
+$$L_{\text{focal}} = -\sum_{i} (1 - p_{t,i})^\gamma \log(p_{t,i})$$
+
 <!-- eli5-skip: explained in prose above -->
 
    For $\gamma = 0$, this is standard cross-entropy. For $\gamma > 0$, well-classified examples ($p_t \to 1$) are down-weighted.
 
 2. **Balanced Class Weights** — set weights inversely proportional to class frequency:
 
-   $$w_c = \frac{n}{n_{\text{classes}} \cdot n_c}$$
+$$w_c = \frac{n}{n_{\text{classes}} \cdot n_c}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Each sample is weighted so that the total weight per class is equal. Prevents the majority class from dominating the gradient.
 
 3. **Precision-Recall Curve Trade-off** — the fundamental tension in imbalanced classification:
 
-   $$\text{Precision} = \frac{TP}{TP + FP}, \quad \text{Recall} = \frac{TP}{TP + FN}$$
+$$\text{Precision} = \frac{TP}{TP + FP}, \quad \text{Recall} = \frac{TP}{TP + FN}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Increasing recall (catching more positives) typically decreases precision (more false positives). The "best" operating point depends on the relative cost of FP vs. FN.

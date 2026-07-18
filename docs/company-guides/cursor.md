@@ -21,6 +21,8 @@ flowchart LR
   C --> D[Tech Screen 2]
   D --> E[Onsite Project]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

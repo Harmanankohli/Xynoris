@@ -40,6 +40,8 @@ graph LR
     B -.- H["ML: Virtual screening,<br/>molecular generation"]
     C -.- I["ML: Property prediction,<br/>multi-objective optimization"]
     D -.- J["ML: ADMET prediction,<br/>toxicity modeling"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Where ML Adds Value
@@ -91,6 +93,8 @@ graph TD
 
     style D fill:#e8eaf6
     style F fill:#f3e5f5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Message passing:** Each atom aggregates information from its neighbors iteratively. After K layers, each atom embedding captures the K-hop neighborhood.
@@ -141,6 +145,8 @@ graph TD
 
     style C fill:#e8eaf6
     style I fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why multi-task?** Molecular properties share underlying chemistry. Learning that halogens affect both solubility and toxicity transfers knowledge. Multi-task models also handle data scarcity — a molecule with solubility data but no toxicity label still contributes to shared representations.
@@ -170,6 +176,8 @@ graph TD
     G --> G1[Train on SMILES corpus<br/>Generate with sampling]
 
     style A fill:#e8eaf6
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### VAE for Molecular Generation
@@ -273,6 +281,8 @@ graph LR
 
     style B fill:#e3f2fd
     style C fill:#e8f5e8
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Before AlphaFold | After AlphaFold |
@@ -318,6 +328,8 @@ graph TD
     style E fill:#c8e6c9
     style G fill:#e3f2fd
     style I fill:#f3e5f5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Pre-Filtering with ML
@@ -349,6 +361,8 @@ graph TD
     D --> G[Balanced<br/>All properties]
 
     style C fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Optimization Objectives
@@ -444,6 +458,8 @@ graph LR
 
     style D fill:#ffcdd2
     style E fill:#c8e6c9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -478,6 +494,8 @@ graph TB
     style D fill:#e3f2fd
     style I fill:#fff3e0
     style J fill:#f3e5f5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Evaluation Metrics

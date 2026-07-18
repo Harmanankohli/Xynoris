@@ -97,6 +97,8 @@ graph TD
     style Runtime fill:#E8F5E9
     style Security fill:#FFEBEE
     style Memory fill:#F3E5F5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

@@ -38,6 +38,8 @@ flowchart TD
     AdvanceL --> Loop
     AdvanceR --> Loop
     Loop -->|No| Return["Return water"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Approach 1: Two Pointers (Optimal)

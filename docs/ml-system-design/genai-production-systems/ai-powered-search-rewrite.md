@@ -52,6 +52,8 @@ graph TB
     E --> G
     F --> G
     G --> H[Search Engine]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Typo Correction
@@ -147,6 +149,8 @@ graph LR
     C --> D[LLM Summarization]
     D --> E[Source Attribution]
     E --> F[AI Summary Card]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Summary Generation
@@ -246,6 +250,8 @@ graph TB
     J --> L[Enhanced Results Page]
     K --> L
     I --> L
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key principle:** LLM is a layer on top, not a replacement. The existing search engine does retrieval and ranking. LLM does understanding and presentation.
@@ -265,6 +271,8 @@ graph TB
     D --> F[LLM Enhancement Ready]
     E --> G[Show Search Results Immediately]
     F --> H[Stream Enhancement Above]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Strategy: Progressive enhancement.**

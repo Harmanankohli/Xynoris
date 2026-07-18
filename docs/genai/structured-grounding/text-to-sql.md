@@ -136,6 +136,8 @@ flowchart TD
     EX →|Error| SC[Self-Correction]
     SC →|Retry with fix| SG
     RI → NL[Natural Language Answer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 3. Self-Correction Loop

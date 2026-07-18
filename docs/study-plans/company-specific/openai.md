@@ -26,7 +26,9 @@ last_reviewed: 2026-07
         RLHF --> Code[Coding<br/>Week 3]
         SD --> Multi[Multimodal<br/>Week 4]
         Code --> Beh[Behavioral<br/>Week 4]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

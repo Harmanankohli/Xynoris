@@ -34,6 +34,8 @@ flowchart TD
     Found --> TwoLoop
     TwoLoop -->|No| Loop
     Loop -->|Done| Return["Return Result"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Valid Palindrome (Easy)

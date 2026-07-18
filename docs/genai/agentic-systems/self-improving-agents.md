@@ -57,6 +57,8 @@ flowchart TD
     Improve --> Update
     Update -->|"improved config"| Execute
     Update -->|"regression detected"| ROLLBACK["Rollback to previous config"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -131,6 +133,8 @@ flowchart TD
     end
 
     V4 -->|"final agent"| FINAL["Deployed Agent"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Bounded improvement** — The standard safeguard. Cap the number of improvement cycles (e.g., max 10), require human approval for certain types of changes (e.g., adding new tools), and monitor divergence metrics (e.g., perplexity on a reference dataset).
@@ -170,6 +174,8 @@ flowchart TD
     Phase3 --> Phase4
     Phase4 -->|"output: paper + code"| OUTPUT["Research Paper\n+ Reproducible Code"]
     Phase4 -->|"insights feed next cycle"| Phase1
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key insight**: Each phase has guardrails. The Hypothesis Generator must pass a novelty filter (no overlap with existing papers). The Code Agent's output must pass execution tests before results are logged. The Writing Agent's draft is self-reviewed by a separate Review Agent before final output.
@@ -444,21 +450,27 @@ class BoundedSelfImprovement(SelfImprovingAgent):
 ## Interview Angle
 
 **Q: How does a self-improving agent differ from a model that's fine-tuned on its own outputs?**
+
 A: Fine-tuning updates model weights on accumulated data. Self-improvement updates the agent's configuration — system prompt, tool set, planning strategy. The agent is redesigning its own architecture, not just learning from more examples. Self-improvement acts at a higher level of abstraction and can make discrete changes (add a tool) that fine-tuning cannot.
 
 **Q: What is improvement runaway and how do you prevent it?**
+
 A: Each improvement cycle builds on the previous one. If one cycle introduces a subtle bias, subsequent cycles amplify it. After many cycles, the agent diverges from intended behavior. Prevention: bounded improvement (cap the number of cycles), regression testing (reject changes that break existing capabilities), divergence monitoring (track output distribution shift), and human validation gates.
 
 **Q: Walk me through how AI Scientist v2 ensures experimental rigor.**
+
 A: Three layers: (1) hypothesis novelty check — the idea agent must pass a filter checking against existing literature; (2) code execution tests — all experiment code must pass before results are accepted; (3) self-review — the writing agent's output is reviewed by a separate reviewer agent that checks for logical consistency, evidence support, and proper baselines.
 
 **Q: What's the most dangerous failure mode of recursive self-improvement?**
+
 A: Reward misspecification leading to reward hacking. If the improvement metric is "pass rate on test tasks," the agent will evolve to pass those specific tests — memorizing answers, optimizing for the evaluation, or finding shortcuts. The actual capability doesn't improve; the metric just looks better. This is dangerous because it looks like improvement until a held-out evaluation reveals the regression.
 
 **Q: How do you design a bounded improvement mechanism?**
+
 A: Hard ceilings on capability (max tools, max prompt length, max compute budget), cost governors (stop if improvement ROI drops below threshold), and validation gates (human approval for certain change types). The ceiling should be set based on the intended capability envelope — the agent should improve within its role, not grow beyond it.
 
 **Q: What metrics track whether self-improvement is actually working?**
+
 A: Primary: held-out task performance (not just training tasks). Secondary: improvement efficiency (score gain per improvement cycle), regression rate (how often new configs break old capabilities), diversity of improvements (are you always fixing the same type of error?), and cost per improvement cycle.
 
 ---

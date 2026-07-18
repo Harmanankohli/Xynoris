@@ -19,28 +19,46 @@ A candidate who aces the system design round but gives vague, unstructured behav
 ## Who Evaluates What
 
 ```mermaid
-mindmap
-  root(("Behavioral Evaluation"))
-    Communication
-      Technical
-      Non-technical
-      Stakeholder
-    Collaboration
-      Conflict
-      Influence
-      Trust
-    Ownership
-      Initiative
-      Accountability
-      Long-term
-    Judgment
-      Tradeoffs
-      Uncertainty
-      Prioritization
-    Growth
-      Failure
-      Feedback
-      Learning
+flowchart LR
+    ROOT["Behavioral Evaluation"]
+
+    subgraph SG0["Communication"]
+        N0_0["Technical"]
+        N0_1["Non-technical"]
+        N0_2["Stakeholder"]
+    end
+
+    subgraph SG1["Collaboration"]
+        N1_0["Conflict"]
+        N1_1["Influence"]
+        N1_2["Trust"]
+    end
+
+    subgraph SG2["Ownership"]
+        N2_0["Initiative"]
+        N2_1["Accountability"]
+        N2_2["Long-term"]
+    end
+
+    subgraph SG3["Judgment"]
+        N3_0["Tradeoffs"]
+        N3_1["Uncertainty"]
+        N3_2["Prioritization"]
+    end
+
+    subgraph SG4["Growth"]
+        N4_0["Failure"]
+        N4_1["Feedback"]
+        N4_2["Learning"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Interviewers Are Evaluating
@@ -98,23 +116,38 @@ Behavioral questions unique to ML roles: explaining failed models, disagreements
 - Get rest — behavioral performance drops sharply when you're tired
 
 ```mermaid
-mindmap
-  root(Behavioral Interviews)
-    STAR Method
-      Situation
-      Task
-      Action
-      Result
-    Common Questions
-      Failure
-      Conflict
-      Leadership
-    Leadership Principles
-      Amazon LPs
-      Google Attributes
-    ML-Specific
-      Model Failures
-      Ethical Dilemmas
+flowchart LR
+    ROOT["Behavioral Interviews"]
+
+    subgraph SG0["STAR Method"]
+        N0_0["Situation"]
+        N0_1["Task"]
+        N0_2["Action"]
+        N0_3["Result"]
+    end
+
+    subgraph SG1["Common Questions"]
+        N1_0["Failure"]
+        N1_1["Conflict"]
+        N1_2["Leadership"]
+    end
+
+    subgraph SG2["Leadership Principles"]
+        N2_0["Amazon LPs"]
+        N2_1["Google Attributes"]
+    end
+
+    subgraph SG3["ML-Specific"]
+        N3_0["Model Failures"]
+        N3_1["Ethical Dilemmas"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Common Mistakes

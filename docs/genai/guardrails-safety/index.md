@@ -15,21 +15,36 @@ last_reviewed: 2026-07
 LLM safety is non-negotiable for production deployment. This section covers the full safety stack: alignment techniques to steer model behavior, content filtering to block harmful outputs, hallucination detection to catch factual errors, bias and fairness auditing to prevent discrimination, red teaming to find vulnerabilities, watermarking and content provenance to identify AI-generated content, machine unlearning to remove training data, regulation compliance for legal requirements, and copyright and data governance for training data rights.
 
 ```mermaid
-mindmap
-  ((Guardrails and Safety))
-    Alignment
-      Alignment Techniques
-      Red Teaming
-    Content Safety
-      Content Filtering
-      Hallucination Detection
-      Bias and Fairness
-    Data Governance
-      Copyright and Data Governance
-      Machine Unlearning
-      Watermarking and Detection
-    Compliance
-      Regulation Compliance
+flowchart LR
+    ROOT["Guardrails and Safety"]
+
+    subgraph SG0["Alignment"]
+        N0_0["Alignment Techniques"]
+        N0_1["Red Teaming"]
+    end
+
+    subgraph SG1["Content Safety"]
+        N1_0["Content Filtering"]
+        N1_1["Hallucination Detection"]
+        N1_2["Bias and Fairness"]
+    end
+
+    subgraph SG2["Data Governance"]
+        N2_0["Copyright and Data Governance"]
+        N2_1["Machine Unlearning"]
+        N2_2["Watermarking and Detection"]
+    end
+
+    subgraph SG3["Compliance"]
+        N3_0["Regulation Compliance"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Section Map

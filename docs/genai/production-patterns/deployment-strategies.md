@@ -32,6 +32,8 @@ graph LR
     Request -.->|Shadow| Candidate[Candidate Model]
     Stable -->|Serve to user| User
     Candidate -->|Log for eval| Eval[Offline Evaluation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The candidate model sees production traffic patterns without any risk to user experience. Use this to collect latency profiles, output quality samples, and failure modes before exposing users.
@@ -56,6 +58,8 @@ graph LR
     Canary --> Monitor
     Monitor -->|All green| Increase[Increase canary %]
     Monitor -->|Regression| Rollback[Rollback to stable]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Progressive Rollout with Automated Gating
@@ -63,6 +67,7 @@ graph LR
 Progressive rollout automates the canary phases. The deployment pipeline monitors key metrics and automatically promotes or rolls back:
 
 $$P_{t+1} = \begin{cases} P_t + \Delta & \text{if } \forall m \in M: |m_{\text{candidate}} - m_{\text{stable}}| < \text{threshold}_m \\ 0 & \text{if } \exists m \in M: m_{\text{candidate}} < \text{SLO}_m \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |

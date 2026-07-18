@@ -56,6 +56,8 @@ graph TD
     E --> E1[Auto-reporting draft]
     E --> E2[Worklist prioritization]
     E --> E3[Quality control]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -79,6 +81,8 @@ graph LR
     F --> I[All modalities]
 
     style B fill:#e8eaf6
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Architecture Selection Guide
@@ -222,6 +226,8 @@ graph TD
     style C1 fill:#c8e6c9
     style D1 fill:#c8e6c9
     style E1 fill:#c8e6c9
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Self-Supervised Pre-training for Medical Imaging
@@ -320,6 +326,8 @@ graph TD
     style C fill:#c8e6c9
     style E fill:#ffcdd2
     style L fill:#e3f2fd
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Clinical Validation Requirements
@@ -366,6 +374,8 @@ graph TD
     style D fill:#c8e6c9
     style E fill:#e3f2fd
     style F fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### AI-Assisted Reading Workflow
@@ -488,6 +498,8 @@ graph TB
     style PACS fill:#e3f2fd
     style MODEL fill:#f3e5f5
     style RESULTS fill:#e8f5e8
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### On-Premise vs Cloud
@@ -533,6 +545,8 @@ graph TD
     style D fill:#fff9c4
     style F fill:#c8e6c9
     style G fill:#e3f2fd
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python

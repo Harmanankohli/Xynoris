@@ -36,6 +36,8 @@ graph LR
     Gateway --> P4[Provider 4: Self-hosted vLLM]
     Gateway --> Cache[Response Cache]
     Gateway --> Monitor[Monitoring & Cost Tracking]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Routing Strategies

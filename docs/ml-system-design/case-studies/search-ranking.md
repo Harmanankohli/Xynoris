@@ -54,6 +54,8 @@ graph LR
 
     S[Click Logs] --> T[Training Pipeline]
     T --> K
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -256,7 +258,9 @@ Query arrives (50K QPS)
         I --> J[Cross-Encoder<br/>Rerank Top-50]
         J --> K[Re-Ranking<br/>Sponsored + Diversity]
         K --> L[Top-40 Results]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Query Understanding:** spell correction (char-level LSTM or edit distance), synonym expansion, intent classification (~5ms). **Stage 2 — Retrieval:** BM25 (Elasticsearch, 30-node cluster) + dense bi-encoder (E5-Large/BGE-Large, 335M params, ScaNN index with 512 shards). RRF fusion → top-1000 (~20ms). **Stage 3 — Pre-Ranking:** lightweight GBDT on ~50 features, filters to top-200 (~10ms). **Stage 4 — Ranking:** LambdaMART, 2000 trees, depth 8, 500+ features. Directly optimizes NDCG via pairwise LambdaRank loss (~30ms). Optional cross-encoder re-ranker on top-50 for semantic precision. **Stage 5 — Re-Ranking:** sponsored insertion, diversity constraints, freshness boost (~5ms). Total: ~75ms p50, ~150ms p99.
 

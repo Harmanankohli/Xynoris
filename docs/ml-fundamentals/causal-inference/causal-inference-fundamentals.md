@@ -22,11 +22,13 @@ flowchart LR
         X2["Intervention X"] --> Y2["Outcome Y"]
     end
     Observed -- "Confounded" --> Causal
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
 
-Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who engage with a feature churn less, should you push that feature to everyone? Maybe not — heavy users both engage with features *and* churn less, and the feature might have zero causal effect. Causal inference provides the tools to estimate causal effects from observational data through the potential outcomes framework, which defines a causal effect as the difference between what happened and what would have happened. Propensity score methods, difference-in-differences, instrumental variables, and regression discontinuity are the workhorses for estimating causal effects when you can't run experiments. DAGs (directed acyclic graphs) formalize confounders, colliders, and mediators.
+Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who use feature X churn less, should you push X to everyone? Not necessarily — maybe the same users who enjoy feature X are also inherently more engaged, and would churn less regardless of whether X exists. The feature didn't *cause* retention; some hidden third factor (genuine engagement) caused both. **Causal inference** is the toolkit for distinguishing "X and Y happen together" from "X actually causes Y." The gold standard is a randomized controlled experiment (A/B test). When you can't run one, methods like **difference-in-differences** (compare before vs. after in treated vs. untreated groups) or **matching** (find users similar in every way except the treatment) let you estimate causal effects from historical data — but only if your assumptions hold.
 
 ## Intuition
 
@@ -72,6 +74,8 @@ graph TD
     E --> G["τ_i = Y_i(1) - Y_i(0) is unknowable for one person"]
     F --> G
     G --> H["But we can estimate E[τ] across a population"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Observational Methods
@@ -89,6 +93,7 @@ The **propensity score** $e(x) = P(T = 1 \mid X = x)$ is the probability of rece
 **Inverse Propensity Weighting (IPW)**: Re-weight observations to create a "pseudo-population" where treatment is independent of covariates:
 
 $$\hat{\tau}_{\text{IPW}} = \frac{1}{N} \sum_{i=1}^{N} \left[\frac{T_i Y_i}{e(X_i)} - \frac{(1 - T_i) Y_i}{1 - e(X_i)}\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Treated units are weighted by $1/e(x)$ and control units by $1/(1 - e(x))$. Units with extreme propensity scores get very high weights, which can cause high variance. **Clipping** the propensity scores (e.g., to [0.01, 0.99]) stabilizes the estimate.
@@ -101,6 +106,7 @@ Treated units are weighted by $1/e(x)$ and control units by $1/(1 - e(x))$. Unit
 DiD compares the change in outcomes over time between a treatment group and a control group:
 
 $$\hat{\tau}_{\text{DiD}} = (\bar{Y}_{\text{treat, post}} - \bar{Y}_{\text{treat, pre}}) - (\bar{Y}_{\text{control, post}} - \bar{Y}_{\text{control, pre}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -117,6 +123,8 @@ graph LR
         C["Treatment group: Y = 130"] --- D["Control group: Y = 105"]
     end
     E["Treatment effect = (130-100) - (105-90) = 30 - 15 = 15"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use DiD**: Policy changes, platform rollouts, marketing campaigns where you have before/after data and a natural control group.
@@ -132,6 +140,7 @@ An **instrument** $Z$ is a variable that:
 2. Second stage: Regress $Y$ on $\hat{T}$ to get the causal effect.
 
 $$\hat{\tau}_{\text{IV}} = \frac{\text{Cov}(Z, Y)}{\text{Cov}(Z, T)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -146,6 +155,7 @@ $$\hat{\tau}_{\text{IV}} = \frac{\text{Cov}(Z, Y)}{\text{Cov}(Z, T)}$$
 When treatment is assigned based on a threshold on a continuous variable (a "running variable"), units just above and just below the threshold are similar — the only difference is treatment.
 
 $$\hat{\tau}_{\text{RD}} = \lim_{x \to c^+} \mathbb{E}[Y \mid X = x] - \lim_{x \to c^-} \mathbb{E}[Y \mid X = x]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -173,6 +183,8 @@ graph TD
         E1["Treatment T"] --> E2["Mediator M"]
         E2 --> E3["Outcome Y"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Confounder** ($Z \rightarrow T$, $Z \rightarrow Y$): A common cause of treatment and outcome. Must be adjusted for, or the estimate is biased. Example: user engagement causes both feature usage and retention.
@@ -188,6 +200,7 @@ graph TD
 If the backdoor criterion is satisfied, the causal effect is identifiable:
 
 $$P(Y \mid \text{do}(T)) = \sum_s P(Y \mid T, S = s) P(S = s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

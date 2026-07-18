@@ -33,6 +33,8 @@ flowchart TD
     Dep -->|Yes| Topo["Topological Sort"]
     Dep -->|No| Cycle{"Cycle Detection?"}
     Cycle -->|Yes| DFS
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Representations

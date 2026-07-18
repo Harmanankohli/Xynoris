@@ -43,6 +43,8 @@ flowchart TD
         V3 --> RECON
         RECON --> MESH[3D Mesh / NeRF / GS]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -52,9 +54,11 @@ flowchart TD
 NeRF represents a scene as a continuous 5D function:
 
 $$ F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$ \mathbf{x} = (x, y, z) \in \mathbb{R}^3, \quad \mathbf{d} = (\theta, \phi) \in \mathbb{S}^2 $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -68,14 +72,17 @@ $$ \mathbf{x} = (x, y, z) \in \mathbb{R}^3, \quad \mathbf{d} = (\theta, \phi) \i
 NeRF uses positional encoding of both $\mathbf{x}$ and $\mathbf{d}$ to represent high-frequency detail (analogous to NeRF using a Fourier feature mapping):
 
 $$ \gamma(p) = \left( \sin(2^0 \pi p), \cos(2^0 \pi p), \ldots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p) \right) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 To render a pixel, cast a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ and compute the expected color via volume rendering:
 
 $$ C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \, \sigma(\mathbf{r}(t)) \, \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt $$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$ T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -98,6 +105,7 @@ Read this as: march along the ray, accumulating the transmittance $T(t)$ (fracti
 DreamFusion introduced SDS to generate 3D from text without any 3D training data. The core idea: treat a pre-trained 2D diffusion model as a critic that evaluates how realistic a rendered image looks from any angle.
 
 $$ \nabla_\phi \mathcal{L}_{\text{SDS}}(\phi, \mathbf{x} = g(\phi)) = \mathbb{E}_{t, \boldsymbol{\epsilon}} \left[ w(t) \left( \hat{\boldsymbol{\epsilon}}_\theta(\mathbf{z}_t; \mathbf{y}, t) - \boldsymbol{\epsilon} \right) \frac{\partial \mathbf{x}}{\partial \phi} \right] $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -126,6 +134,7 @@ Instead of optimizing a 3D representation with a 2D critic, generate consistent 
 **Zero-1-to-3:** Fine-tune a diffusion model on the Objaverse dataset to take a single input image + relative camera pose and generate the object from the target pose:
 
 $$ \hat{\mathbf{x}}_t = \text{DM}(\mathbf{x}_t, t, c_{\text{input}}, \text{R}, \text{T}) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $c_{\text{input}}$ is the CLIP embedding of the input image, and $\text{R}, \text{T}$ encode the relative camera rotation and translation.
@@ -148,6 +157,8 @@ flowchart LR
     V3 --> RECON
     RECON --> GS[3D Gaussian / NeRF]
     GS --> RENDER[Novel Views from Any Angle]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

@@ -59,6 +59,8 @@ graph TD
         U --> V["Add & LayerNorm"]
         V --> W[Output]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Design Choices
@@ -89,6 +91,7 @@ The corruption rate is 15% of tokens, with an average span length of 3 tokens. T
 Formally, the pre-training loss is:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{h}_{\text{enc}}; \theta)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{h}_{\text{enc}}$ is the encoder's output representation of the corrupted input.
@@ -101,6 +104,7 @@ where $\mathbf{h}_{\text{enc}}$ is the encoder's output representation of the co
 Instead of absolute positional encodings, T5 uses **relative position bias** — a learned scalar added to attention logits based on the distance between query and key positions:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B}{\sqrt{d_k}}\right)V$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B_{ij} = b_{\text{clip}(i-j, -k, k)}$ and $b$ is a learned vector of $2k+1$ bias values. This generalizes better to sequence lengths unseen during training and makes the model aware of relative rather than absolute position.
@@ -140,7 +144,9 @@ The text-to-text format means the same model, same loss function, and same decod
 
 1. **Span Corruption Loss:**
    This loss measures how well the decoder predicts each target token, conditioned on the encoder's representation of the corrupted input and all previously generated tokens.
-   $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \text{Enc}(\tilde{x}); \theta)$$
+
+$$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \text{Enc}(\tilde{x}); \theta)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
    Minimizing this objective teaches the model to reconstruct the missing spans in order, combining understanding and generation in a single training signal.
    - $\tilde{x}$: corrupted input with span replacements
@@ -148,21 +154,27 @@ The text-to-text format means the same model, same loss function, and same decod
 
 2. **Relative Position Bias:**
    This attention variant adds a learned bias that depends on the distance between query and key positions, replacing absolute position encodings.
-   $$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B(i-j)}{\sqrt{d_k}}\right)V$$
+
+$$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B(i-j)}{\sqrt{d_k}}\right)V$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
    The bias $B(i-j)$ lets the model reason about relative distances rather than absolute positions, which generalizes better to unseen sequence lengths.
    - $B(i-j)$: learned bias for relative distance $i-j$
 
 3. **Cross-Attention in Decoder:**
    This attention mechanism lets each decoder position attend to the full encoder output, bridging the input understanding and output generation.
-   $$\text{CrossAttn}(Q_d, K_e, V_e) = \text{softmax}\left(\frac{Q_d K_e^T}{\sqrt{d_k}}\right)V_e$$
+
+$$\text{CrossAttn}(Q_d, K_e, V_e) = \text{softmax}\left(\frac{Q_d K_e^T}{\sqrt{d_k}}\right)V_e$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
    The decoder queries attend to encoder keys and values, allowing the model to retrieve relevant input information at each generation step.
    - $Q_d$ from decoder, $K_e, V_e$ from encoder output
 
 4. **Text-to-Text Conditional Probability:**
    This factorization expresses the probability of the entire output sequence as the product of per-token probabilities, each conditioned on the encoder output and previous tokens.
-   $$P(\text{output} \mid \text{input}) = \prod_{t=1}^{T} P(y_t \mid y_{<t}, \text{Enc}(\text{input}))$$
+
+$$P(\text{output} \mid \text{input}) = \prod_{t=1}^{T} P(y_t \mid y_{<t}, \text{Enc}(\text{input}))$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
    The autoregressive decomposition enables the model to generate one token at a time, with each step building on the previous output and the fixed input encoding.
 

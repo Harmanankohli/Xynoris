@@ -25,7 +25,9 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 ### Sinusoidal Encoding (Original Transformer)
 
 Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency. The even indices use sine and odd indices use cosine.
+
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -34,6 +36,7 @@ $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
 The odd-indexed dimensions are encoded with the cosine function.
 
 $$PE_{(p, 2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $i$ is the dimension index and $d$ is the model dimension. The key property: $PE_{p+k}$ can be expressed as a linear function of $PE_p$, so the model can learn to attend to relative positions.
@@ -47,6 +50,7 @@ where $i$ is the dimension index and $d$ is the model dimension. The key propert
 A trainable embedding matrix $E_{pos} \in \mathbb{R}^{L \times d}$ where $L$ is the max sequence length. Each position $p$ gets its embedding from row $p$:
 
 $$h_p = E_{token}[x_p] + E_{pos}[p]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +67,7 @@ Instead of adding positional information, RoPE **rotates** the query and key vec
 For a 2D subspace $(q_{2i}, q_{2i+1})$:
 
 $$R(m, \theta_i) = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -79,6 +84,7 @@ where $\theta_i = 10000^{-2i/d}$. The full rotation is block-diagonal across all
 Instead of modifying embeddings, ALiBi adds a **bias** to attention scores that is linear in the distance between query and key:
 
 $$\text{Attention}(q_i, k_j) = q_i^T k_j - m \cdot |i - j|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -95,6 +101,7 @@ When you want to extend a RoPE model beyond its training length:
 **Position Interpolation (PI)**: Scale positions by a factor $\alpha = L_{new}/L_{old}$:
 
 $$\theta'_i = \frac{\theta_i}{\alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -105,6 +112,7 @@ This "compresses" the position encoding so positions up to $L_{new}$ fit in the 
 **NTK-aware Scaling**: Adjust the base frequency instead:
 
 $$\theta'_i = \theta_i \cdot \alpha^{d/(d-2)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -115,6 +123,7 @@ This preserves high-frequency detail (important for local context) while extendi
 **YaRN (Yet another RoPE extensioN)**: Combines NTK scaling with temperature adjustment on attention logits and a ramp function that blends scaled and unscaled frequencies:
 
 $$\theta'_i = \theta_i \cdot \left(1 - \gamma(r_i)\right) + \gamma(r_i) \cdot \theta_i / \alpha$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -127,6 +136,7 @@ where $\gamma$ is a ramp function that applies full scaling to low-frequency dim
 **RoPE rotation for position $m$, dimension pair $(2i, 2i+1)$**:
 
 $$\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix} \begin{pmatrix} q_{2i} \\ q_{2i+1} \end{pmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -135,6 +145,7 @@ $$\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\th
 **RoPE attention with relative position**:
 
 $$\text{Attention}(m, n) = \text{softmax}\left(\frac{q_m^T R(n-m) k_n}{\sqrt{d_k}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -143,6 +154,7 @@ $$\text{Attention}(m, n) = \text{softmax}\left(\frac{q_m^T R(n-m) k_n}{\sqrt{d_k
 **ALiBi bias**:
 
 $$b_{ij} = -m_h \cdot |i - j|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -151,6 +163,7 @@ $$b_{ij} = -m_h \cdot |i - j|$$
 **Position Interpolation scaling**:
 
 $$\theta'_i = \frac{1}{10000^{2i/d} \cdot (L_{new}/L_{old})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

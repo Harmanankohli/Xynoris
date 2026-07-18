@@ -58,6 +58,8 @@ graph TD
     C --> C1[Relabel errors]
     C --> C2[Augment rare slices]
     C --> C3[Filter noise]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Step 1: Measure Current State

@@ -61,6 +61,8 @@ graph TD
 
     P[PII Redactor] --> B
     Q[Audit Logger] --> K
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

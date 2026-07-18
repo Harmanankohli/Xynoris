@@ -46,6 +46,8 @@ flowchart TD
     Timestep -->|adaLN| DiT
     DiT -->|Predicted velocity| CL["Clean Latent"]
     CL -->|Video VAE Decoder| O["Generated Video\nT×H×W×3"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### DiT for Video
@@ -71,16 +73,19 @@ Flow matching has become the dominant training objective for video generation, r
 Instead of learning to reverse a discrete noise process, learn a **continuous velocity field** $\mathbf{v}_\theta(\mathbf{x}_t, t)$ that transports samples from noise $\mathbf{x}_0 \sim \mathcal{N}(0, I)$ to data $\mathbf{x}_1 \sim p_{\text{data}}$ along straight-line paths:
 
 $$\mathbf{x}_t = (1 - t)\,\mathbf{x}_0 + t\,\mathbf{x}_1$$
+
 <!-- eli5-skip: notation restatement -->
 
 The model learns to predict the velocity that moves from the noise distribution toward the data distribution.
 
 $$\mathbf{v}_\theta(\mathbf{x}_t, t) \approx \mathbf{x}_1 - \mathbf{x}_0$$
+
 <!-- eli5-skip: notation restatement -->
 
 The training objective is simply:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, \mathbf{x}_0, \mathbf{x}_1} \left[ \| \mathbf{v}_\theta(\mathbf{x}_t, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -100,6 +105,8 @@ graph LR
     subgraph FM["Flow Matching"]
         N1["Noise x₀"] -->|"straight line\n(velocity field)"| D2["Data x₁"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Conditioning Mechanisms
@@ -129,6 +136,8 @@ flowchart LR
     S1 --> WM2["World Model"]
     A1["Action a₁\n(accelerate)"] --> WM2
     WM2 --> S2["Predicted s₂"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key applications:
@@ -156,15 +165,21 @@ The "world model" framing implies the model learns an implicit physics engine �
 ## Key Equations
 
 **Flow matching objective**:
+
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1],\, \mathbf{x}_0 \sim \mathcal{N},\, \mathbf{x}_1 \sim p_{\text{data}}} \left[ \| \mathbf{v}_\theta((1-t)\mathbf{x}_0 + t\mathbf{x}_1, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Flow matching inference (Euler ODE)**:
+
 $$\mathbf{x}_{t+\Delta t} = \mathbf{x}_t + \Delta t \cdot \mathbf{v}_\theta(\mathbf{x}_t, t)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **FVD (Fréchet Video Distance)**:
+
 $$\text{FVD} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 Same as FID but computed on video feature embeddings (typically from a video classifier or I3D network).

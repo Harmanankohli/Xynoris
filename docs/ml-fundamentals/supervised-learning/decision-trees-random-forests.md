@@ -18,6 +18,8 @@ flowchart LR
     Tree --> GB["Gradient Boosting<br/>Boosting"]
     RF --> LowVar["Low Variance"]
     GB --> HighAcc["High Accuracy"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -39,6 +41,7 @@ A Random Forest is like asking 100 different people to play 20 Questions indepen
 At each node, the algorithm searches for the feature $j$ and threshold $t$ that produce the purest split:
 
 $$\text{Find } (j, t) \text{ that minimizes } \frac{m_{\text{left}}}{m} G_{\text{left}} + \frac{m_{\text{right}}}{m} G_{\text{right}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Impurity Measures (for classification):**
@@ -67,6 +70,8 @@ graph TD
     B -->|No| E["Leaf: Deny"]
     C -->|College| F["Leaf: Approve"]
     C -->|High School| G["Leaf: Deny"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Random Forests
@@ -81,6 +86,7 @@ Random Forests build on decision trees with two key sources of randomness:
 - Regression: average of all tree predictions
 
 $$\hat{y}_{\text{forest}} = \frac{1}{T} \sum_{t=1}^{T} \hat{y}_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -102,6 +108,8 @@ graph LR
     F --> H
     G --> H
     H --> I[Final Prediction]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Hyperparameters

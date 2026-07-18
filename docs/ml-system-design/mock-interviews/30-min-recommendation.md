@@ -468,7 +468,9 @@ We'd run A/B tests to compare the new model against the old one. If the new mode
         H[User Features] --> E
         I[Item Features] --> B
         I --> E
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Candidate Generation:** Two-tower model. User tower: TransformerEncoder (2-layer, d=128) over watch sequence + demographic MLP. Item tower: metadata MLP + content encoder. Trained with softmax loss (in-batch negatives) and temperature scaling. ANN retrieval via FAISS IVF-PQ over 15K items (~5ms). **Stage 2 — Ranking:** DCN-V2 with multi-task heads (P(click), P(complete), P(thumbs_up)). Cross network + deep MLP. Multi-objective score = w1·P(click) + w2·P(complete) + w3·P(thumbs_up). Weights tuned via A/B. **Stage 3 — Re-ranking:** diversity injection, editorial overrides, freshness boost. Total ~30ms.
 

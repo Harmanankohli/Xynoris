@@ -52,6 +52,8 @@ graph TD
     E --> E1["US: Executive Order"]
     E --> E2["China: AI Regulations"]
     E --> E3["UK: Pro-Innovation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. EU AI Act
@@ -123,6 +125,8 @@ graph LR
     B --> C[Measure]
     C --> D[Manage]
     D -->|Feedback| A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **NIST AI RMF in practice:**
@@ -342,10 +346,18 @@ class ImpactAssessment:
 
 ## Common Follow-Up Questions
 
-1. **How do you handle AI regulation across different jurisdictions?** — Build to the strictest standard (usually EU AI Act) and adapt for local requirements. Maintain a regulatory matrix mapping requirements by jurisdiction.
-2. **What about open-source models and regulation?** — The EU AI Act has exemptions for open-source models, but not for high-risk applications. Open-source doesn't mean unregulated.
-3. **How do you document model limitations effectively?** — Be specific: "The model performs poorly on medical queries in languages other than English" is better than "The model may produce inaccurate information." Use evaluation data to quantify limitations.
-4. **What's the role of human oversight in compliant systems?** — For high-risk AI: humans must be able to understand, monitor, and override the system. This means explainability features, monitoring dashboards, and kill switches.
+1. **How do you handle AI regulation across different jurisdictions?**
+
+   Build to the strictest standard (usually EU AI Act) and adapt for local requirements. Maintain a regulatory matrix mapping requirements by jurisdiction.
+2. **What about open-source models and regulation?**
+
+   The EU AI Act has exemptions for open-source models, but not for high-risk applications. Open-source doesn't mean unregulated.
+3. **How do you document model limitations effectively?**
+
+   Be specific: "The model performs poorly on medical queries in languages other than English" is better than "The model may produce inaccurate information." Use evaluation data to quantify limitations.
+4. **What's the role of human oversight in compliant systems?**
+
+   For high-risk AI: humans must be able to understand, monitor, and override the system. This means explainability features, monitoring dashboards, and kill switches.
 
 ## Common Mistakes & Misconceptions
 

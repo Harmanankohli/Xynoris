@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A KV cache stores previously computed key and value tensors during autoregressive generation, avoiding redundant recomputation. Without it, generating $T$ tokens requires $O(T^3)$ attention compute; with it, each new token costs $O(T)$ — making it the single most important optimization for LLM inference.
+We implement a KV cache — the single most important optimization for making language model inference fast. During generation, each new token needs to compute attention over every previous token. Without a cache, generating the 500th token requires reprocessing all 499 previous tokens from scratch — computationally very expensive. A KV cache stores the intermediate "keys" and "values" computed for each past token, so generating each new token only does fresh computation for that one new token and reuses everything already cached. The cost per new token stays roughly constant instead of growing with sequence length.
 
 ## Intuition
 
@@ -36,6 +36,8 @@ flowchart LR
     Next["Next Token"] --> AttnNew["Attention"]
     Next --> Cache
     AttnNew --> Result["Output<br>O(T) per token"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -45,6 +47,7 @@ flowchart LR
 Process the entire prompt in one forward pass. Store all key and value tensors:
 
 $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
+
 <!-- eli5-skip: notation restatement of prefill; concept explained in preceding paragraph -->
 
 The cache starts with the full prompt's keys and values, so decoding can begin with context.
@@ -54,21 +57,25 @@ The cache starts with the full prompt's keys and values, so decoding can begin w
 For each new token, compute only the new token's query, key, and value. Append the new key and value to the cache, then attend against the full cached context:
 
 $$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Append the new key to the cache:
 
 $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Append the new value in the same way:
 
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
+
 <!-- eli5-skip: notation restatement of the concat operation; same pattern as K_cache above -->
 
 Then compute the attention output using the full cached context:
 
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The new query attends to all cached keys, producing a context-aware output vector.
@@ -81,18 +88,21 @@ The new query attends to all cached keys, producing a context-aware output vecto
 **Without KV cache** — total attention compute for $T$ tokens:
 
 $$\sum_{t=1}^{T} O(t \cdot d) = O(T^2 \cdot d)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **With KV cache** — prefill + decode:
 
 $$O(P^2 \cdot d) + \sum_{t=1}^{T} O(t \cdot d) = O(P^2 \cdot d + T \cdot P \cdot d)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $P$ is the prompt length and $T$ is the number of generated tokens.
 
 **Memory per layer** for the KV cache:
 
-$$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \times \text{precision\_bytes}$$
+$$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq len} \times \text{precision bytes}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The factor of 2 is for both K and V.

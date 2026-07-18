@@ -9,23 +9,38 @@ last_reviewed: 2026-07
 ## Channel Tiers
 
 ```mermaid
-mindmap
-  root(("YouTube Channels"))
-    Tier 1 - Essential
-      3Blue1Brown
-      Karpathy
-      StatQuest
-    Tier 2 - Deep Learning
-      Yannic Kilcher
-      AI Coffee Break
-      The AI Epiphany
-    Tier 3 - GenAI
-      AI Explained
-      Sam Witteveen
-      AssemblyAI
-    Tier 4 - System Design
-      System Design
-      CodeKarle
+flowchart LR
+    ROOT["YouTube Channels"]
+
+    subgraph SG0["Tier 1 - Essential"]
+        N0_0["3Blue1Brown"]
+        N0_1["Karpathy"]
+        N0_2["StatQuest"]
+    end
+
+    subgraph SG1["Tier 2 - Deep Learning"]
+        N1_0["Yannic Kilcher"]
+        N1_1["AI Coffee Break"]
+        N1_2["The AI Epiphany"]
+    end
+
+    subgraph SG2["Tier 3 - GenAI"]
+        N2_0["AI Explained"]
+        N2_1["Sam Witteveen"]
+        N2_2["AssemblyAI"]
+    end
+
+    subgraph SG3["Tier 4 - System Design"]
+        N3_0["System Design"]
+        N3_1["CodeKarle"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 # YouTube Channels

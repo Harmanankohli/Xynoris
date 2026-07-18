@@ -20,25 +20,43 @@ Apple's behavioral interview reflects the company's core DNA: **secrecy, craft, 
 ## Core Values
 
 ```mermaid
-mindmap
-  root(("Apple Values"))
-    Detail & Craft
-      Quality
-      Polish
-      Perfection
-    Collaboration
-      Cross-team
-      Hardware-Software
-      Design
-    Secrecy
-      Discretion
-      Trust
-    Simplicity
-      Clean design
-      Intuitive UX
-    Innovation
-      Constraints
-      Creativity
+flowchart LR
+    ROOT["Apple Values"]
+
+    subgraph SG0["Detail & Craft"]
+        N0_0["Quality"]
+        N0_1["Polish"]
+        N0_2["Perfection"]
+    end
+
+    subgraph SG1["Collaboration"]
+        N1_0["Cross-team"]
+        N1_1["Hardware-Software"]
+        N1_2["Design"]
+    end
+
+    subgraph SG2["Secrecy"]
+        N2_0["Discretion"]
+        N2_1["Trust"]
+    end
+
+    subgraph SG3["Simplicity"]
+        N3_0["Clean design"]
+        N3_1["Intuitive UX"]
+    end
+
+    subgraph SG4["Innovation"]
+        N4_0["Constraints"]
+        N4_1["Creativity"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Apple Looks For

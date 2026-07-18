@@ -54,6 +54,8 @@ graph LR
 
     M[Feedback Pipeline] --> N[Acceptance Logs]
     N --> O[Model Fine-tuning]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

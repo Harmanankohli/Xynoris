@@ -11,34 +11,52 @@ last_reviewed: 2026-07
 ## Section Map
 
 ```mermaid
-mindmap
-  root(("Deep Learning"))
-    Neural Network Basics
-      Perceptrons
-      Backpropagation
-      Activation Functions
-      Loss Functions
-      Weight Init
-    Optimization
-      SGD Variants
-      Adam & Beyond
-      LR Schedules
-      Normalization
-    Architectures
-      CNNs
-      RNNs
-      Transformers
-      GNNs
-      VAEs
-    Training Practices
-      Data Augmentation
-      Transfer Learning
-      Distributed Training
-      Mixed Precision
-    Debugging
-      Convergence
-      Gradient Flow
-      Overfitting
+flowchart LR
+    ROOT["Deep Learning"]
+
+    subgraph SG0["Neural Network Basics"]
+        N0_0["Perceptrons"]
+        N0_1["Backpropagation"]
+        N0_2["Activation Functions"]
+        N0_3["Loss Functions"]
+        N0_4["Weight Init"]
+    end
+
+    subgraph SG1["Optimization"]
+        N1_0["SGD Variants"]
+        N1_1["Adam & Beyond"]
+        N1_2["LR Schedules"]
+        N1_3["Normalization"]
+    end
+
+    subgraph SG2["Architectures"]
+        N2_0["CNNs"]
+        N2_1["RNNs"]
+        N2_2["Transformers"]
+        N2_3["GNNs"]
+        N2_4["VAEs"]
+    end
+
+    subgraph SG3["Training Practices"]
+        N3_0["Data Augmentation"]
+        N3_1["Transfer Learning"]
+        N3_2["Distributed Training"]
+        N3_3["Mixed Precision"]
+    end
+
+    subgraph SG4["Debugging"]
+        N4_0["Convergence"]
+        N4_1["Gradient Flow"]
+        N4_2["Overfitting"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -70,24 +88,39 @@ Deep learning powers the most impactful ML systems today: LLMs, image recognitio
    → [Transfer Learning](training-practices/transfer-learning.md)
 
 ```mermaid
-mindmap
-  root(Deep Learning)
-    Neural Network Basics
-      Perceptrons
-      Backpropagation
-      Loss Functions
-    Optimization
-      SGD Variants
-      Adam
-      LR Schedules
-    Architectures
-      CNNs
-      RNNs
-      Transformers
-    Training Practices
-      Transfer Learning
-      Mixed Precision
-      Distributed Training
+flowchart LR
+    ROOT["Deep Learning"]
+
+    subgraph SG0["Neural Network Basics"]
+        N0_0["Perceptrons"]
+        N0_1["Backpropagation"]
+        N0_2["Loss Functions"]
+    end
+
+    subgraph SG1["Optimization"]
+        N1_0["SGD Variants"]
+        N1_1["Adam"]
+        N1_2["LR Schedules"]
+    end
+
+    subgraph SG2["Architectures"]
+        N2_0["CNNs"]
+        N2_1["RNNs"]
+        N2_2["Transformers"]
+    end
+
+    subgraph SG3["Training Practices"]
+        N3_0["Transfer Learning"]
+        N3_1["Mixed Precision"]
+        N3_2["Distributed Training"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Subsections

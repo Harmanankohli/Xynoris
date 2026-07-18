@@ -230,10 +230,18 @@ Feature stores come up when discussing **training-serving skew**, **feature reus
 
 ## Common Follow-Up Questions
 
-1. **When do you NOT need a feature store?** — Small teams with one model, features that are trivially recomputed (e.g., simple aggregates), or when your serving system can run the same transformation code as training.
-2. **How do you handle features that are expensive to compute?** — Pre-compute in batch to the offline store, materialize a subset to the online store, and use on-demand computation only for cheap, request-specific features.
-3. **How do you handle feature versioning?** — Version feature definitions (not just data). When a definition changes, create a new feature name (e.g., `purchase_count_7d_v2`) rather than overwriting, so existing models are not affected.
-4. **What is the difference between a feature store and a data warehouse?** — A data warehouse stores raw and transformed data for analytics. A feature store adds ML-specific capabilities: point-in-time joins, online serving, feature registry, and materialization orchestration.
+1. **When do you NOT need a feature store?**
+
+   Small teams with one model, features that are trivially recomputed (e.g., simple aggregates), or when your serving system can run the same transformation code as training.
+2. **How do you handle features that are expensive to compute?**
+
+   Pre-compute in batch to the offline store, materialize a subset to the online store, and use on-demand computation only for cheap, request-specific features.
+3. **How do you handle feature versioning?**
+
+   Version feature definitions (not just data). When a definition changes, create a new feature name (e.g., `purchase_count_7d_v2`) rather than overwriting, so existing models are not affected.
+4. **What is the difference between a feature store and a data warehouse?**
+
+   A data warehouse stores raw and transformed data for analytics. A feature store adds ML-specific capabilities: point-in-time joins, online serving, feature registry, and materialization orchestration.
 
 ---
 

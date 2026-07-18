@@ -66,6 +66,8 @@ flowchart TD
 
     style G fill:#f9f,stroke:#333
     style F fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -162,6 +164,8 @@ flowchart LR
     D --> E[Optimization]
     E --> F[Match Assignment]
     F --> G[Notify Driver + Rider]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Design Decisions
@@ -245,6 +249,8 @@ graph LR
     A[Min Wait Time] --- B[Max Utilization]
     B --- C[Max Quality]
     C --- A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 No single solution dominates — choose based on business priorities.

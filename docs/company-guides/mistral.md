@@ -22,6 +22,8 @@ flowchart LR
   D --> E[LLM Knowledge Quiz]
   E --> F[Values Conversation]
   F --> G[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

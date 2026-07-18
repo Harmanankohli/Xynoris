@@ -54,6 +54,8 @@ graph TB
     D --> F
     E --> F
     F --> G[LLM Context Window]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Token Budget Allocation
@@ -131,6 +133,8 @@ graph TB
     F --> J
     G --> J
     H --> J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Intent Classification
@@ -224,6 +228,8 @@ graph LR
     F --> G[Top-K Documents]
     G --> H[Context Assembly]
     H --> I[LLM Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Knowledge Base Structure
@@ -283,6 +289,8 @@ graph LR
     C --> D[Transfer to Agent]
     D --> E[Agent sees summary + history]
     E --> F[Customer continues seamlessly]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Summary includes:
@@ -387,6 +395,8 @@ graph TB
     F --> L
     C --> M
     D --> N
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

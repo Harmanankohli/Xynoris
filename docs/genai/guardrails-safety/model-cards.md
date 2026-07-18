@@ -40,6 +40,8 @@ graph LR
     B --> E
     C --> G
     C --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Model cards are like the nutrition facts panel on food packaging. You wouldn't eat something without knowing its ingredients, calories, and allergens. Similarly, you shouldn't use an ML model without knowing its training data, performance characteristics, and known failure modes.
@@ -127,6 +129,8 @@ graph TD
     E --> F{Review Limitations}
     F --> G[Publish Model Card]
     G --> H[Post-Release Updates]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

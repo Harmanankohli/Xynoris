@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Reinforcement learning is learning what to do by interacting with an environment to maximize cumulative reward. The formal framework is the Markov Decision Process (MDP): the agent observes states, takes actions, receives rewards, and transitions to new states. The two core quantities are the state-value function $V(s)$ (how good is it to be in state $s$?) and the action-value function $Q(s, a)$ (how good is it to take action $a$ in state $s$?). These satisfy the Bellman equations, which enable dynamic programming. Model-free methods (Q-learning, SARSA) learn directly from experience without knowing the transition dynamics. Deep Q-Networks (DQN) scale Q-learning to high-dimensional states using function approximation, replay buffers, and target networks.
+**Reinforcement learning (RL)** is how you train an agent to make good decisions by trial and error — not by showing it labeled examples, but by letting it take actions and learn from the rewards (or penalties) it receives. Think of training a dog: you try a behavior, if it's good you get a treat, and over time you figure out which behaviors lead to more treats. In RL: the "agent" is the model, the "environment" is whatever the agent interacts with (a game, a robot simulator, etc.), and the "reward" is a score signal. The key challenge is that a good decision now might only pay off much later — the agent must learn to think ahead, not just grab the nearest reward. RL is what powers game-playing AIs (AlphaGo), robot control, and RLHF (the technique used to align language models with human preferences).
 
 ## Intuition
 
@@ -68,6 +68,7 @@ Value functions estimate "how good" a state or state-action pair is under a give
 **State-value function** — expected cumulative reward starting from state $s$ and following policy $\pi$:
 
 $$V^{\pi}(s) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -76,6 +77,7 @@ $$V^{\pi}(s) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|
 **Action-value function** — expected cumulative reward starting from state $s$, taking action $a$, then following policy $\pi$:
 
 $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s, A_0 = a\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -83,6 +85,7 @@ $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\midd
 **Relationship between V and Q:**
 
 $$V^{\pi}(s) = \sum_{a \in A} \pi(a \mid s) \, Q^{\pi}(s, a)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -97,6 +100,7 @@ The Bellman equations decompose value into immediate reward plus discounted futu
 **Bellman expectation equation for $V^{\pi}$:**
 
 $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^{\pi}(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -105,6 +109,7 @@ $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s'
 **Bellman expectation equation for $Q^{\pi}$:**
 
 $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'} \pi(a' \mid s') \, Q^{\pi}(s', a')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -113,6 +118,7 @@ $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'}
 **Bellman optimality equations** (for the optimal policy $\pi^*$):
 
 $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -121,6 +127,7 @@ $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(
 The optimal action-value function similarly bootstraps from the best next action:
 
 $$Q^*(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \max_{a'} Q^*(s', a')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -143,6 +150,7 @@ Guaranteed to converge in finite iterations because each step improves or mainta
 **Value iteration** combines both steps — iteratively apply the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V_k(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -162,6 +170,7 @@ In practice, you don't know $P$ and $R$. Model-free methods learn from experienc
 **Monte Carlo (MC) methods** wait until the episode ends, then use the actual returns to update values:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -177,6 +186,7 @@ where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual ret
 **Temporal Difference (TD) methods** update after every step using the current estimate as a bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -203,6 +213,7 @@ The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — t
 Q-learning learns the optimal action-value function $Q^*$ directly, regardless of the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -217,6 +228,7 @@ $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{
 SARSA (State-Action-Reward-State-Action) learns $Q^{\pi}$ for the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -238,6 +250,8 @@ graph LR
         S3 --> S4["Update with Q(s', a')"]
         S4 --> S5["Learns policy being followed"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Practical difference**: On the cliff-walking problem, Q-learning learns the optimal path right along the cliff edge (because it assumes optimal future behavior). SARSA learns a safer path away from the cliff (because it accounts for the $\epsilon$-greedy exploration that sometimes falls off).
@@ -270,6 +284,7 @@ DQN introduced two critical stabilization techniques:
 The DQN loss function:
 
 $$L(\theta) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -285,6 +300,8 @@ graph TD
     G --> H["Update θ via gradient descent on MSE loss"]
     H --> I[Periodically copy θ → θ⁻]
     I --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Exploration Strategies
@@ -298,6 +315,7 @@ The agent must try new actions to discover good strategies. Without exploration,
 **Entropy bonuses**: Add the entropy of the policy to the objective function. This encourages the policy to stay stochastic (exploratory) rather than collapsing to a deterministic choice too early:
 
 $$J_{\text{augmented}} = J + \beta \, H(\pi)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

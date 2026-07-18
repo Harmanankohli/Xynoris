@@ -36,6 +36,8 @@ graph TD
     A --> D[Job Recommendations]
     A --> E[InMail Optimization]
     A --> F[Search]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -56,6 +58,8 @@ graph TD
     F --> G{Viral?}
     G -->|Yes| E
     G -->|No| H[Steady State]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Ranking Signals
@@ -99,6 +103,8 @@ graph TD
     B --> C[Scoring Model]
     C --> D[Ranking]
     D --> E[PYMK Suggestions]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Candidate Generation
@@ -132,6 +138,8 @@ graph LR
     C --> D[Member Embedding]
     D --> E[Similarity Score]
     F[Connection Node] --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The GNN aggregates information from a member's neighborhood to produce embeddings that capture network position.
@@ -156,6 +164,8 @@ graph TD
     D --> E[Candidate-Job Score]
     E --> F[Job Recommendations to Member]
     E --> G[Candidate Recommendations to Recruiter]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Matching Signals
@@ -192,6 +202,8 @@ graph LR
     C --> D[Delivery Optimization]
     D --> E[Candidate Sees InMail]
     E --> F{Response?}
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Response Prediction
@@ -239,6 +251,8 @@ graph TD
     E --> F[Online Predictions]
     E --> G[Batch Predictions]
     H[Monitoring] --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Component | Technology |
@@ -296,6 +310,8 @@ graph TD
     C --> D[Skill Taxonomy Matching]
     D --> E[Member Skill Profile]
     D --> F[Job Skill Requirements]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

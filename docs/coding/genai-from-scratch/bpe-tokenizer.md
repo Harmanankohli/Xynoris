@@ -36,6 +36,8 @@ flowchart LR
     Encode --> IDs["Token IDs"]
     IDs --> Decode["Decode<br>Token→Bytes→Text"]
     Decode --> Out["Reconstructed Text"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -62,7 +64,8 @@ flowchart LR
 
 The merge priority is based on frequency counting:
 
-$$\text{best\_pair} = \arg\max_{(a,b)} \text{count}(a, b)$$
+$$\text{best pair} = \arg\max_{(a,b)} \text{count}(a, b)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\text{count}(a, b)$ is the number of times token $a$ is immediately followed by token $b$ in the training corpus.
@@ -70,6 +73,7 @@ where $\text{count}(a, b)$ is the number of times token $a$ is immediately follo
 Vocabulary size after training:
 
 $$|V| = 256 + M$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $M$ is the number of merge operations performed.

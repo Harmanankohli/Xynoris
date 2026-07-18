@@ -43,6 +43,8 @@ graph TD
     C --> C1[Active learning]
     C --> C2[Model-in-the-loop annotation]
     C --> C3[Human-AI hybrid labeling]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Designing for Flywheel from Day One

@@ -24,6 +24,8 @@ flowchart LR
   C --> D[Onsite]
   D --> E[Final Chat]
   E --> F[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

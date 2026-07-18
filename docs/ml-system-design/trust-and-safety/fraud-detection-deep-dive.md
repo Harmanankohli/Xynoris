@@ -115,6 +115,8 @@ graph TB
     LABELING --> TRAIN
     TRAIN --> ML
     ML --> MONITOR
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -177,6 +179,8 @@ graph LR
     DEVICE_ID --> EMU
     DEVICE_ID --> ROOT
     DEVICE_ID --> MULTI
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Network / Graph Features
@@ -294,6 +298,8 @@ graph LR
     D --> EMBED
     EMBED --> AGG
     AGG --> PRED
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### GNN Architecture
@@ -380,6 +386,8 @@ graph TB
     PROMOTE --> CANARY[Canary Rollout]
     CANARY --> FULL[Full Deployment]
     COMPARE -->|Worse| ROLLBACK["Rollback & Investigate"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -425,13 +433,21 @@ Decision logic:
 
 ### Common Follow-Up Questions
 
-1. **"How do you handle model staleness?"** — Discuss feature freshness tiers (real-time, hourly, daily) and model refresh cadence tied to adversary adaptation speed.
+1. **"How do you handle model staleness?"**
 
-2. **"What if your false positive rate is too high?"** — Cost-sensitive threshold tuning, manual review triage, VIP user exemptions, progressive friction (step-up auth vs. hard decline).
+   Discuss feature freshness tiers (real-time, hourly, daily) and model refresh cadence tied to adversary adaptation speed.
 
-3. **"How do you detect synthetic identity fraud?"** — Graph features (shared SSN fragments, address clustering), velocity of credit applications, anomaly detection on application patterns.
+2. **"What if your false positive rate is too high?"**
 
-4. **"How do you evaluate without ground truth?"** — Chargebacks as delayed labels (30-90 day lag), proxy labels (manual review outcomes), bandit-style exploration.
+   Cost-sensitive threshold tuning, manual review triage, VIP user exemptions, progressive friction (step-up auth vs. hard decline).
+
+3. **"How do you detect synthetic identity fraud?"**
+
+   Graph features (shared SSN fragments, address clustering), velocity of credit applications, anomaly detection on application patterns.
+
+4. **"How do you evaluate without ground truth?"**
+
+   Chargebacks as delayed labels (30-90 day lag), proxy labels (manual review outcomes), bandit-style exploration.
 
 ### Key Metrics to Mention
 

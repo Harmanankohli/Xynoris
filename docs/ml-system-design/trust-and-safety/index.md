@@ -19,6 +19,8 @@ flowchart LR
     Action --> Review["Human Review<br/>Appeals"]
     Review --> Train["Improve Model"]
     Train --> ML
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Why Trust and Safety Matters
@@ -76,6 +78,8 @@ graph TB
     FAST -->|Pass through| ML
     BALANCED -->|Uncertain| HUMAN
     NUANCED -->|Disputed| APPEAL
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Pattern 2: Real-Time + Batch
@@ -97,6 +101,8 @@ graph LR
     OUTCOME --> LABEL[Label]
     LABEL --> TRAIN[Retrain]
     TRAIN --> PREDICT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Pattern 4: Graph-Based Detection

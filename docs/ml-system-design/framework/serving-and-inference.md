@@ -62,6 +62,8 @@ flowchart LR
     style B1 fill:#4A90D9,color:#fff
     style N1 fill:#E8A838,color:#fff
     style R1 fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Pattern | Latency | Throughput | Cost | Use Cases |
@@ -145,6 +147,8 @@ flowchart TD
     style RETURN fill:#50B86C,color:#fff
     style MODEL fill:#D9534F,color:#fff
     style RETURN2 fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Cache Type | What to Cache | TTL | Hit Rate |
@@ -220,6 +224,8 @@ flowchart TD
     style AB1 fill:#4A90D9,color:#fff
     style SH1 fill:#E8A838,color:#fff
     style CA1 fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Strategy | Purpose | Risk | Rollback Speed |
@@ -326,6 +332,8 @@ flowchart TD
     style SMALL fill:#50B86C,color:#fff
     style MEDIUM fill:#E8A838,color:#fff
     style LARGE fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Token Budgeting

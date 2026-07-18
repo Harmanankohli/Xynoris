@@ -63,6 +63,8 @@ flowchart TD
         SEARCH --> STORE
         STORE --> RESULTS["Relevant memories injected"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -119,6 +121,8 @@ flowchart TD
     LLM -->|"conversation_search"| RM
     CM -->|"always present"| LLM
     AM -->|"retrieve on demand"| LLM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -181,6 +185,8 @@ flowchart LR
         N1 -->|"prefers<br/>valid: 2024-06 → present<br/>ingested: 2024-06-15"| N4["Language: Python"]
         N2 -->|"uses_stack<br/>valid: 2024-01 → present"| N5["Tech: AWS"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -257,21 +263,27 @@ results = await graphiti.search(
 ## Interview Angle
 
 **Q: Compare Mem0 and Letta — when would you pick one over the other?**
+
 A: Mem0 for automatic, low-overhead memory — the service extracts and stores without agent involvement. Good for chatbots and support agents. Letta for agent-controlled memory — the agent explicitly decides what to remember, search, and evict. Good for research agents and personal assistants. The tradeoff is control vs. cost: Letta makes more LLM calls per turn.
 
 **Q: What's the killer feature of Graphiti that other frameworks lack?**
+
 A: Bitemporal reasoning. Graphiti tracks event time and ingestion time, enabling "what did the agent believe about X on February 1st?" queries — even if the agent learned about a change in March. Critical for compliance, auditing, and debugging.
 
 **Q: How do you scope memories across a multi-tenant system?**
+
 A: Namespace-based scoping: `("memories", org_id, user_id)`. Queries are scoped to a namespace, so User A never sees User B's memories. The namespace hierarchy should mirror your access control model.
 
 **Q: How do you evaluate whether a memory system is working?**
+
 A: Three metrics: retrieval precision (are top-K results relevant?), retrieval recall (are important memories found?), and consistency (do memories contradict each other?). Beyond these, measure downstream task quality vs. a no-memory baseline.
 
 **Q: What's the challenge with memory-aware prompting?**
+
 A: Token budget management. Retrieved memories compete for context space. Too many crowds out the conversation; too few misses useful context. Solution: a token budget (e.g., 500 tokens), ranked by relevance, with a clear separator.
 
 **Q: When would you roll your own instead of using a framework?**
+
 A: When needs are very simple (short conversations, no personalization) or very specialized (domain-specific extraction, custom temporal reasoning). A vector-store-plus-recency-scoring implementation is 50 lines and covers 80% of use cases.
 
 ---

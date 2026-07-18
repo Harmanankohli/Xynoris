@@ -102,6 +102,8 @@ graph LR
     M --> E["Environment<br/>docker:train-v2.1@sha256:xyz"]
     M --> H[Hyperparams<br/>lr=0.001, epochs=50]
     M --> MET[Metrics<br/>auc=0.97, latency=12ms]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This chain enables full reproducibility — given the same data, code, and environment, you should get the same model.
@@ -134,6 +136,8 @@ graph TB
         PRED --> LABELS[Ground Truth Labels]
         LABELS --> RAW
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Why Lineage Matters
@@ -163,6 +167,8 @@ graph LR
     I --> J{Healthy?}
     J -->|Yes| K[Fully Promoted]
     J -->|No| L[Rollback]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Automated Checks
@@ -187,6 +193,8 @@ Keep the previous model version loaded and ready:
 graph LR
     LB[Load Balancer] --> V2[Model v2.1.0<br/>CURRENT]
     LB -.->|fallback| V1[Model v2.0.0<br/>STANDBY]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 If monitoring detects degradation, switch traffic back to v2.0.0 in seconds.
@@ -200,6 +208,8 @@ graph TB
 
     MON[Monitor] --> BLUE
     MON --> GREEN
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Both versions run simultaneously. Traffic switches from blue to green after validation. Rollback is instant — switch back to blue.
@@ -212,6 +222,8 @@ graph TB
     LB --> V2[Model v2.1.0<br/>10% traffic]
     MON[Monitor] --> V1
     MON --> V2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Gradually increase traffic to the new version (10% → 25% → 50% → 100%) while monitoring for issues.
@@ -302,10 +314,18 @@ Model management comes up when discussing **ML governance**, **production ML ope
 
 ## Common Follow-Up Questions
 
-1. **How do you manage model dependencies?** — Feature lineage shows which models share features. When changing a feature, check the impact graph before deploying.
-2. **How do you handle model deprecation?** — Mark as deprecated in registry, set a removal date, notify consumers, and archive after the grace period.
-3. **What is the most important thing in a model registry?** — The link between model artifact and training data + code. Without this, you cannot reproduce or debug.
-4. **How do you manage LLM costs?** — Track tokens per request, cache common responses, use smaller models for simple tasks, set budget alerts per team.
+1. **How do you manage model dependencies?**
+
+   Feature lineage shows which models share features. When changing a feature, check the impact graph before deploying.
+2. **How do you handle model deprecation?**
+
+   Mark as deprecated in registry, set a removal date, notify consumers, and archive after the grace period.
+3. **What is the most important thing in a model registry?**
+
+   The link between model artifact and training data + code. Without this, you cannot reproduce or debug.
+4. **How do you manage LLM costs?**
+
+   Track tokens per request, cache common responses, use smaller models for simple tasks, set budget alerts per team.
 
 ## Knowledge Check
 

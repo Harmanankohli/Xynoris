@@ -69,6 +69,8 @@ graph TD
     P --> T[Content Filter]
 
     B --> P
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

@@ -68,6 +68,8 @@ flowchart TB
         O --> T[Retraining Pipeline]
         T --> F
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Hierarchical Classification
@@ -185,6 +187,8 @@ flowchart LR
     G -->|Improved| H[Deploy New Model]
     G -->|No improvement| I[Investigate<br/>taxonomy issue? data quality?]
     H --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Budget Allocation
@@ -233,6 +237,8 @@ flowchart LR
     F --> G[A/B Test<br/>5% traffic]
     G -->|Winner| H[Full Deployment]
     E -->|No| I[Investigate<br/>data issue? taxonomy issue?]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## LLM-Powered Classification

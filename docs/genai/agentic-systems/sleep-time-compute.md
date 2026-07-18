@@ -46,6 +46,8 @@ flowchart TD
 
     Offline -->|Idle continues| Deep[Deep Processing]
     Offline -->|User returns| Online
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -130,6 +132,7 @@ Not all sleep-time tasks are equal. Schedule by urgency and estimated compute co
 The effective compute available to an agent over a 24-hour period:
 
 $$C_{\text{total}} = \underbrace{C_{\text{online}} \cdot T_{\text{active}}}_{\text{Interactive}} + \underbrace{C_{\text{offline}} \cdot T_{\text{idle}}}_{\text{Sleep-time}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: total compute is the product of per-second compute rate and time spent in each mode.
@@ -151,6 +154,7 @@ Read this as: total compute is the product of per-second compute rate and time s
 The value gained from consolidating a batch of $N$ memories:
 
 $$V(N) = \sum_{i=1}^{N} (u_i \cdot r_i) - C_{\text{consolidate}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $u_i$ is the expected future utility of memory $i$ (how often it will be retrieved) and $r_i$ is the retrieval cost savings from consolidation (deduplication, better indexing).

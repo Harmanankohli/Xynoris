@@ -190,15 +190,25 @@ Interviewers ask: **"How would you serve this model in production?"** They want 
 
 ## Common Follow-Up Questions
 
-1. **"What if traffic spikes 10x suddenly?"** — Auto-scaling with warm pools; request queuing with backpressure; circuit breakers to shed load gracefully.
+1. **"What if traffic spikes 10x suddenly?"**
 
-2. **"How do you handle model updates?"** — Blue-green deployment (swap traffic atomically), canary deployment (route 5% to new model), shadow mode (new model receives traffic but responses aren't served).
+   Auto-scaling with warm pools; request queuing with backpressure; circuit breakers to shed load gracefully.
 
-3. **"What's the difference between TF Serving and Triton?"** — TF Serving is TensorFlow-specific. Triton (NVIDIA) is framework-agnostic (TF, PyTorch, ONNX, TensorRT) and supports dynamic batching across concurrent requests on GPU.
+2. **"How do you handle model updates?"**
 
-4. **"How do you reduce cold start in serverless?"** — Keep-alive pings, provisioned concurrency (Lambda), smaller model artifacts, SnapStart (Java), or switch to always-on containers if cold starts violate SLA.
+   Blue-green deployment (swap traffic atomically), canary deployment (route 5% to new model), shadow mode (new model receives traffic but responses aren't served).
 
-5. **"When would you use a feature store?"** — When features are expensive to compute and shared across models. A feature store (Feast, Tecton) pre-computes features in batch and serves them online, bridging batch and real-time.
+3. **"What's the difference between TF Serving and Triton?"**
+
+   TF Serving is TensorFlow-specific. Triton (NVIDIA) is framework-agnostic (TF, PyTorch, ONNX, TensorRT) and supports dynamic batching across concurrent requests on GPU.
+
+4. **"How do you reduce cold start in serverless?"**
+
+   Keep-alive pings, provisioned concurrency (Lambda), smaller model artifacts, SnapStart (Java), or switch to always-on containers if cold starts violate SLA.
+
+5. **"When would you use a feature store?"**
+
+   When features are expensive to compute and shared across models. A feature store (Feast, Tecton) pre-computes features in batch and serves them online, bridging batch and real-time.
 
 ## Common Mistakes
 

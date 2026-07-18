@@ -50,6 +50,8 @@ graph TD
     SUP --> SYNTH[Synthesis]
     HIE --> SYNTH
     ROLE --> O
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -72,6 +74,8 @@ flowchart TD
     V --> S
     W --> S
     S --> O[Final Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use**: Tasks that need different expertise domains (research + code + writing), when subtasks can run in parallel, when you need separation of concerns.
@@ -118,6 +122,8 @@ flowchart TD
     S4 --> S1
 
     S1 --> O[Final Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use**: Very large or complex tasks that need multiple levels of decomposition, when you have more than 5-7 agents (group them under supervisors).
@@ -176,6 +182,8 @@ flowchart LR
     end
 
     Task --> R --> C --> T --> W --> Output
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Common roles**:
@@ -198,6 +206,8 @@ Agents execute in a fixed order. Each agent's output becomes the next agent's in
 ```mermaid
 flowchart LR
     I[Input] --> A1[Stage 1] --> A2[Stage 2] --> A3[Stage 3] --> O[Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use**: Clear stage boundaries, sequential dependencies (must research before writing), content generation pipelines.
@@ -409,15 +419,25 @@ A: Rule of thumb: 3-5 agents for most tasks. Beyond 5, coordination overhead dom
 
 ## Common Follow-Up Questions
 
-1. **Can patterns be combined?** — Yes. A common hybrid: supervisor pattern for top-level routing, debate pattern within specific workers for decision-making, sequential pipeline for well-defined stages. The patterns compose.
+1. **Can patterns be combined?**
 
-2. **How do you handle an agent that doesn't complete its task?** — Timeout with retry (2-3 attempts), then reroute to a different agent with similar capabilities, then escalate to human. Log the failure and update the supervisor's routing model.
+   Yes. A common hybrid: supervisor pattern for top-level routing, debate pattern within specific workers for decision-making, sequential pipeline for well-defined stages. The patterns compose.
 
-3. **What's the debate pattern's weakness?** — Polarization: agents dig into their positions and become more extreme over rounds. The judge needs to detect this and weigh arguments objectively. Also, cost scales linearly with rounds × agents.
+2. **How do you handle an agent that doesn't complete its task?**
 
-4. **How do role-specialized agents acquire their expertise?** — Through system prompts, tool sets, and few-shot examples. The system prompt defines the role's identity and goals. The tools define what actions the agent can take. Fine-tuned models for specific roles improve quality but add deployment complexity.
+   Timeout with retry (2-3 attempts), then reroute to a different agent with similar capabilities, then escalate to human. Log the failure and update the supervisor's routing model.
 
-5. **When should you NOT use a multi-agent system?** — When a single agent with good tools suffices. Multi-agent adds latency, cost, and failure modes. Start with a single agent, add agents only when you observe quality improvements that justify the overhead.
+3. **What's the debate pattern's weakness?**
+
+   Polarization: agents dig into their positions and become more extreme over rounds. The judge needs to detect this and weigh arguments objectively. Also, cost scales linearly with rounds × agents.
+
+4. **How do role-specialized agents acquire their expertise?**
+
+   Through system prompts, tool sets, and few-shot examples. The system prompt defines the role's identity and goals. The tools define what actions the agent can take. Fine-tuned models for specific roles improve quality but add deployment complexity.
+
+5. **When should you NOT use a multi-agent system?**
+
+   When a single agent with good tools suffices. Multi-agent adds latency, cost, and failure modes. Start with a single agent, add agents only when you observe quality improvements that justify the overhead.
 
 ---
 

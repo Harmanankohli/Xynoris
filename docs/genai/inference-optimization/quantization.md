@@ -24,6 +24,8 @@ flowchart LR
     PTQ --> AWQ["AWQ<br/>Activation-aware"]
     PTQ --> Smooth["SmoothQuant<br/>W8A8"]
     QAT --> LLM_QAT["LLM-QAT<br/>Best accuracy"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -43,11 +45,13 @@ For LLMs, most weight values cluster in a narrow range around zero. A 70B-parame
 **Uniform quantization** maps a continuous range $[x_{\min}, x_{\max}]$ to discrete integers.
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -56,6 +60,7 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 **Dequantization** reverses the process.
 
 $$\hat{x} = s \cdot (x_q - z)$$
+
 <!-- eli5-skip: notation restatement -->
 
 The choice of precision level affects both memory usage and output quality.
@@ -83,6 +88,8 @@ graph LR
     C --> E[Quantized Model]
     D --> E
     E --> F[Inference]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Post-Training Quantization (PTQ):**
@@ -128,6 +135,7 @@ AWQ is faster than GPTQ (no layer-wise error compensation) and often matches or 
 SmoothQuant tackles a fundamental problem: activations have outlier channels (values 100x larger than others), making activation quantization destructive. The solution — migrate quantization difficulty from activations to weights:
 
 $$Y = (X \cdot \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \cdot W) = \hat{X} \cdot \hat{W}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -158,16 +166,19 @@ GGUF (successor to GGML) is the dominant format for running LLMs on CPUs and edg
 **Quantization scale (symmetric):**
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Quantization scale (asymmetric):**
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Mean Squared Error from quantization:**
 
 $$\text{MSE} = \mathbb{E}\left[(x - \hat{x})^2\right] = \frac{s^2}{12}$$
+
 <!-- eli5-skip: notation restatement -->
 
 This shows MSE grows quadratically with scale — wider ranges mean more error, which is why per-channel quantization (narrower ranges) outperforms per-tensor.
@@ -175,6 +186,7 @@ This shows MSE grows quadratically with scale — wider ranges mean more error, 
 **Signal-to-Quantization-Noise Ratio (SQNR):**
 
 $$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x})^2]}\right) \approx 6.02b + 1.76 \text{ dB}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -185,6 +197,7 @@ Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB 
 **GPTQ objective (per layer):**
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
+
 <!-- eli5-skip: notation restatement -->
 
 The GPTQ objective minimizes the layer-wise output error after quantization.
@@ -260,10 +273,18 @@ output = llm("Explain quantization:", max_tokens=256)
 
 ## Common Follow-Up Questions
 
-1. **Does quantization affect all layers equally?** — No. Attention output projections and the first/last layers are typically more sensitive. Some frameworks use mixed precision (higher bits for sensitive layers, lower for others).
-2. **What is group-wise quantization?** — Instead of one scale per tensor or per channel, group-wise uses one scale per $g$ consecutive weights (e.g., $g=128$). This narrows the range per group, reducing quantization error at the cost of storing more scales.
-3. **Can you quantize LoRA adapters?** — Yes. The base model is quantized (e.g., INT4 via GPTQ), and the LoRA adapters remain in FP16. This gives INT4 memory savings with FP16 fine-tuning flexibility. Libraries like PEFT support this natively.
-4. **Why not always use the lowest quantization?** — Diminishing returns and cliff effects. INT4 typically loses 0-2% on benchmarks. INT3 can lose 5-15%. INT2 is catastrophic for most models. The exact cutoff depends on model size — larger models are more robust to quantization.
+1. **Does quantization affect all layers equally?**
+
+   No. Attention output projections and the first/last layers are typically more sensitive. Some frameworks use mixed precision (higher bits for sensitive layers, lower for others).
+2. **What is group-wise quantization?**
+
+   Instead of one scale per tensor or per channel, group-wise uses one scale per $g$ consecutive weights (e.g., $g=128$). This narrows the range per group, reducing quantization error at the cost of storing more scales.
+3. **Can you quantize LoRA adapters?**
+
+   Yes. The base model is quantized (e.g., INT4 via GPTQ), and the LoRA adapters remain in FP16. This gives INT4 memory savings with FP16 fine-tuning flexibility. Libraries like PEFT support this natively.
+4. **Why not always use the lowest quantization?**
+
+   Diminishing returns and cliff effects. INT4 typically loses 0-2% on benchmarks. INT3 can lose 5-15%. INT2 is catastrophic for most models. The exact cutoff depends on model size — larger models are more robust to quantization.
 
 ## Common Mistakes
 

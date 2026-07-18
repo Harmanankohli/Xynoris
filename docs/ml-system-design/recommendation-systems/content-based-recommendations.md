@@ -59,6 +59,8 @@ graph TB
         N --> O[Re-Ranking<br/>Diversity, Freshness, Creator Fairness]
         O --> P[Response<br/>For You Page]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Content Understanding
@@ -112,14 +114,15 @@ Combining visual, audio, and text features into a single embedding:
 A user's long-term interest profile aggregates content embeddings over their watch history:
 
 $$u_{long} = \frac{\sum_{i \in \text{history}} w_i \cdot e_i}{\sum_{i \in \text{history}} w_i}$$
+
 <!-- eli5-skip: explained in prose above -->
 
-where $w_i = \text{watch\_time}_i \cdot \text{decay}(t_{now} - t_i)$ and $\text{decay}(\Delta t) = e^{-\lambda \Delta t}$.
+where $w_i = \text{watch time}_i \cdot \text{decay}(t_{now} - t_i)$ and $\text{decay}(\Delta t) = e^{-\lambda \Delta t}$.
 
 This gives higher weight to videos the user watched longer and more recently.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Your taste profile blends every video you've watched, weighted by how much you actually engaged. Picture a recipe: each video contributes a flavor vector **e_i**, but not equally. A documentary you sat through last week counts far more than a 3-second clip you skipped a month ago. The weight **w_i = watch_time_i · decay(t_now − t_i)** captures both — longer watch time means more interest, and the decay **e^{−λ·Δt}** makes recent views count more. The formula averages all those weighted flavors into one profile vector **u_long** that represents "your taste right now."
+    Your taste profile blends every video you've watched, weighted by how much you actually engaged. Picture a recipe: each video contributes a "flavor," but not equally. A documentary you sat through last week counts far more than a 3-second clip you skipped a month ago. Two things affect each video's weight: how long you actually watched it (longer = more interested) and how recently you watched it (old views fade out over time). The formula averages all those weighted flavors into one profile vector that represents "your taste right now."
 
 ### Short-Term Session Model
 
@@ -134,6 +137,8 @@ graph LR
     A5[v_50] --> B
     B --> C[Position-wise FFN]
     C --> D[Last Hidden State<br/>Short-Term Embedding]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Use a 2-layer Transformer encoder with positional encoding. The attention mechanism lets the model focus on which past videos are most relevant to the current context (e.g., if the user just watched 3 cooking videos, their short-term interest is cooking regardless of long-term profile).
@@ -143,12 +148,13 @@ Use a 2-layer Transformer encoder with positional encoding. The attention mechan
 The final user representation blends both long-term preferences and short-term context.
 
 $$u_{final} = \alpha \cdot u_{long} + (1 - \alpha) \cdot u_{short}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is learned per-user or set based on session depth. Early in a session ($\alpha$ high, lean on long-term); deep in a session ($\alpha$ low, lean on short-term).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Early in a session you haven't revealed much, so the system leans on your stable history; later it follows your live mood. When you first open an app, it knows little about what you want today, so it relies on your long-term taste profile — you generally like sci-fi, you follow cooking channels. But as you scroll and tap, your session paints a picture of your current mood: maybe comedy today despite usually watching dramas. The blend **u_final = α · u_long + (1−α) · u_short** mixes both signals. At the start, **α** is high so long-term preferences dominate. As the session deepens, **α** drops and short-term intent takes over — the system adapts to what you're doing right now, not just what you usually do.
+    Early in a session you haven't revealed much, so the system leans on your stable history; later it follows your live mood. When you first open an app, it knows little about what you want today, so it relies on your long-term taste profile — you generally like sci-fi, you follow cooking channels. But as you scroll and tap, your session paints a picture of your current mood: maybe comedy today despite usually watching dramas. The final recommendation blends both signals — with the long-term profile weighted more at the start of a session, and the current session's behavior weighted more as you keep browsing. The system adapts to what you're doing right now, not just what you usually do.
 
 ## Step 3: Short-Form vs. Long-Form
 

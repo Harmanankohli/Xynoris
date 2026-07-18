@@ -74,6 +74,8 @@ graph LR
     E -->|Fail| G[Fallback Response]
     E -->|Fail + Retry| H[Re-prompt LLM]
     H --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Fail-fast principle:** Input guardrails run before the LLM call. Rejecting a bad input is cheaper than generating and then filtering a bad output.
@@ -105,6 +107,8 @@ graph TB
 
     D5 -->|Pass| E[Response]
     D5 -->|Fail| F[Fallback]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -227,6 +231,8 @@ graph LR
     F --> G[Quality Analysis]
     G --> H[Feedback Loop]
     H --> I[Eval Dataset Update]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Default strategy:**
@@ -311,6 +317,8 @@ graph TB
 
     C --> G[Eval Dataset Enrichment]
     G --> H[Guardrail Retraining]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Key metrics to track:

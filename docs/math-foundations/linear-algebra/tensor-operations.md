@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Tensors are multidimensional arrays — scalars (0D), vectors (1D), matrices (2D), and beyond. Three operations dominate deep learning: **Einstein summation** (concise notation for arbitrary tensor contractions), **broadcasting** (implicit expansion of dimensions during arithmetic), and **contraction** (summing over shared dimensions). Mastering these lets you reason about PyTorch/JAX tensor operations without writing loops, and they're the building blocks of attention, convolutions, and batch matrix computations.
+Tensors are just grids of numbers with different numbers of dimensions. A single number is 0D. A list of numbers is 1D (a vector). A table of numbers is 2D (a matrix). A stack of tables is 3D. Deep learning frameworks work with all of these, and three operations come up constantly: **einsum** (a compact way to write any "multiply and sum" operation between arrays), **broadcasting** (automatically stretching a smaller array to fit the shape of a bigger one before adding or multiplying), and **contraction** (collapsing a dimension by adding up numbers along it). Understanding these means you can read PyTorch code without being confused by shape errors.
 
 ## Intuition
 
@@ -41,6 +41,8 @@ graph TD
     D --> H
     E --> G
     E --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -119,6 +121,7 @@ Incompatible shapes raise an error: `[4, 3]` and `[4, 2]` cannot broadcast — d
 Contraction generalizes dot product to tensors — sum the product of elements over shared axes:
 
 $$(A \cdot_k B)_{i_1, \dots, i_m, j_1, \dots, j_n} = \sum_{k_1, \dots, k_p} A_{i_1, \dots, i_m, k_1, \dots, k_p} B_{k_1, \dots, k_p, j_1, \dots, j_n}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Special cases:
@@ -149,6 +152,7 @@ output = torch.einsum('bik,bkj->bij', A, B)
 Scaled dot-product attention is pure tensor operations:
 
 $$Attention(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 In einsum:
@@ -162,7 +166,8 @@ output = torch.einsum('bqhk,bkhd->bqhd', weights, V)
 
 1. **Matrix Multiply (Einsum Form)** — the standard tensor contraction:
 
-   $$C_{ij} = A_{ik} B_{kj} \equiv \sum_k A_{ik} B_{kj}$$
+$$C_{ij} = A_{ik} B_{kj} \equiv \sum_k A_{ik} B_{kj}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Sum over the shared index $k$. The output $C$ has the free indices $i$ and $j$.
@@ -175,14 +180,16 @@ output = torch.einsum('bqhk,bkhd->bqhd', weights, V)
 
 3. **Tensor Contraction** — general form of summing over shared axes:
 
-   $$(A \odot B)_{i \setminus c, j \setminus c} = \sum_{c} A_{i} B_{j}$$
+$$(A \odot B)_{i \setminus c, j \setminus c} = \sum_{c} A_{i} B_{j}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    where $c$ are the contracted axes and $i, j$ are the remaining axes.
 
 4. **Frobenius Norm** — the L2 norm of a tensor viewed as a vector:
 
-   $$\|A\|_F = \sqrt{\sum_i \sum_j A_{ij}^2} = \sqrt{A : A}$$
+$$\|A\|_F = \sqrt{\sum_i \sum_j A_{ij}^2} = \sqrt{A : A}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The colon operator $:$ denotes double contraction (sum over all axes).

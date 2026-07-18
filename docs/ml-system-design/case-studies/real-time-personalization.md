@@ -59,6 +59,8 @@ graph LR
     R --> K
     
     S[A/B Testing<br/>Framework] --> L
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -331,7 +333,9 @@ Personalization request (80K QPS peak)
         G --> H
         H --> I[Thompson Sampling<br/>Exploration]
         I --> J[Personalized Response]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Content ranking:** DCN-V2 with multi-task heads (click, engagement, conversion), ~80M params, cross network (4 layers) + deep MLP (1024→512→256→128→64). **Notification timing:** LightGBM (~500 trees, depth 6) predicting P(open | user, message, send_time). Scores 24×7 = 168 time slots per user. **Layout policy:** contextual bandit with 3-layer MLP policy over 50 pre-defined layout templates. **Exploration:** Thompson Sampling with Beta(α, β) posterior over click probabilities. 10–15 % traffic dedicated to exploration.
 

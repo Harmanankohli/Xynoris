@@ -40,7 +40,9 @@ last_reviewed: 2026-07
         A[Extract fields] --> B[Classify intent]
         B --> C[Generate response]
         C --> D[Format output]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
 === "Agents"
 
@@ -69,7 +71,9 @@ last_reviewed: 2026-07
         C --> B
         D --> B
         B -->|Done| F[Final answer]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
 === "When to Choose"
 

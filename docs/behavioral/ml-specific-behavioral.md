@@ -17,28 +17,46 @@ ML roles have behavioral questions that don't appear in generic software enginee
 ## ML Behavioral Topics
 
 ```mermaid
-mindmap
-  root(("ML Behavioral"))
-    Failed Projects
-      Model didn't work
-      Production issues
-      Data problems
-    Technical Disagreements
-      Architecture choice
-      Algorithm selection
-      Tradeoff debates
-    Ethics & Bias
-      Fairness
-      Privacy
-      Safety
-    Data Quality
-      Pipelines
-      Monitoring
-      Leakage
-    Stakeholders
-      Explaining ML
-      Managing expectations
-      Cross-functional
+flowchart LR
+    ROOT["ML Behavioral"]
+
+    subgraph SG0["Failed Projects"]
+        N0_0["Model didn't work"]
+        N0_1["Production issues"]
+        N0_2["Data problems"]
+    end
+
+    subgraph SG1["Technical Disagreements"]
+        N1_0["Architecture choice"]
+        N1_1["Algorithm selection"]
+        N1_2["Tradeoff debates"]
+    end
+
+    subgraph SG2["Ethics & Bias"]
+        N2_0["Fairness"]
+        N2_1["Privacy"]
+        N2_2["Safety"]
+    end
+
+    subgraph SG3["Data Quality"]
+        N3_0["Pipelines"]
+        N3_1["Monitoring"]
+        N3_2["Leakage"]
+    end
+
+    subgraph SG4["Stakeholders"]
+        N4_0["Explaining ML"]
+        N4_1["Managing expectations"]
+        N4_2["Cross-functional"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Explaining Failed Projects

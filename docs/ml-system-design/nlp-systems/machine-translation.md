@@ -69,6 +69,8 @@ flowchart TB
         T --> U[Fine-tuning Pipeline]
         U --> H & I
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Encoder-Decoder Architecture
@@ -161,6 +163,8 @@ flowchart LR
     C -->|> 0.90| D[Auto-deliver]
     C -->|0.70-0.90| E[Flag for review<br/>but deliver]
     C -->|< 0.70| F[Human post-edit<br/>before delivery]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Domain Adaptation
@@ -251,6 +255,8 @@ flowchart LR
     C -->|Low| F[Full Post-Edit<br/>human rewrite]
     E & F --> G[Edited Translation]
     G --> H[Parallel Corpus<br/>for retraining]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Post-editing types:

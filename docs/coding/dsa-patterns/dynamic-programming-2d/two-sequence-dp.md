@@ -26,6 +26,8 @@ flowchart TD
     Diag --> Loop
     Max --> Loop
     Loop --> Result["Return dp[m][n]"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 3. Longest Common Subsequence (Medium)

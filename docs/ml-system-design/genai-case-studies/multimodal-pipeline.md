@@ -63,6 +63,8 @@ graph TD
 
     N[Conversation State<br/>Manager] --> G
     O[Tool Executor<br/>Lookup / CRM / Ticket] --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation

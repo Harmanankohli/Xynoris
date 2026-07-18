@@ -45,6 +45,8 @@ graph TB
     G --> F
     A --> Output
     F --> Output
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -54,6 +56,7 @@ graph TB
 The cost gap between small and large models comes from three compounding factors. Compute per token scales roughly linearly with parameter count. Memory per token also scales linearly — a 70B model needs 4× the memory of a 17B model, which pushes you into multi-GPU territory. And multi-GPU adds interconnect overhead (tensor parallelism introduces AllReduce across GPUs). The result: a 7B model costs ~$0.06 per million output tokens on a hosted API, while a 70B costs ~$1.80. That's a 30× gap.
 
 $$\frac{\text{Cost}_{\text{70B}}}{\text{Cost}_{\text{7B}}} \approx \frac{P_{70} \cdot f_{70}(B)}{P_7 \cdot f_7(B)} \approx 10\text{–}30\times$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The cost ratio depends on batch size $B$, hardware tier, and utilization. At low batch sizes (latency-sensitive serving), the ratio approaches 30×. At high batch sizes (throughput-optimized), it's closer to 10×. The function $f(B)$ captures how each model's throughput scales with batching — larger models see diminishing returns at lower batch sizes because they saturate GPU compute sooner.
@@ -117,11 +120,13 @@ Three production-grade on-device stacks dominate in 2026:
 A worked numeric example for a 3B parameter model at 4-bit on a phone with 8 GB RAM:
 
 $$\text{Weight memory} = P \times \frac{B}{8} \text{ bytes}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Weights alone: $3 \times 10^9 \times 0.5 = 1.5$ GB. Add ~10% overhead for embedding tables and norm parameters: ~1.65 GB.
 
 $$\text{KV cache} = 2 \times L \times H \times N_{\text{kv}} \times D_h \times \frac{B}{8} \times S$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For a typical 3B model (32 layers, 32 heads, 4 KV heads, head dim 128, 4-bit, 4096 context):

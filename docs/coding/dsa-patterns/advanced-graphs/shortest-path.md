@@ -30,6 +30,8 @@ flowchart TD
     Relax -->|No| Loop
     Update --> Loop
     Loop -->|Yes| Result["Return dist"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Network Delay Time (Medium)

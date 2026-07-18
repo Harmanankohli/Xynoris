@@ -59,12 +59,16 @@ graph TD
     G16 -->|Unscale by S| G32[FP32 Gradients]
     G32 --> OPT[Optimizer Step]
     OPT --> W32
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **FP16 Range and Precision:**
-   $$\text{FP16}: \text{1 sign bit, 5 exponent bits, 10 mantissa bits}$$
+
+$$\text{FP16}: \text{1 sign bit, 5 exponent bits, 10 mantissa bits}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -77,7 +81,9 @@ graph TD
    FP16 trades range for precision compared to FP32.
 
 2. **BF16 Range and Precision:**
-   $$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
+
+$$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -88,14 +94,18 @@ graph TD
    - Precision: ~2.4 decimal digits (less precise than FP16, but much larger range)
 
 3. **Dynamic Loss Scaling.**
-   $$L_{\text{scaled}} = S \cdot L$$
+
+$$L_{\text{scaled}} = S \cdot L$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **L** is the normal loss. **S** is the loss scale factor (e.g., 2¹⁵ = 32768). Multiplying: **L_scaled = S · L** amplifies the loss, which amplifies the gradients proportionally. The goal: small gradients that would underflow to 0 in FP16 become large enough to be representable after scaling.
 
    The gradients are scaled by the same factor during the backward pass.
-   $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
+
+$$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -103,7 +113,8 @@ graph TD
 
    The optimizer updates the weights using the unscaled gradients.
 
-   $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
+$$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -114,7 +125,9 @@ graph TD
    - If overflow detected: $S \leftarrow S / 2$, skip this update
 
 4. **Memory Savings:**
-   $$\text{Memory}_{\text{FP16}} \approx \frac{1}{2} \times \text{Memory}_{\text{FP32}}$$
+
+$$\text{Memory}_{\text{FP16}} \approx \frac{1}{2} \times \text{Memory}_{\text{FP32}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

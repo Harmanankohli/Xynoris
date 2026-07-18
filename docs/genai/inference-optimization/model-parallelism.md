@@ -31,6 +31,8 @@ graph TD
     C --> C1[Tensor Parallelism<br/>Shard within layer]
     C --> C2[Pipeline Parallelism<br/>Shard across layers]
     C --> C3[Sequence Parallelism<br/>Shard along seq dim]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Data Parallelism (DP)
@@ -79,6 +81,7 @@ model = FSDP(
 Shards individual weight matrices across GPUs. For a linear layer $Y = XW$, split $W$ column-wise:
 
 $$W = [W_1 | W_2], \quad Y = X[W_1 | W_2] = [XW_1 | XW_2]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -106,6 +109,8 @@ graph LR
     Proj1 --> AllReduce1
     MLP0 --> AllReduce2[AllReduce]
     MLP1 --> AllReduce2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Communication:** 2 AllReduce operations per transformer layer (after attention projection, after MLP). Requires high-bandwidth interconnect (NVLink: 600-900 GB/s on H100).
@@ -119,6 +124,7 @@ Assigns consecutive layers to different GPUs. GPU 0 gets layers 0-7, GPU 1 gets 
 **The bubble problem:** Naive PP has GPUs idle while waiting for the previous stage. Micro-batching reduces the bubble:
 
 $$\text{Pipeline efficiency} = \frac{m}{m + p - 1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $m$ is the number of micro-batches and $p$ is the number of pipeline stages. With $m=32$ and $p=4$: efficiency = $32/(32+3) = 91\%$.
@@ -134,7 +140,7 @@ Shards the sequence dimension for operations that TP can't parallelize — Layer
 
 - During TP compute: each GPU has a shard of the hidden dimension, full sequence
 - During LayerNorm/Dropout: AllGather to recover full hidden dim, then scatter along sequence
-- Net effect: reduces activation memory by $1/\text{TP\_degree}$ for non-TP operations
+- Net effect: reduces activation memory by $1/\text{TP degree}$ for non-TP operations
 
 ### Combined Parallelism: 3D Parallelism
 
@@ -164,18 +170,22 @@ graph TD
     subgraph "Node Group 2 (DP rank 1)"
         G4[Same model,<br/>different batch]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 **AllReduce communication volume:**
 
-$$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}| \cdot \text{bytes\_per\_param}$$
+$$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}| \cdot \text{bytes per param}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **ZeRO-3 memory per GPU (N GPUs):**
 
 $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}{N} + M_{\text{activation}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -184,18 +194,21 @@ $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}
 **Pipeline bubble fraction:**
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Tensor parallelism AllReduce per layer:**
 
 $$\text{Comm}_{\text{TP}} = 2 \cdot \frac{N-1}{N} \cdot 2BSD$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 for bidirectional.
 
 **Effective FLOPS with parallelism (simplified):**
 
-$$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num\_GPUs}}$$
+$$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num GPUs}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 MFU measures the effective utilization of hardware across parallelized training or inference.
@@ -284,10 +297,18 @@ for batch in dataloader:
 
 ## Common Follow-Up Questions
 
-1. **Can you combine TP, PP, and DP?** — Yes, this is standard "3D parallelism." TP within a node, PP across nodes, DP across node groups. The product of all degrees equals total GPU count.
-2. **What about expert parallelism for MoE models?** — MoE models add a fourth dimension: experts are sharded across GPUs (EP). Each token routes to 1-2 experts on specific GPUs via AllToAll communication. TP is typically reduced or eliminated for MoE layers. For the single-machine counterpart — paging experts from disk — see [MoE Offloading & Expert Streaming](moe-inference-offloading.md).
-3. **How does context parallelism work?** — For very long sequences (>128K tokens), the sequence dimension is split across GPUs. Each GPU processes a chunk of the sequence, and Ring Attention or similar protocols exchange KV blocks. This is orthogonal to TP/PP.
-4. **Why not always use ZeRO-3?** — Communication overhead. AllGather per layer adds latency. For inference (where you don't need gradients), simple model-parallel sharding or quantization is more efficient.
+1. **Can you combine TP, PP, and DP?**
+
+   Yes, this is standard "3D parallelism." TP within a node, PP across nodes, DP across node groups. The product of all degrees equals total GPU count.
+2. **What about expert parallelism for MoE models?**
+
+   MoE models add a fourth dimension: experts are sharded across GPUs (EP). Each token routes to 1-2 experts on specific GPUs via AllToAll communication. TP is typically reduced or eliminated for MoE layers. For the single-machine counterpart — paging experts from disk — see [MoE Offloading & Expert Streaming](moe-inference-offloading.md).
+3. **How does context parallelism work?**
+
+   For very long sequences (>128K tokens), the sequence dimension is split across GPUs. Each GPU processes a chunk of the sequence, and Ring Attention or similar protocols exchange KV blocks. This is orthogonal to TP/PP.
+4. **Why not always use ZeRO-3?**
+
+   Communication overhead. AllGather per layer adds latency. For inference (where you don't need gradients), simple model-parallel sharding or quantization is more efficient.
 
 ## Common Mistakes
 

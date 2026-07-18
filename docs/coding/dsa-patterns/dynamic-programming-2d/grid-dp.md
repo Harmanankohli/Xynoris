@@ -23,6 +23,8 @@ flowchart TD
     Loop --> Recur["dp[i][j] = dp[i-1][j] + dp[i][j-1]"]
     Recur --> Loop
     Loop --> Result["Return dp[m-1][n-1]"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Unique Paths (Medium)

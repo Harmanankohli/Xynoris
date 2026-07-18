@@ -104,6 +104,8 @@ graph TD
     F --> A
     G[Evaluation] -->|Regression detected| H[Curate targeted data]
     H --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Llama 3's approach**: Six rounds of iterative preference optimization. Each round:
@@ -189,6 +191,7 @@ The model's weights are updated to minimize loss on the new (post-training) data
 3. **Regularization**: Add a penalty for changing weights that are important for pre-training. Elastic Weight Consolidation (EWC) identifies important weights and penalizes changes to them:
 
 $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{post-training}} + \lambda \sum_i F_i (\theta_i - \theta_i^{\text{pre}})^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $F_i$ is the Fisher information (importance) of weight $i$.

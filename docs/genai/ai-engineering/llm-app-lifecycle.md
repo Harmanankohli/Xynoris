@@ -81,6 +81,8 @@ graph LR
     D --> E[5. Monitoring]
     E --> F[6. Iteration]
     F --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Phase 1 — Discovery & Prototyping:**

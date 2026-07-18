@@ -20,6 +20,8 @@ flowchart LR
     Quant --> Efficient["Efficient Deployment"]
     Prune --> Efficient
     Distill --> Efficient
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -50,6 +52,8 @@ graph LR
     C -->|"Transfer knowledge<br/>to smaller student"| C1[Compact Model]
     D -->|"Reduce precision<br/>FP32 → INT8/INT4"| D1[Quantized Model]
     E -->|"Operator fusion,<br/>graph optimization"| E1[Optimized Runtime]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Order matters:** Prune first (reduce structure), then distill (transfer knowledge to a smaller model), then quantize (reduce precision). Quantizing before pruning is suboptimal because quantization error compounds with pruning error.
@@ -79,6 +83,8 @@ graph TD
     D --> D1["256KB-64MB RAM<br/>Real-time constraints<br/>INT8/binary"]
     E --> E1["Safety-critical<br/>Deterministic latency<br/>INT8/FP16"]
     F --> F1["Batch serving<br/>High throughput<br/>FP8/INT8"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Combining Compression with Serving

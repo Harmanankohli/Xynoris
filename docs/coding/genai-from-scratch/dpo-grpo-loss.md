@@ -35,6 +35,8 @@ flowchart TD
     Group --> GRPO_Loss["GRPO Loss<br>Group Normalized"]
     DPO_Loss --> Update["Policy Update"]
     GRPO_Loss --> Update
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Intuition
@@ -50,11 +52,13 @@ GRPO takes a different angle: instead of a learned value function (critic), samp
 For a Bradley-Terry preference model, the optimal reward is:
 
 $$r^*(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 DPO plugs this into the preference likelihood and optimizes the policy directly:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected response.
@@ -67,6 +71,7 @@ where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected respons
 GRPO samples $G$ responses per prompt, scores each with a reward, and computes advantages by normalizing within the group:
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, ..., r_G\})}{\text{std}(\{r_1, ..., r_G\})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Then applies a clipped policy gradient (like PPO but with group-normalized advantages).
@@ -523,6 +528,7 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
     The DPO loss is binary cross-entropy on the implicit reward margin. The key quantity is:
 
     $$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
+
     <!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
 
     This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
@@ -578,6 +584,7 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
     GRPO's key innovation: no critic network. Instead of learning a value function $V(x)$, sample $G$ responses per prompt and normalize:
 
     $$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
+
     <!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
 
     This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
@@ -609,6 +616,7 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
     Identical to PPO's clipped surrogate:
 
     $$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
+
     <!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
 
     where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.

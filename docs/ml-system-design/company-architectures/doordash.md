@@ -37,6 +37,8 @@ graph TD
     B --> G[ETA Prediction]
     B --> H[Dasher Assignment]
     B --> I[Fraud Detection]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -55,6 +57,8 @@ graph TD
     D --> E[Pickup]
     E --> F[Drive to Customer]
     F --> G[Deliver]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each leg has different prediction challenges:
@@ -118,6 +122,8 @@ graph LR
     D[Item Popularity] --> B
     E[Item Margins] --> B
     B --> F[Ranked Menu]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Learning-to-Rank
@@ -160,6 +166,8 @@ graph TD
     F -->|Low| G[Approve]
     F -->|Medium| H[Flag for Review]
     F -->|High| I[Block]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Engineering for Fraud
@@ -196,6 +204,8 @@ graph TD
     C["Order 3: Restaurant A"] --> D
     D --> E[Optimal Batch]
     E --> F[Dasher Assignment]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Batching Algorithm
@@ -232,6 +242,8 @@ graph LR
     B --> C[Restaurant 2]
     C --> D[Customer 1]
     D --> E[Customer 2]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This is a variant of the **Traveling Salesman Problem** solved with heuristics (nearest neighbor + 2-opt improvement).
@@ -261,6 +273,8 @@ graph TD
     D --> G[Order Volume Forecast]
     G --> H[Dasher Supply Planning]
     G --> I[Merchant Notifications]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Architecture

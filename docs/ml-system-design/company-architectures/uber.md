@@ -34,6 +34,8 @@ graph TD
     B --> G[Matching]
     B --> H[ETA]
     B --> I[Routing]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -63,6 +65,8 @@ graph LR
     F --> H[Monitoring]
     G --> H
     H --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Why Michelangelo Matters
@@ -91,6 +95,8 @@ graph TD
     F --> G{Rider Decision}
     G -->|Accept| H[Trip Requested]
     G -->|Decline| I[Demand Signal Adjusted]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The pricing model considers:
@@ -147,6 +153,8 @@ graph TD
     D --> E[Pickup ETA Head]
     D --> F[Trip ETA Head]
     D --> G[Delivery ETA Head]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Categories
@@ -221,6 +229,8 @@ graph LR
     C --> D[Online Serving]
     C --> E[Offline Training]
     F[Batch Jobs] --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Streaming Infrastructure
@@ -259,6 +269,8 @@ graph TD
     I --> J{Drift Detected?}
     J -->|Yes| B
     J -->|No| I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Types in Production

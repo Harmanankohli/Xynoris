@@ -31,6 +31,8 @@ flowchart TD
     Process --> Done{"All Processed?"}
     Done -->|No| Process
     Done -->|Yes| Order["Return Topological Order"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Kahn's Algorithm (BFS)

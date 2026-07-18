@@ -20,27 +20,45 @@ Google's behavioral interview evaluates **Googleyness** — a combination of int
 ## Core Attributes
 
 ```mermaid
-mindmap
-  root(("Google Attributes"))
-    Googleyness
-      Humility
-      Collaboration
-      Ethics
-    Cognitive Ability
-      Problem solving
-      Structure
-      Novelty
-    Leadership
-      Emergent
-      Influence
-      Initiative
-    Role Knowledge
-      ML depth
-      Systems
-      Impact
-    Bias to Action
-      Speed
-      Decisions
+flowchart LR
+    ROOT["Google Attributes"]
+
+    subgraph SG0["Googleyness"]
+        N0_0["Humility"]
+        N0_1["Collaboration"]
+        N0_2["Ethics"]
+    end
+
+    subgraph SG1["Cognitive Ability"]
+        N1_0["Problem solving"]
+        N1_1["Structure"]
+        N1_2["Novelty"]
+    end
+
+    subgraph SG2["Leadership"]
+        N2_0["Emergent"]
+        N2_1["Influence"]
+        N2_2["Initiative"]
+    end
+
+    subgraph SG3["Role Knowledge"]
+        N3_0["ML depth"]
+        N3_1["Systems"]
+        N3_2["Impact"]
+    end
+
+    subgraph SG4["Bias to Action"]
+        N4_0["Speed"]
+        N4_1["Decisions"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Google Looks For

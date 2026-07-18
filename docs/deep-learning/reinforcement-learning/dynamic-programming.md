@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-When you know the environment dynamics (transition probabilities and reward function), you can solve the MDP exactly using dynamic programming. Policy iteration alternates between evaluating the current policy and improving it greedily; value iteration fuses both into a single Bellman optimality sweep. Both converge to the optimal policy in finite time. The Bellman equations are the recursive backbone that makes this possible — they decompose value into immediate reward plus discounted future value. DP gives you the theoretical foundation for every RL algorithm that follows, even though most real-world settings require model-free methods.
+**Dynamic programming for RL** covers the case where you already have a perfect map of the environment — you know exactly what happens after every action in every situation. When you have that map, you don't need to explore: you can plan on paper. The approach: work backwards from the goal, computing the best strategy for each situation based on what you already know about situations further ahead. The key insight is that the value of being in a situation equals the immediate reward plus the value of wherever you end up next — so you can build up optimal values starting from the end and working backwards. In practice, most real environments are too complex to have a perfect map, so you need trial-and-error methods (like Q-learning), but this theoretical approach is the foundation everything else builds on.
 
 ## Intuition
 
@@ -31,6 +31,8 @@ graph TD
         H -->|No| G
         H -->|Yes| I[Derive optimal policy]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key insight: DP exploits the recursive structure of the Bellman equations. Each state's value is defined in terms of the values of successor states. This creates a fixed-point problem that you can solve by iteratively bootstrapping.
@@ -42,6 +44,7 @@ The key insight: DP exploits the recursive structure of the Bellman equations. E
 Policy evaluation computes $V^{\pi}$ for a given policy $\pi$. You iteratively apply the Bellman expectation equation until convergence:
 
 $$V^{\pi}_{k+1}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}_k(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is a Bellman backup — replace the current estimate of state $s$ with the expected value computed from its successors. The subscript $k$ tracks iteration, not time. Under standard conditions ($\gamma < 1$ or episodic tasks), this converges to $V^{\pi}$.
@@ -64,6 +67,7 @@ This is a Bellman backup — replace the current estimate of state $s$ with the 
 Once you have $V^{\pi}$, you can improve the policy by acting greedily with respect to it:
 
 $$\pi'(s) = \arg\max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The **policy improvement theorem** guarantees that the new policy $\pi'$ is at least as good as $\pi$: $V^{\pi'}(s) \ge V^{\pi}(s)$ for all $s$.
@@ -97,6 +101,7 @@ Converges in **finite iterations** (for finite MDPs) because each step strictly 
 Value iteration combines evaluation and improvement into a single operation by applying the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V_k(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is a contraction mapping — it converges to $V^*$ regardless of the starting $V_0$. Once converged, extract the optimal policy greedily.
@@ -124,7 +129,8 @@ The **Bellman operator** $T$ defined as $(TV)(s) = \max_a \sum_{s'} P(s' \mid s,
 
 1. **Bellman Expectation Equation (Policy Evaluation):**
 
-   $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
+$$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
    This expresses $V^{\pi}(s)$ as the expected immediate reward plus discounted expected future value when following $\pi$. It's a linear system in $V^{\pi}$ — solving it (or iterating) gives the value of the current policy.
@@ -133,7 +139,8 @@ The **Bellman operator** $T$ defined as $(TV)(s) = \max_a \sum_{s'} P(s' \mid s,
 
 2. **Bellman Optimality Equation (Value Iteration):**
 
-   $$V^*(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^*(s')\right]$$
+$$V^*(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^*(s')\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The $\max$ operator replaces the expectation over $\pi$, making the equation nonlinear. This is the core of value iteration and the basis for the contraction mapping proof.

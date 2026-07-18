@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Sim-to-real transfer bridges the gap between training RL policies in simulation and deploying them on physical robots. The core problem — the **reality gap** — is that simulations are always imperfect: friction, mass, latency, sensor noise, and actuator dynamics never match reality exactly. Domain randomization (DR) is the most successful approach: train the policy across a wide distribution of simulation parameters so it learns to be robust to variation. System identification models the real system as closely as possible in simulation. The combination of randomized training dynamics, randomized observation noise, and careful calibration enables zero-shot transfer of complex locomotion and manipulation policies.
+**Sim-to-real transfer** is the challenge of training a robot AI in a computer simulation and then deploying it on a real physical robot. The problem: simulations are never perfectly accurate — real-world surfaces have friction, real motors have delays, real sensors have noise that the simulation didn't model. A policy trained in a "perfect" simulation often fails immediately on real hardware. The most effective fix is **domain randomization**: during training, randomly vary every simulation parameter — floor friction, motor strength, sensor noise, object weight — so the policy sees many different "versions" of reality. When it encounters the actual real world, it treats that as just another variation it's seen before. This is how companies like OpenAI trained robot hands to solve Rubik's Cubes.
 
 ## Intuition
 
@@ -29,6 +29,8 @@ graph TD
         G -->|"Failure cases"| D
         G -->|"Model mismatch"| B
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -52,6 +54,7 @@ Formally, if the simulator defines MDP $\mathcal{M}_{\text{sim}}$ and the real w
 Domain randomization (DR) trains a policy over a distribution of simulation parameters rather than a single fixed setting. The policy learns to perform well across a wide range of dynamics, making it robust to the specific dynamics of the real world:
 
 $$\pi^* = \arg\max_\pi \mathbb{E}_{\xi \sim \Xi} \left[ \mathbb{E}_{\mathcal{M}_{\text{sim}}(\xi)}[R(\pi)] \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\Xi$ is a distribution over simulation parameters $\xi$ (mass, friction, actuator strength, sensor noise, etc.).
@@ -80,6 +83,7 @@ Common randomized parameters in robotics:
 System identification (SysID) complements DR by making the simulator match the real world as closely as possible. This is typically done by running calibration trajectories on the real robot and optimizing simulation parameters to match observed behavior:
 
 $$\xi^* = \arg\min_\xi \sum_{t} \| \text{state}_{\text{real}}(t) - \text{state}_{\text{sim}(\xi)}(t) \|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where the robot executes a predefined trajectory (e.g., joint excitation) and the simulation parameters are adjusted to minimize the tracking error.
@@ -87,6 +91,7 @@ where the robot executes a predefined trajectory (e.g., joint excitation) and th
 **Online SysID** goes further by estimating parameters during deployment:
 
 $$\xi_t = \arg\min_\xi \| \text{obs}_t - \text{pred}_{\text{sim}(\xi)}(\text{obs}_{t-1}, a_{t-1}) \|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This enables the policy to adapt to changing dynamics (e.g., battery drain reducing motor torque).
@@ -103,6 +108,7 @@ This enables the policy to adapt to changing dynamics (e.g., battery drain reduc
 **Uniform randomization** samples each parameter independently from a uniform range:
 
 $$\xi_i \sim U[a_i, b_i]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Randomization schedule**: start with narrow ranges and expand as training progresses. This avoids overwhelming the policy early while building robustness later.

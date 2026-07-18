@@ -19,11 +19,13 @@ flowchart LR
     Bias <--> Tradeoff["Tradeoff"]
     Variance <--> Tradeoff
     Tradeoff --> Sweet["Sweet Spot<br/>Min Total Error"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
 
-Every model's error decomposes into bias (systematic error from wrong assumptions), variance (sensitivity to training data noise), and irreducible noise. Reducing bias typically increases variance and vice versa — the art of ML is finding the sweet spot that minimizes total error.
+Every ML model makes mistakes for three reasons: **Bias** — the model is too simple and systematically wrong (like always predicting the wrong thing in the same direction). **Variance** — the model is too sensitive to the specific training data and would give different answers if you retrained it on slightly different data. **Irreducible noise** — some randomness in the real world that no model can predict. Making a model more complex fixes bias but usually worsens variance, and vice versa. The goal is to find the complexity level where total error is minimized.
 
 ## Intuition
 
@@ -38,6 +40,7 @@ In ML terms: a linear model fit to a quadratic relationship has high bias — it
 For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
 
 $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This holds for squared error loss. The three components are:
@@ -81,6 +84,7 @@ More training data reduces variance because averaging over more samples stabiliz
 **Bias-Variance Decomposition (for squared loss)**:
 
 $$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -96,6 +100,7 @@ Where:
 **Bias of an estimator**:
 
 $$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -209,10 +214,18 @@ for degree in [1, 3, 5, 15]:
 
 ## Common Follow-Up Questions
 
-1. **How does regularization relate to the bias-variance tradeoff?** — Regularization intentionally adds a small amount of bias in exchange for a large reduction in variance, often improving generalization.
-2. **Does k-NN have high bias or high variance?** — Small k (e.g., k=1) gives high variance (noisy decision boundary). Large k (e.g., k=n) gives high bias (predicts the majority class everywhere). The optimal k balances both.
-3. **Why does ensemble averaging help?** — Averaging multiple models trained on different data subsets reduces variance without affecting bias (for unbiased base learners).
-4. **Is the tradeoff always a strict tradeoff?** — Not always. Better features, more data, or a better model family can reduce both bias and variance simultaneously.
+1. **How does regularization relate to the bias-variance tradeoff?**
+
+   Regularization intentionally adds a small amount of bias in exchange for a large reduction in variance, often improving generalization.
+2. **Does k-NN have high bias or high variance?**
+
+   Small k (e.g., k=1) gives high variance (noisy decision boundary). Large k (e.g., k=n) gives high bias (predicts the majority class everywhere). The optimal k balances both.
+3. **Why does ensemble averaging help?**
+
+   Averaging multiple models trained on different data subsets reduces variance without affecting bias (for unbiased base learners).
+4. **Is the tradeoff always a strict tradeoff?**
+
+   Not always. Better features, more data, or a better model family can reduce both bias and variance simultaneously.
 
 ## Common Mistakes & Misconceptions
 

@@ -67,6 +67,8 @@ flowchart TB
         K --> L[Label Corrections]
         L --> M[Model Retraining]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Aspect-Based Sentiment Analysis (ABSA)
@@ -157,6 +159,8 @@ flowchart LR
     D --> E[Root Cause Analysis<br/>top negative aspects, trending keywords]
     E --> F[Notification<br/>Slack, PagerDuty, email]
     C -->|No| G[Dashboard Update]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Crisis Detection Pipeline

@@ -20,21 +20,33 @@ last_reviewed: 2026-07
 ---
 
 ```mermaid
-mindmap
-  root(ML Theory Rapid-Fire)
-    Session A Breadth
-      Overfitting
-      Precision Recall
-      Bias-Variance
-      Cross-Validation
-    Session B Depth
-      Core Theory
-      Derivations
-      VC Dimension
-    Session C Applied
-      Judgment Calls
-      Error Analysis
-      Production Issues
+flowchart LR
+    ROOT["ML Theory Rapid-Fire"]
+
+    subgraph SG0["Session A Breadth"]
+        N0_0["Overfitting"]
+        N0_1["Precision Recall"]
+        N0_2["Bias-Variance"]
+        N0_3["Cross-Validation"]
+    end
+
+    subgraph SG1["Session B Depth"]
+        N1_0["Core Theory"]
+        N1_1["Derivations"]
+        N1_2["VC Dimension"]
+    end
+
+    subgraph SG2["Session C Applied"]
+        N2_0["Judgment Calls"]
+        N2_1["Error Analysis"]
+        N2_2["Production Issues"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Format Description

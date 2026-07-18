@@ -27,7 +27,9 @@ last_reviewed: 2026-07
         Safety --> SD[System Design<br/>Week 3]
         Code --> TH[Take-Home Prep<br/>Week 4]
         SD --> VA[Values Alignment<br/>Week 4]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

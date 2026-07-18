@@ -71,6 +71,8 @@ flowchart TD
 
     style J fill:#f9f,stroke:#333
     style K fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -183,6 +185,8 @@ flowchart LR
     E --> G[Cosine Similarity]
     F --> G
     G --> H[Match Score]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Model Architecture
@@ -215,6 +219,8 @@ flowchart LR
     D --> E[Top 50]
     E --> F[Business Rules]
     F --> G[Top 10]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Features for Ranking

@@ -42,6 +42,7 @@ The representation choice matters for performance. NeRF looks better at the cost
 NeRF [Mildenhall et al., 2020] represents a scene as a neural network F_Θ that maps a 3D position x ∈ ℝ^3 and viewing direction d ∈ 𝕊^2 to density σ ∈ ℝ^+ and RGB color c ∈ [0, 1]^3:
 
 $$F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\sigma, \mathbf{c})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: at every point in space, and from every direction you look, the network predicts how much matter is there (density) and what color it appears from that direction. The density depends only on position; the color depends on both position and viewing direction (to capture effects like specular highlights).
@@ -49,6 +50,7 @@ Read this as: at every point in space, and from every direction you look, the ne
 To render a pixel for a camera ray r(t) = o + td, NeRF approximates the volume rendering integral:
 
 $$C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \cdot \sigma(\mathbf{r}(t)) \cdot \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where the transmittance T(t) = exp(-∫ σ ds) is the fraction of light that reaches the camera without being blocked. The integral accumulates color and opacity along the ray, weighted by how much light survives to each point.
@@ -93,6 +95,7 @@ The trade-off: 3DGS has higher memory (millions of Gaussians at ~50 bytes each) 
 **Score Distillation Sampling (SDS)** [Poole et al., 2023, DreamFusion]: optimize a 3D representation (typically NeRF or a 3D feature grid) to match a text prompt. At each step, render the 3D scene from a random viewpoint, add noise, denoise with a pre-trained text-to-image diffusion model, and backpropagate the difference into the 3D representation:
 
 $$\nabla_\Theta \mathcal{L}_{\text{SDS}} = \mathbb{E}_{t, \epsilon} \left[ w(t) \cdot (\hat{\epsilon}_\phi(x_t; y, t) - \epsilon) \cdot \frac{\partial x}{\partial \Theta} \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where x is the rendered image, Θ are the 3D parameters, ε̂_φ is the denoising U-Net, and y is the text prompt. The term (ε̂ - ε) is the "score" signal that pushes the rendered image toward the text-conditioned distribution.
@@ -140,6 +143,8 @@ graph TD
         NERF --> ROB[Robotics]
         GS --> WM[World Models]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Interview Angle

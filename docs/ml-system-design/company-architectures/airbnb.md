@@ -35,6 +35,8 @@ graph LR
     B --> G[Pricing]
     B --> H[Trust Score]
     B --> I[Experience Quality]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -63,6 +65,8 @@ graph TD
     D --> E[Top Candidates - 100s]
     E --> F[Heavy Ranker]
     F --> G[Final Ranking - Top 40]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Learning-to-Rank Approach
@@ -103,6 +107,8 @@ graph TD
     E --> F[Host Accepts?]
     F -->|Yes| G[Updated Listing Price]
     F -->|No| H[Host Sets Own Price]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Dynamic Pricing Inputs
@@ -150,6 +156,8 @@ graph LR
     D -->|Low Risk| E[Auto-Approve]
     D -->|Medium Risk| F[Manual Review]
     D -->|High Risk| G[Block + Alert]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Identity Verification
@@ -196,6 +204,8 @@ graph TD
     H --> C
     I[Redspot] --> J[A/B Testing]
     F --> J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Feature Store (Zipline)
@@ -261,6 +271,8 @@ graph LR
     C --> D[Filter by Availability]
     D --> E[Rank by Relevance]
     E --> F[Similar Listings]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Experience Recommendations

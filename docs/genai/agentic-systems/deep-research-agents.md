@@ -62,6 +62,8 @@ graph TD
         NOTES --> SYNTH["Synthesizer<br/>- Organize by topic<br/>- Resolve contradictions<br/>- Generate citations<br/>- Write report"]
         SYNTH --> REPORT["Final Report<br/>with inline citations"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Planner**: Decomposes the research question into a set of sub-questions and search queries. Maintains a knowledge-gap map — what's been found, what's still missing, what needs verification. After each search-read cycle, updates the gap map and decides whether to search again (refine query), read more deeply on a found source, or proceed to synthesis.

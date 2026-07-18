@@ -85,6 +85,8 @@ graph LR
     CLIP --> NOISE[Add Gaussian Noise<br/>σ = C/ε]
     NOISE --> AVG[Aggregate Noised Gradients]
     AVG --> UPDATE[Update Model Weights]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Step | Purpose |
@@ -124,6 +126,8 @@ graph TB
     D2 -->|gradients| SERVER
     D3 -->|gradients| SERVER
     DN -->|gradients| SERVER
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Aspect | Description |
@@ -186,6 +190,8 @@ graph LR
     CLASSIFY --> REDACT[Redact/Anonymize]
     REDACT --> VERIFY[Verify Removal]
     VERIFY --> OUTPUT[Clean Text]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -211,6 +217,8 @@ graph TB
     ANALYZE --> MITIGATE[Mitigate<br/>reweight, adversarial]
     MITIGATE --> REASSESS[Reassess<br/>verify improvement]
     REASSESS --> DOCUMENT[Document<br/>compliance report]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Compliance Documentation
@@ -296,10 +304,18 @@ Privacy and compliance come up when discussing **responsible AI**, **production 
 
 ## Common Follow-Up Questions
 
-1. **How do you handle model unlearning?** — Best approach: design systems so PII is never in training data. Use aggregated, anonymized features. If needed, retrain without the user's data.
-2. **What is a practical privacy budget?** — ε = 1-8 is typical. ε = 1 provides strong privacy but significant accuracy loss. ε = 8 is a practical starting point.
-3. **How do you audit a model for bias?** — Measure demographic parity, equalized odds, and calibration across protected attributes. Use a balanced test set and document findings in a model card.
-4. **How does the EU AI Act affect ML teams?** — High-risk systems (credit, hiring, medical) need formal risk assessment, human oversight, logging, and conformity assessment before deployment.
+1. **How do you handle model unlearning?**
+
+   Best approach: design systems so PII is never in training data. Use aggregated, anonymized features. If needed, retrain without the user's data.
+2. **What is a practical privacy budget?**
+
+   ε = 1-8 is typical. ε = 1 provides strong privacy but significant accuracy loss. ε = 8 is a practical starting point.
+3. **How do you audit a model for bias?**
+
+   Measure demographic parity, equalized odds, and calibration across protected attributes. Use a balanced test set and document findings in a model card.
+4. **How does the EU AI Act affect ML teams?**
+
+   High-risk systems (credit, hiring, medical) need formal risk assessment, human oversight, logging, and conformity assessment before deployment.
 
 ## Knowledge Check
 

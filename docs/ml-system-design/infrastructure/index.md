@@ -20,24 +20,39 @@ ML infrastructure is the foundation that enables models to move from notebooks t
 The key insight: **most production ML failures are infrastructure failures, not model failures.** A mediocre model with great infrastructure outperforms a great model with poor infrastructure.
 
 ```mermaid
-mindmap
-  ((ML Infrastructure))
-    Data and Features
-      Feature Platforms
-      Data Quality
-      Online-Offline Consistency
-      Embedding Infrastructure
-    Training and Models
-      Training Pipelines
-      GPU Infrastructure
-      Model Management
-    Serving and Production
-      Real-Time ML
-      Edge and On-Device
-    Governance and Platform
-      Experiment Platforms
-      Privacy and Compliance
-      ML Platform Design
+flowchart LR
+    ROOT["ML Infrastructure"]
+
+    subgraph SG0["Data and Features"]
+        N0_0["Feature Platforms"]
+        N0_1["Data Quality"]
+        N0_2["Online-Offline Consistency"]
+        N0_3["Embedding Infrastructure"]
+    end
+
+    subgraph SG1["Training and Models"]
+        N1_0["Training Pipelines"]
+        N1_1["GPU Infrastructure"]
+        N1_2["Model Management"]
+    end
+
+    subgraph SG2["Serving and Production"]
+        N2_0["Real-Time ML"]
+        N2_1["Edge and On-Device"]
+    end
+
+    subgraph SG3["Governance and Platform"]
+        N3_0["Experiment Platforms"]
+        N3_1["Privacy and Compliance"]
+        N3_2["ML Platform Design"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```mermaid
@@ -76,6 +91,8 @@ graph TB
     EI --> RT
     EDGE --> RT
     PC --> MLP
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

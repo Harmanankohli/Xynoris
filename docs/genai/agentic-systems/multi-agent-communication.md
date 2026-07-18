@@ -46,6 +46,8 @@ flowchart TB
         L3["Layer 3: Schema<br/>Structured task definitions"]
         L4["Layer 4: Discovery<br/>Agent Cards, registries"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -420,15 +422,25 @@ A: Authentication (each agent must verify the sender's identity), authorization 
 
 ## Common Follow-Up Questions
 
-1. **What happens if an agent sends a malformed message?** — Schema validation at the transport layer rejects it. Return a structured error with enough detail for the sender to fix the issue (schema violation, missing field, wrong type).
+1. **What happens if an agent sends a malformed message?**
 
-2. **How do you handle broadcast storms in large agent swarms?** — Implement topic-based filtering, rate limiting per agent, and TTL on messages. Use pub/sub with selective subscriptions rather than full broadcast. Monitor message volume per agent and throttle aggressive senders.
+   Schema validation at the transport layer rejects it. Return a structured error with enough detail for the sender to fix the issue (schema violation, missing field, wrong type).
 
-3. **What is the difference between A2A and MCP?** — MCP connects agents to tools (standardized tool access). A2A connects agents to agents (task delegation, discovery, coordination). They're complementary: an agent might use MCP to call a database tool, then use A2A to delegate analysis to another agent.
+2. **How do you handle broadcast storms in large agent swarms?**
 
-4. **When should you use structured messages vs. free text?** — Use structured messages (JSON schema) for task delegation, results, and errors — they're machine-parseable, validatable, and versionable. Use free text for brainstorming, debate, and creative tasks where structure would constrain the response.
+   Implement topic-based filtering, rate limiting per agent, and TTL on messages. Use pub/sub with selective subscriptions rather than full broadcast. Monitor message volume per agent and throttle aggressive senders.
 
-5. **How do you version communication protocols?** — Include a version field in every message. Support backward-compatible schema evolution (add optional fields, don't remove required ones). Run integration tests between agent versions before deploying protocol changes.
+3. **What is the difference between A2A and MCP?**
+
+   MCP connects agents to tools (standardized tool access). A2A connects agents to agents (task delegation, discovery, coordination). They're complementary: an agent might use MCP to call a database tool, then use A2A to delegate analysis to another agent.
+
+4. **When should you use structured messages vs. free text?**
+
+   Use structured messages (JSON schema) for task delegation, results, and errors — they're machine-parseable, validatable, and versionable. Use free text for brainstorming, debate, and creative tasks where structure would constrain the response.
+
+5. **How do you version communication protocols?**
+
+   Include a version field in every message. Support backward-compatible schema evolution (add optional fields, don't remove required ones). Run integration tests between agent versions before deploying protocol changes.
 
 ---
 

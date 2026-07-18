@@ -28,6 +28,8 @@ flowchart TD
     PassB --> PassC["Separate Lists"]
     Pass2 --> Return["Return New Head"]
     PassC --> Return
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 7. Copy List with Random Pointer (Medium)

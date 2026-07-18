@@ -40,26 +40,41 @@ Each guide follows the same structure:
     Some companies (Cursor, Sierra) now allow or encourage AI tooling during interviews. These guides cover how to prepare for that format — practicing with coding agents is a different skill from LeetCode.
 
 ```mermaid
-mindmap
-  root(Company Guides)
-    Big Tech ML
-      Google
-      Meta
-      Amazon
-      Apple
-      Microsoft
-    Frontier Labs
-      OpenAI
-      Anthropic
-      DeepMind
-    GenAI Products
-      Perplexity
-      Cursor
-      Scale AI
-    Infrastructure
-      Databricks
-      Hugging Face
-      Cohere
+flowchart LR
+    ROOT["Company Guides"]
+
+    subgraph SG0["Big Tech ML"]
+        N0_0["Google"]
+        N0_1["Meta"]
+        N0_2["Amazon"]
+        N0_3["Apple"]
+        N0_4["Microsoft"]
+    end
+
+    subgraph SG1["Frontier Labs"]
+        N1_0["OpenAI"]
+        N1_1["Anthropic"]
+        N1_2["DeepMind"]
+    end
+
+    subgraph SG2["GenAI Products"]
+        N2_0["Perplexity"]
+        N2_1["Cursor"]
+        N2_2["Scale AI"]
+    end
+
+    subgraph SG3["Infrastructure"]
+        N3_0["Databricks"]
+        N3_1["Hugging Face"]
+        N3_2["Cohere"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Company Guides

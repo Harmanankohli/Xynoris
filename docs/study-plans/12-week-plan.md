@@ -25,6 +25,8 @@ graph TD
     DL --> SD
     SD --> Final[Coding & Mock<br/>Weeks 11-12]
     NLP --> Final
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Week-by-Week"

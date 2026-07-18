@@ -19,24 +19,39 @@ Memorizing 150 solutions is futile. Recognizing the **underlying pattern** behin
 **18 pattern categories · 150 curated problems · reusable code templates · ML connections**
 
 ```mermaid
-mindmap
-  root(DSA Patterns)
-    Fundamentals
-      Arrays & Hashing
-      Two Pointers
-      Sliding Window
-    Core
-      Binary Search
-      Trees
-      Graphs
-    Advanced
-      Dynamic Programming
-      Backtracking
-      Greedy
-    Specialized
-      Intervals
-      Bit Manipulation
-      Math & Geometry
+flowchart LR
+    ROOT["DSA Patterns"]
+
+    subgraph SG0["Fundamentals"]
+        N0_0["Arrays & Hashing"]
+        N0_1["Two Pointers"]
+        N0_2["Sliding Window"]
+    end
+
+    subgraph SG1["Core"]
+        N1_0["Binary Search"]
+        N1_1["Trees"]
+        N1_2["Graphs"]
+    end
+
+    subgraph SG2["Advanced"]
+        N2_0["Dynamic Programming"]
+        N2_1["Backtracking"]
+        N2_2["Greedy"]
+    end
+
+    subgraph SG3["Specialized"]
+        N3_0["Intervals"]
+        N3_1["Bit Manipulation"]
+        N3_2["Math & Geometry"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Pattern Roadmap
@@ -88,6 +103,8 @@ graph TD
     AH --> BT
     AH --> TR2
     SW --> INT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Quick-Start Guide

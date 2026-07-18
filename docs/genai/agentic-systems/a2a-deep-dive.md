@@ -61,6 +61,8 @@ flowchart LR
 
     style CA fill:#e1f5fe
     style RA fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 2. Wire Protocol — JSON-RPC 2.0 over HTTP
@@ -171,6 +173,8 @@ flowchart TD
 
     style A fill:#e8f5e9
     style H fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **Well-known URL**: Simplest approach. Hit the agent's domain at `/.well-known/agent.json`. Works for known agent endpoints.
@@ -407,6 +411,8 @@ flowchart TD
     D --> D2[Chart Generator]
 
     style A fill:#e8eaf6
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Enterprises deploy agent registries where internal agents publish their Agent Cards. Client agents query the registry by capability, domain, or SLA requirements before delegating tasks.
@@ -452,6 +458,8 @@ flowchart LR
     style D fill:#fff3e0
     style E fill:#fff3e0
     style F fill:#fff3e0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Agents can delegate sub-tasks to other agents, creating chains. Each hop uses A2A, and the task ID propagates through the chain for traceability.
@@ -886,15 +894,25 @@ A: Agent Cards declare authentication schemes. For cross-org trust: (1) mTLS for
 
 ## Common Follow-Up Questions
 
-1. **Can an agent refuse a task?** — Yes. If the agent can't handle the request (wrong domain, overloaded, unauthorized), it returns a JSON-RPC error or transitions the task to `failed` with a descriptive status message.
+1. **Can an agent refuse a task?**
 
-2. **How does A2A handle multi-turn conversations?** — Via the `sessionId` field. Multiple tasks can share a session ID, allowing the agent to maintain conversation context. The `input-required` state enables back-and-forth within a single task.
+   Yes. If the agent can't handle the request (wrong domain, overloaded, unauthorized), it returns a JSON-RPC error or transitions the task to `failed` with a descriptive status message.
 
-3. **What about rate limiting and backpressure?** — Not defined by the protocol. Agents implement their own rate limiting and can reject requests with HTTP 429 or JSON-RPC errors. Agent Cards could include rate limit hints in metadata.
+2. **How does A2A handle multi-turn conversations?**
 
-4. **How are Agent Cards secured?** — Cards are public by design (discovery). But they should be served over HTTPS, and sensitive metadata (pricing, internal endpoints) should be omitted. Authentication details go in the `authentication` field, not in the card content.
+   Via the `sessionId` field. Multiple tasks can share a session ID, allowing the agent to maintain conversation context. The `input-required` state enables back-and-forth within a single task.
 
-5. **Can tasks have dependencies?** — Not natively. A client agent orchestrates dependencies by creating multiple tasks and managing their ordering. The orchestration logic lives in the client, not in the protocol.
+3. **What about rate limiting and backpressure?**
+
+   Not defined by the protocol. Agents implement their own rate limiting and can reject requests with HTTP 429 or JSON-RPC errors. Agent Cards could include rate limit hints in metadata.
+
+4. **How are Agent Cards secured?**
+
+   Cards are public by design (discovery). But they should be served over HTTPS, and sensitive metadata (pricing, internal endpoints) should be omitted. Authentication details go in the `authentication` field, not in the card content.
+
+5. **Can tasks have dependencies?**
+
+   Not natively. A client agent orchestrates dependencies by creating multiple tasks and managing their ordering. The orchestration logic lives in the client, not in the protocol.
 
 ---
 

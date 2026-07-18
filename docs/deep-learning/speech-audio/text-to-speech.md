@@ -27,6 +27,8 @@ flowchart LR
     VOCODER --> W[Waveform]
     SPK[Speaker Embedding] --> AC
     SPK --> VOCODER
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Deep Dives
@@ -39,6 +41,7 @@ Tacotron 2 separates the problem: first generate a Mel spectrogram from text, th
 A seq2seq model with location-sensitive attention predicts Mel frames from text:
 
 $$P(\text{Mel} \mid \text{text}) = \prod_{t=1}^{T} P(m_t \mid m_{<t}, \text{text})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: predict each Mel frame $m_t$ conditioned on all previous Mel frames and the text. The attention mechanism learns a soft alignment between text positions and audio timesteps.
@@ -47,6 +50,7 @@ Read this as: predict each Mel frame $m_t$ conditioned on all previous Mel frame
 A dilated convolutional autoregressive model predicts raw audio samples:
 
 $$P(x \mid \text{Mel}) = \prod_{n=1}^{N} P(x_n \mid x_{<n}, \text{Mel})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each audio sample is predicted conditioned on all previous samples and the Mel spectrogram. Dilated convolutions provide a large receptive field without excessive parameters.
@@ -70,6 +74,7 @@ VITS eliminates the two-stage pipeline by training a single end-to-end model. It
 The VAE objective combines reconstruction loss and KL divergence:
 
 $$\mathcal{L}_{\text{VAE}} = \underbrace{-\mathbb{E}_{q(z|x_{\text{mel}})}[\log p(x_{\text{mel}} \mid z)]}_{\text{reconstruction}} + \underbrace{\beta \cdot D_{\text{KL}}(q(z \mid x_{\text{mel}}) \parallel p(z \mid \text{text}))}_{\text{KL regularization}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 In plain terms: encode the Mel to a latent distribution, try to reconstruct the Mel from the latent (reconstruction loss), and penalize latents that diverge from what the text encoder predicts (KL loss). The $\beta$ term balances reconstruction quality vs. latent space structure.
@@ -83,6 +88,7 @@ In plain terms: encode the Mel to a latent distribution, try to reconstruct the 
 The adversarial loss comes from HiFi-GAN's discriminator:
 
 $$\mathcal{L}_{\text{adv}} = \mathbb{E}[\log D(x_{\text{real}})] + \mathbb{E}[\log(1 - D(\hat{x}))]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The generator tries to fool the discriminator, producing more realistic waveforms.
@@ -92,6 +98,7 @@ The generator tries to fool the discriminator, producing more realistic waveform
 **WaveNet** (2016) pioneered autoregressive waveform generation with dilated convolutions:
 
 $$P(x \mid c) = \prod_{n=1}^{N} P(x_n \mid x_{<n}, c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Conditioned on a Mel spectrogram $c$, each sample $x_n$ is a categorical distribution over 256 quantized values (mu-law companded).
@@ -107,6 +114,7 @@ Conditioned on a Mel spectrogram $c$, each sample $x_n$ is a categorical distrib
 Monotonic alignment is critical for TTS. The **Duration Predictor** estimates how many frames each input token occupies. Training uses MAS (Monotonic Alignment Search) to find the optimal monotonic alignment minimizing reconstruction error:
 
 $$d_i = \text{DurationPredictor}(h_i^{\text{text}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $d_i$ is the number of frames for text token $i$. During inference, expand each token's hidden state to $d_i$ frames, then upsample.

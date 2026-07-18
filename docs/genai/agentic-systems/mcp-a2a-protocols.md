@@ -52,6 +52,8 @@ flowchart LR
     MC <-->|JSON-RPC 2.0| S2
     MC <-->|JSON-RPC 2.0| S3
     MC <-->|JSON-RPC 2.0| S4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 MCP connects an agent to its tools via three primitives:
@@ -90,6 +92,8 @@ flowchart TD
     CC -->|HTTP + JSON-RPC| BC
     AC --> AA
     BC --> BA
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 A2A connects agents to agents. Each agent publishes an **Agent Card** at `/.well-known/agent.json` describing its capabilities and skills. Tasks flow through a lifecycle: `submitted → working → completed/failed/canceled`, with optional `input-required` pauses for human interaction.
@@ -191,18 +195,23 @@ async def main():
 ## Interview Angle
 
 **Q: What is MCP and why does it matter?**
+
 A: MCP is a standard protocol for connecting LLMs to external tools and data. Before MCP, every integration was custom. MCP gives tool providers a write-once, work-everywhere interface — the USB-C moment for AI tooling.
 
 **Q: How is MCP different from OpenAI function calling?**
+
 A: Function calling is a model-level feature (how the model invokes tools). MCP is a protocol-level standard (how tools are discovered, connected, and communicated with). MCP handles transport, schema discovery, and execution below the model layer.
 
 **Q: What problem does A2A solve that MCP doesn't?**
+
 A: MCP connects an agent to tools. A2A connects agents to agents. When independently deployed agents need to collaborate, you need a standard for discovery, task delegation, and status tracking. MCP is for tools; A2A is for peers.
 
 **Q: Can you use MCP and A2A together?**
+
 A: Yes. An agent can expose its capabilities via A2A (so other agents can delegate tasks to it) while internally using MCP to access its tools. A2A handles inter-agent communication; MCP handles agent-tool communication.
 
 **Q: Is MCP just for Anthropic models?**
+
 A: No. MCP is an open standard. Any LLM client can implement an MCP client. Claude Code, Cursor, and other tools already support it.
 
 ---

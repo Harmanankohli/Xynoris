@@ -676,7 +676,9 @@ We'd track CSAT and resolution rate. If CSAT drops, we'd investigate. We'd do A/
         M --> I
         K --> N[Conversation Summary]
         N --> O[Human Agent Queue]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **LLM Core:** fine-tuned Llama-3-70B (self-hosted for data security) with chain-of-thought reasoning. System prompt enforces empathy, factuality, and escalation rules. **Tool Use:** 5 tools — lookup_order, issue_refund (requires approval if >$100), update_shipping, search_knowledge, escalate_to_human. Each tool call has parameter validation, duplicate detection, and audit logging. **Memory:** conversation buffer (last 10 turns), customer memory (order history retrieved per session), knowledge memory (RAG-retrieved per query), action memory (per-session). **Guardrails — pre-action:** validate action type/params/duplicates/identity, log for audit. **Guardrails — post-response:** hallucination check (NLI-based), PII check, tone check, accuracy check. **Escalation:** generate summary → route to appropriate queue (billing/technical/complaints) → transfer full context.
 

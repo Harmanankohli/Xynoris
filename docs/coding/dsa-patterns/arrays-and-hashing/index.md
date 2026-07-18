@@ -29,6 +29,8 @@ flowchart TD
     Map --> Done["O(n) Time, O(n) Space"]
     Set --> Done
     Counter --> Done
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

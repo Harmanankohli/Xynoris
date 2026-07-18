@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Policy gradient methods directly optimize the policy parameters $\theta$ by gradient ascent on expected cumulative reward. The key insight — the **log-derivative trick** — converts an expectation over trajectories into a gradient that can be estimated from samples. Vanilla REINFORCE has high variance; baselines (subtracting a state-dependent value) reduce it without introducing bias. Actor-critic methods go further by using a learned value function as the baseline. PPO (Proximal Policy Optimization) clips the policy update to prevent destructively large steps, making it the workhorse of modern RL including RLHF for language models.
+Instead of building a scoring table for every (situation, action) pair, **policy gradient methods** directly adjust the decision-making policy: run it, see how much total reward you collected, and nudge the policy parameters to make the good actions more likely and the bad ones less likely. It's like tuning a recipe by taste — you don't need to analyze every ingredient in isolation, just keep adjusting until it improves. The tricky part is that these adjustments are noisy (one unlucky episode can look like the policy is worse than it is). **PPO (Proximal Policy Optimization)** is the most widely used fix: it limits how much you change the policy in any one update, preventing catastrophically large steps that crash training. PPO is what's used in RLHF — the technique that trains language models to follow human preferences.
 
 ## Intuition
 
@@ -26,6 +26,7 @@ The challenge: you can't just compute the gradient of "expected reward" because 
 We want to maximize the expected return under policy $\pi_\theta$:
 
 $$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^{T} \gamma^t R_t\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \ldots)$ is a trajectory.
@@ -33,6 +34,7 @@ where $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \ldots)$ is a trajectory.
 The **policy gradient theorem** gives us:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \, G_t\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $G_t = \sum_{k=t}^{T} \gamma^{k-t} R_k$ is the return from time $t$.
@@ -44,6 +46,7 @@ where $G_t = \sum_{k=t}^{T} \gamma^{k-t} R_k$ is the return from time $t$.
 The derivation relies on a calculus identity:
 
 $$\nabla_\theta \pi_\theta(a \mid s) = \pi_\theta(a \mid s) \nabla_\theta \log \pi_\theta(a \mid s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is just the chain rule: $\nabla \log f = \frac{\nabla f}{f}$, rearranged.
@@ -53,16 +56,19 @@ This is just the chain rule: $\nabla \log f = \frac{\nabla f}{f}$, rearranged.
 Starting from $\nabla_\theta J(\theta) = \nabla_\theta \mathbb{E}_{\pi_\theta}[G]$:
 
 $$\nabla_\theta J(\theta) = \nabla_\theta \sum_\tau P(\tau \mid \theta) G(\tau) = \sum_\tau \nabla_\theta P(\tau \mid \theta) G(\tau)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Applying the log-derivative trick converts the gradient of the probability into a form estimable from samples:
 
 $$= \sum_\tau P(\tau \mid \theta) \nabla_\theta \log P(\tau \mid \theta) G(\tau) = \mathbb{E}_{\tau \sim \pi_\theta}[\nabla_\theta \log P(\tau \mid \theta) G(\tau)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Since $P(\tau \mid \theta) = \prod_t P(s_{t+1} \mid s_t, a_t) \pi_\theta(a_t \mid s_t)$, the transition probabilities don't depend on $\theta$, so:
 
 $$\nabla_\theta \log P(\tau \mid \theta) = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -75,6 +81,8 @@ graph TD
     D --> E["Sample trajectories under π_θ"]
     E --> F["Estimate gradient: Σ ∇_θ log π(a_t|s_t) · G_t"]
     F --> G["Update: θ ← θ + α · ∇_θ J(θ)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### REINFORCE Algorithm
@@ -99,6 +107,7 @@ REINFORCE works but converges slowly because of high variance. The return $G_t$ 
 **Solution: subtract a baseline.** Instead of using $G_t$ directly, use $G_t - b(s_t)$ where $b(s_t)$ is any function that doesn't depend on the action. This reduces variance without introducing bias:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \, (G_t - b(s_t))\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Why no bias?** The extra term $\mathbb{E}[\nabla_\theta \log \pi_\theta(a_t \mid s_t) \, b(s_t)] = 0$ because $\sum_a \nabla_\theta \pi_\theta(a \mid s_t) \, b(s_t) = b(s_t) \nabla_\theta \sum_a \pi_\theta(a \mid s_t) = b(s_t) \nabla_\theta 1 = 0$.
@@ -106,6 +115,7 @@ $$\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t \nabla_\theta \log \pi_\theta
 The best baseline is $b(s_t) = V^{\pi}(s_t)$ — the state value function. This gives us the **advantage function**:
 
 $$A^{\pi}(s_t, a_t) = G_t - V^{\pi}(s_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The advantage measures "how much better was this action than average for this state?" Low variance because $V^{\pi}(s_t)$ is a good predictor of the expected return.
@@ -128,6 +138,8 @@ graph LR
     E --> F["Compute TD error: δ = r + γV_φ(s') - V_φ(s)"]
     F --> G["Update actor: θ += α · ∇_θ log π_θ(a|s) · δ"]
     F --> H["Update critic: φ += β · ∇_φ (r + γV_φ(s') - V_φ(s))²"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The **advantage estimate** using TD error: $\hat{A}_t \approx \delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$
@@ -139,6 +151,7 @@ This is biased (because $V_\phi$ is approximate) but has much lower variance tha
 GAE balances bias and variance by combining multi-step advantage estimates:
 
 $$\hat{A}_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ and $\lambda \in [0, 1]$.
@@ -156,6 +169,7 @@ PPO is the most widely used policy gradient algorithm. It solves the core instab
 **Clipped surrogate objective:**
 
 $$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta) \hat{A}_t, \; \text{clip}(r_t(\theta), 1 - \epsilon, 1 + \epsilon) \hat{A}_t\right)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where:
@@ -175,6 +189,8 @@ graph TD
         B1["r(θ) decreases below 1-ε"] --> B2["Clip prevents further decrease"]
         B2 --> B3["Policy degradation is bounded"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why clipping works**: When $\hat{A}_t > 0$ (the action was better than expected), the ratio $r_t(\theta)$ wants to increase (make this action more likely). The clip at $1 + \epsilon$ caps how much the policy can change. When $\hat{A}_t < 0$ (the action was worse than expected), the clip at $1 - \epsilon$ prevents the policy from moving too far away. This is an approximation to a trust region — keeping the new policy close to the old one.
@@ -182,6 +198,7 @@ graph TD
 **KL penalty variant**: An alternative to clipping adds a KL divergence penalty:
 
 $$L^{\text{KL}}(\theta) = \mathbb{E}_t\left[r_t(\theta) \hat{A}_t - \beta \, D_{\text{KL}}(\pi_{\theta_{\text{old}}} \| \pi_\theta)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 PPO uses clipping instead because it's simpler and doesn't require tuning $\beta$.

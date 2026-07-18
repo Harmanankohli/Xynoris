@@ -192,6 +192,8 @@ graph LR
     H -->|No| I[Allow merge]
     I --> J[Run full eval suite async]
     J --> K[Update baseline dashboard]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Gating rules:**
@@ -296,6 +298,8 @@ graph TB
         H --> J[PR Comment]
         H --> K[Alert if Regression]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---

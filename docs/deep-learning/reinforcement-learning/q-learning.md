@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Q-learning is the most widely used off-policy TD control algorithm. It learns the optimal action-value function $Q^*$ directly by bootstrapping from the maximum Q-value of the next state — regardless of the action actually taken. This off-policy character lets Q-learning discover optimal behavior while following any exploratory policy. The on-policy alternative, SARSA, learns the value of the policy being executed, which makes it more conservative in risky environments. Both are tabular methods that converge to $Q^*$ or $Q^\pi$ respectively under standard conditions, and both form the foundation for deep RL methods like DQN.
+**Q-learning** builds a table of scores: for every possible situation and every possible action, it tracks "how good is it to take this action here?" After each experience (took action A in situation S, got reward R, ended up in situation S'), the score for (S, A) gets updated to account for both the immediate reward and the best score reachable from the new situation. Over many episodes, these scores converge to the truly optimal values. **SARSA** is almost identical but more cautious — instead of always assuming you'll make the best move next, it accounts for the messy exploratory actions you'll actually take. Q-learning is the "optimist" (learns the ideal); SARSA is the "realist" (learns what you'll actually do). **Deep Q-Networks (DQN)** replace the table with a neural network, enabling Q-learning to work with complex inputs like raw game pixels.
 
 ## Intuition
 
@@ -28,6 +28,8 @@ graph LR
         F --> G
         G --> A
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -37,6 +39,7 @@ graph LR
 TD learning is the bridge between Monte Carlo methods (wait for the true return) and DP (bootstrapping from known dynamics). The TD update uses a sample-based bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The quantity $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the difference between the observed 1-step return and the current estimate.
@@ -60,6 +63,7 @@ The quantity $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** �
 Q-learning extends TD learning to action-values. The update uses the maximum Q-value in the next state:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The $\max$ over next actions means the target assumes optimal behavior in the next state, regardless of what the agent actually does. This is **off-policy** learning: the policy being learned (optimal) differs from the policy being followed (exploratory).
@@ -80,6 +84,7 @@ The $\max$ over next actions means the target assumes optimal behavior in the ne
 SARSA (State-Action-Reward-State-Action) replaces $\max_{a'}$ with the actual next action:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Here $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns $Q^\pi$ — the value of the policy being executed, including its exploration.
@@ -113,11 +118,13 @@ In practice: Q-learning is more sample-efficient asymptotically (it learns $Q^*$
 The TD($\lambda$) algorithm unifies TD(0) and Monte Carlo through a decay trace:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \delta_t E_t(s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s)$ is the **eligibility trace**. $\lambda=0$ recovers TD(0); $\lambda=1$ recovers Monte Carlo. Intermediate values blend the bias-variance trade-off.
 
 $$E_t(s) = \begin{cases} \gamma \lambda E_{t-1}(s) + 1 & \text{if } S_t = s \\ \gamma \lambda E_{t-1}(s) & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -268,6 +275,7 @@ for r in range(env.rows):
 Expected SARSA replaces the sampled next action with its expectation:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \sum_{a'} \pi(a' \mid S_{t+1}) Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This reduces variance compared to SARSA while keeping the on-policy character.

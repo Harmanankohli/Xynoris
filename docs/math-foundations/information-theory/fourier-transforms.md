@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The Fourier transform decomposes a signal into its constituent frequencies. For ML this means: convolutions become pointwise multiplications (saving computation), convolutions with large kernels become efficient via FFT, and frequency-domain analysis reveals periodic patterns invisible in the time domain. The Fourier transform family — continuous, discrete, short-time, cosine — each solves a different signal-processing need.
+The Fourier transform answers the question: "What mix of repeating patterns makes up this signal?" Imagine hearing a chord on a piano — the Fourier transform is like identifying which individual notes are being played and how loud each one is. For ML and signal processing, this is useful because: some patterns are much easier to see in "frequency space" than in the raw data, and certain heavy computations (like sliding a filter across an image) become far cheaper when done in frequency space. The FFT (Fast Fourier Transform) is the algorithm that does this decomposition quickly.
 
 ## Intuition
 
@@ -32,6 +32,8 @@ graph LR
     C --> D
     D --> B
     B --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -41,6 +43,7 @@ graph LR
 The CFT transforms a continuous-time signal $x(t)$ into its frequency representation $X(\omega)$:
 
 $$X(\omega) = \int_{-\infty}^{\infty} x(t) e^{-j\omega t} \, dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: for each frequency $\omega$, multiply the signal by a complex sinusoid $e^{-j\omega t}$ and integrate. If the signal has that frequency component, it aligns with the sinusoid and the integral is large.
@@ -48,6 +51,7 @@ Read this as: for each frequency $\omega$, multiply the signal by a complex sinu
 The inverse transform reconstructs the signal:
 
 $$x(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} X(\omega) e^{j\omega t} \, d\omega$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -68,6 +72,7 @@ $$x(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} X(\omega) e^{j\omega t} \, d\ome
 For discrete signals $x[n]$ of length $N$:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}, \quad k = 0, 1, \dots, N-1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each $X[k]$ is the amplitude of the frequency component at $\omega_k = 2\pi k / N$.
@@ -81,9 +86,11 @@ The DFT is $O(N^2)$ — compute $N$ outputs, each summing $N$ terms. The FFT exp
 **The trick:** Split the DFT into even-index and odd-index samples:
 
 $$X[k] = \sum_{m=0}^{N/2-1} x[2m] e^{-j\frac{2\pi}{N} 2mk} + \sum_{m=0}^{N/2-1} x[2m+1] e^{-j\frac{2\pi}{N} (2m+1)k}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$= \text{DFT}_{\text{even}}[k] + e^{-j\frac{2\pi}{N}k} \cdot \text{DFT}_{\text{odd}}[k]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorithm — one of the most important algorithms of the 20th century.
@@ -95,14 +102,17 @@ This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorit
 The Fourier transform turns convolution into multiplication:
 
 $$\mathcal{F}\{x * h\} = \mathcal{F}\{x\} \cdot \mathcal{F}\{h\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$x * h = \mathcal{F}^{-1}\{\mathcal{F}\{x\} \cdot \mathcal{F}\{h\}\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Why this matters for deep learning:** Convolutional layers compute cross-correlation (closely related to convolution) $O(K^2 \cdot H \cdot W)$ per layer. With FFT-based convolution, for large kernels:
 
 $$\text{Cost} = O(N \log N) \text{ instead of } O(K^2 N)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $N = H \cdot W$ and $K$ is kernel size. For $K \geq 7$ or so, FFT convolution wins.
@@ -114,6 +124,7 @@ where $N = H \cdot W$ and $K$ is kernel size. For $K \geq 7$ or so, FFT convolut
 Real signals change over time — music has verses and choruses. STFT windows the signal and applies FFT per window:
 
 $$\text{STFT}\{x(t)\}(\tau, \omega) = \int_{-\infty}^{\infty} x(t) w(t - \tau) e^{-j\omega t} \, dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $w(t)$ is a window function (Hamming, Hann, etc.) that isolates a short segment.
@@ -125,6 +136,7 @@ Output is a **spectrogram**: a 2D image with time on one axis, frequency on the 
 The DCT uses only cosine basis functions (no sines), which means it's real-valued:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \cos\left(\frac{\pi}{N} (n + 0.5) k\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly extended** at boundaries, which reduces spectral leakage. This is why JPEG uses DCT (type II) — it packs more energy into fewer coefficients than DFT, enabling aggressive quantization.
@@ -135,28 +147,32 @@ Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly ex
 
 1. **Discrete Fourier Transform** — maps discrete signal to frequency domain:
 
-   $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}$$
+$$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Each coefficient $X[k]$ measures the amplitude and phase of frequency $k/N$.
 
 2. **Inverse DFT** — reconstructs signal from frequency components:
 
-   $$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k] e^{j\frac{2\pi}{N}kn}$$
+$$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k] e^{j\frac{2\pi}{N}kn}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Dividing by $N$ normalizes the sum of sinusoids back to the original amplitude.
 
 3. **Convolution Theorem** — the key to efficient convolution:
 
-   $$\mathcal{F}\{x * h\} = X(\omega) \cdot H(\omega)$$
+$$\mathcal{F}\{x * h\} = X(\omega) \cdot H(\omega)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Convolution in time = multiplication in frequency. This is why convolutional layers can be accelerated via FFT for large kernels.
 
 4. **Parseval's Theorem** — energy is preserved between domains:
 
-   $$\sum_{n=0}^{N-1} |x[n]|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X[k]|^2$$
+$$\sum_{n=0}^{N-1} |x[n]|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X[k]|^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Total energy is the same whether computed in time or frequency. This is the audio equivalent of the conservation of energy.

@@ -25,6 +25,8 @@ flowchart TD
     Recurse --> Done{"idx == len(nums)?"}
     Done -->|Yes| Save["Save path copy"]
     Done -->|No| Decision
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Subsets (Medium)

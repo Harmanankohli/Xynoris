@@ -27,6 +27,8 @@ flowchart TD
     Left --> Loop
     Right --> Loop
     Loop -->|No| NotFound["Return -1"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Binary Search (Easy)

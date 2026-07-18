@@ -28,6 +28,8 @@ flowchart TD
     SortG --> Prove["Proof: Exchange Argument"]
     BestG --> Prove
     IntG --> Prove
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When Greedy Works

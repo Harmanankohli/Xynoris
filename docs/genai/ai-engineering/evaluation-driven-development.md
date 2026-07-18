@@ -43,6 +43,8 @@ graph TD
     B --> B2[Edge cases]
     B --> B3[Adversarial inputs]
     B --> B4[Regression tests]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Step 1: Define Success Criteria

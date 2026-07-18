@@ -14,7 +14,7 @@ CNNs exploit spatial structure in data by sliding learnable filters across the i
 
 ## TL;DR
 
-CNNs are the backbone of computer vision — and despite Vision Transformers' rise, they remain critical for production systems where efficiency matters. They apply shared filters across spatial dimensions to detect local patterns, use pooling for spatial invariance, and stack layers to learn hierarchical features from edges to objects.
+CNNs (Convolutional Neural Networks) are the workhorses of computer vision. The core idea: instead of connecting every pixel to every neuron (which would be billions of parameters), use **filters** — small patterns (e.g., 3×3 pixels) that slide across the image detecting specific features like edges, curves, or textures. The same filter is reused at every location, so the network learns to recognize a vertical edge whether it appears top-left or bottom-right. Early layers detect simple features (edges), later layers combine those into complex features (eyes, faces, objects). Stacking many such layers creates the hierarchical feature extraction that makes CNNs so powerful for images.
 
 ## Intuition
 
@@ -75,7 +75,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     ResNets introduced skip connections that solve the degradation problem in deep networks:
 
     $$y = F(x, \{W_i\}) + x$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Editing a photo with "apply edits on top of original" mode. The original photo **x** stays intact. Each layer proposes an edit **F(x)** (brighten? sharpen? add contrast?). Final result = original + edit: **y = x + F(x)**. If the edit makes things worse, the layer just learns F(x)=0 (no edit) and the original passes through perfectly. Without this shortcut, 100 layers means the signal travels through 100 transformations — each potentially distorting it. With it, the original always has a clean path forward, and layers only add improvements incrementally.
@@ -88,7 +89,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     For a single filter $W$ with bias $b$ applied to input $X$:
 
     $$Y[i, j] = b + \sum_{c=0}^{C_{in}-1} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} W[c, m, n] \cdot X[c, \, s \cdot i + m, \, s \cdot j + n]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         A convolution is a tiny magnifying glass you slide across the image. The filter **W** is a small grid of numbers; you slide it over a photo **X**, and at each stop you multiply the overlapping numbers and add them up, then add the bias **b**. The triple sum over **c**, **m**, **n** just says 'look across every color channel and every cell inside the window.' The stride **s** decides how far you hop between stops. The result is one number **Y[i, j]** in the output feature map — a single 'yes, I found that pattern right here' signal.
@@ -105,7 +107,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     The output spatial dimensions shrink predictably based on the input size, kernel size, padding, and stride:
 
     $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The output-size formula just counts where the window can legally stop. **H′ = ⌊(H + 2p − k) / s⌋ + 1** starts from the image height **H**, adds padding **p** on each side, notes the filter of size **k** occupies **k − 1** spots, and steps by stride **s**. The floor drops any leftover pixels too small for a full step. That's why a 224×224 image becomes 112×112 after a stride-2 convolution — you simply can't fit as many full window-stops.
@@ -120,7 +123,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Each convolutional layer adds a specific number of trainable parameters based on its filter dimensions:
 
     $$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Each filter's parameter count is just its window times how many it runs. A filter carries **C_in × k_h × k_w** weight numbers — one per color channel and per cell in the window — plus **1** bias, the cost of a single filter. Multiply by **C_out** because you run that many distinct filters, each hunting a different pattern. That's the layer's total bill in learnable numbers. Even though the filter slides over thousands of positions, those same weights are reused at every stop — weight sharing — which is why CNNs stay so parameter-efficient.
@@ -131,7 +135,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     After $L$ layers with kernel size $k$:
 
     $$RF_L = 1 + L \times (k - 1)$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Each new layer widens what the network can see. A single 3×3 filter looks at a 3×3 patch — a receptive field of **1 + 1×(3−1) = 3**. Stack a second 3×3 layer and it peers through the first, stretching the view to **1 + 2×(3−1) = 5**. The rule **RF_L = 1 + L×(k−1)** captures it: every added layer contributes **k−1** to the window. Stride-2 pooling accelerates this even faster, because each pool jump skips several pixels at once.
@@ -249,10 +254,18 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
 
 ## Common Follow-Up Questions
 
-1. **What's the difference between valid, same, and full padding?** — Valid: no padding, output shrinks. Same: pad to keep output size equal to input (with stride 1). Full: pad enough that every input pixel is visited $k$ times.
-2. **Why use 3×3 filters instead of larger ones?** — Two 3×3 layers have the same receptive field as one 5×5 but with fewer parameters ($2 \times 9 = 18$ vs $25$ per channel pair) and more non-linearity.
-3. **How do depthwise separable convolutions work?** — Split into depthwise (one filter per channel) and pointwise (1×1 conv). Reduces computation from $O(C_{in} \cdot C_{out} \cdot k^2)$ to $O(C_{in} \cdot k^2 + C_{in} \cdot C_{out})$.
-4. **When would you use a CNN vs a Vision Transformer?** — CNNs for small datasets, edge deployment, strong local structure. ViTs for large-scale data where global attention matters and compute is available.
+1. **What's the difference between valid, same, and full padding?**
+
+   Valid: no padding, output shrinks. Same: pad to keep output size equal to input (with stride 1). Full: pad enough that every input pixel is visited $k$ times.
+2. **Why use 3×3 filters instead of larger ones?**
+
+   Two 3×3 layers have the same receptive field as one 5×5 but with fewer parameters ($2 \times 9 = 18$ vs $25$ per channel pair) and more non-linearity.
+3. **How do depthwise separable convolutions work?**
+
+   Split into depthwise (one filter per channel) and pointwise (1×1 conv). Reduces computation from $O(C_{in} \cdot C_{out} \cdot k^2)$ to $O(C_{in} \cdot k^2 + C_{in} \cdot C_{out})$.
+4. **When would you use a CNN vs a Vision Transformer?**
+
+   CNNs for small datasets, edge deployment, strong local structure. ViTs for large-scale data where global attention matters and compute is available.
 
 ## Common Mistakes & Misconceptions
 
@@ -283,23 +296,30 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Input: $5 \times 5$ grayscale image (1 channel).
     
     $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
+
     $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Convolution operation"
     
     Slide filter across input with **stride = 1**. Output size: $(5-3)/1 + 1 = 3$.
     
     Top-left position (row 0-2, col 0-2):
+
     $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Full feature map:
+
     $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Positive values indicate left-to-right edge transitions.
 
@@ -319,7 +339,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
     
     $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).
     
@@ -336,23 +357,30 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Input: $5 \times 5$ grayscale image (1 channel).
     
     $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
+
     $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Convolution operation"
     
     Slide filter across input with **stride = 1**. Output size: $(5-3)/1 + 1 = 3$.
     
     Top-left position (row 0-2, col 0-2):
+
     $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Full feature map:
+
     $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Positive values indicate left-to-right edge transitions.
 
@@ -372,7 +400,8 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
     
     $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).
     

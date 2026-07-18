@@ -28,6 +28,8 @@ graph LR
     F --> G["Deployment<br/>Scoring API, batch,<br/>edge"]
     G --> H["Monitoring<br/>Drift, data quality,<br/>performance decay"]
     H --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -179,21 +181,24 @@ def psi(expected, actual, buckets=10):
 
 1. **Population Stability Index** — measures feature distribution drift:
 
-   $$\text{PSI} = \sum_{i=1}^B (p_i - q_i) \cdot \log\left(\frac{p_i}{q_i}\right)$$
+$$\text{PSI} = \sum_{i=1}^B (p_i - q_i) \cdot \log\left(\frac{p_i}{q_i}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    where $p_i$ is the proportion in bucket $i$ for the expected distribution and $q_i$ for the actual. Higher PSI = more drift.
 
 2. **Training-Serving Skew Detection** — compare feature statistics between train and serve:
 
-   $$| \mu_{\text{train}} - \mu_{\text{serve}} | > 3 \cdot \sqrt{\frac{\sigma^2_{\text{train}}}{n_{\text{train}}} + \frac{\sigma^2_{\text{serve}}}{n_{\text{serve}}}}$$
+$$| \mu_{\text{train}} - \mu_{\text{serve}} | > 3 \cdot \sqrt{\frac{\sigma^2_{\text{train}}}{n_{\text{train}}} + \frac{\sigma^2_{\text{serve}}}{n_{\text{serve}}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Flag features where the serving distribution mean is more than 3 standard errors from the training mean.
 
 3. **Feature Importance in Production** — track how much each feature contributes to predictions:
 
-   $$\text{Feature Impact}(f) = \frac{1}{N} \sum_{i=1}^N |\hat{y}(x_i) - \hat{y}(x_{-f,i})|$$
+$$\text{Feature Impact}(f) = \frac{1}{N} \sum_{i=1}^N |\hat{y}(x_i) - \hat{y}(x_{-f,i})|$$
+
 <!-- eli5-skip: explained in prose above -->
 
    where $x_{-f,i}$ replaces feature $f$ with a baseline value. Features with high impact that experience drift are your biggest risks.

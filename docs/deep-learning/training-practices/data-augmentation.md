@@ -58,12 +58,16 @@ graph LR
     C --> F
     D --> F
     E --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **Mixup Interpolation:**
-   $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
+
+$$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -71,7 +75,8 @@ graph LR
 
    The label mixing follows the same interpolation coefficient.
 
-   $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+$$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -83,7 +88,9 @@ graph LR
    - $\alpha$: hyperparameter controlling the strength of mixing (typically 0.2–0.4)
 
 2. **CutMix Replacement:**
-   $$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
+
+$$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -91,7 +98,8 @@ graph LR
 
    The mask determines which spatial region to keep from each image.
 
-   $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+$$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -102,7 +110,9 @@ graph LR
    - $\lambda = 1 - \frac{\text{area of cut}}{\text{total area}}$: area ratio
 
 3. **AutoAugment Search Objective:**
-   $$\max_{\mathcal{A}} \; \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{val}}} \; \text{Acc}\big(f_{\theta^*(\mathcal{A})}(x), y\big)$$
+
+$$\max_{\mathcal{A}} \; \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{val}}} \; \text{Acc}\big(f_{\theta^*(\mathcal{A})}(x), y\big)$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

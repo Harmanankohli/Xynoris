@@ -30,6 +30,8 @@ flowchart TD
     Path -->|Height/Diameter| Post["Post-order DFS<br>Combine Left+Right"]
     Path -->|Root-to-Leaf| Pre["Pre-order DFS<br>Pass State Down"]
     BFSDFS -->|Inorder| Sort["Inorder DFS<br>Sorted Order (BST)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

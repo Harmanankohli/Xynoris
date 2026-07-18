@@ -32,6 +32,8 @@ flowchart TD
     Loop -->|Done| Final{"Stack Empty?"}
     Final -->|Yes| True["Return True"]
     Final -->|No| False
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Valid Parentheses (Easy)

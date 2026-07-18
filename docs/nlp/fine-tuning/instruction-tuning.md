@@ -33,6 +33,7 @@ The key insight: pre-training optimizes $P(\text{next token} | \text{context})$.
 A pre-trained model is fine-tuned on a dataset of triples:
 
 $$(\text{instruction}, \text{input}, \text{output})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For example:
@@ -43,6 +44,7 @@ For example:
 The model is trained with standard maximum likelihood on the output tokens, conditioned on the instruction and input. The loss is computed only on the output tokens, not the instruction or input:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \text{instruction}, \text{input})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The model learns to maximize the probability of each output token given the instruction, input, and all previously generated output tokens — this is standard autoregressive language modeling conditioned on the full prompt.
@@ -103,6 +105,7 @@ This is how Alpaca, Vicuna, and many open-source chat models were created. The c
 This loss computes the negative log-likelihood of each output token conditioned on the prompt and all previously generated output tokens.
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{t=1}^{|y|} \log P_\theta(y_t | y_{<t}, x_{\text{prompt}})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -115,6 +118,7 @@ where $x_{\text{prompt}}$ is the formatted instruction + input, $y$ is the targe
 This autoregressive decomposition expresses the probability of the entire output sequence as the product of per-token probabilities, each conditioned on the prompt and prior tokens.
 
 $$P_\theta(y | x) = \prod_{t=1}^{|y|} P_\theta(y_t | y_{<t}, x)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is autoregressive decomposition. At inference, the model generates tokens one by one, conditioning on the instruction and all previously generated tokens — the chain rule of probability makes this factorization exact.
@@ -124,6 +128,7 @@ This is autoregressive decomposition. At inference, the model generates tokens o
 This bound formalizes why diverse instruction tuning generalizes: the error on unseen tasks is bounded by the error on seen tasks plus a task divergence term.
 
 $$\text{Error}_{\text{unseen task}} \leq \text{Error}_{\text{seen tasks}} + \text{divergence}(\text{seen}, \text{unseen}) + \mathcal{O}\left(\sqrt{\frac{\log N}{n}}\right)$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The generalization gap to unseen tasks decreases as the diversity of seen tasks increases — more varied training tasks reduce the divergence term and improve zero-shot transfer. This formalizes why multi-task instruction tuning outperforms single-task fine-tuning.
@@ -138,6 +143,7 @@ This shows exactly which token positions contribute to the loss: only the output
 For a sequence $s = [\text{instruction}; \text{input}; \text{output}]$ with lengths $l_i, l_x, l_y$:
 
 $$\mathcal{L} = -\frac{1}{l_y} \sum_{t=l_i + l_x + 1}^{l_i + l_x + l_y} \log P_\theta(s_t | s_{<t})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The instruction and input tokens contribute to the forward pass (providing context) but do not contribute to the loss (we are not training the model to generate the instruction) — the summation index starts after both instruction and input.

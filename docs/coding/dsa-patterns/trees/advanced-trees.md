@@ -25,6 +25,8 @@ flowchart TD
     Split --> BuildR["Build Right Subtree"]
     BuildL --> Done["Return Root"]
     BuildR --> Done
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 13. Construct Binary Tree from Preorder and Inorder (Medium)

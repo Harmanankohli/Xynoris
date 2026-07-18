@@ -37,6 +37,8 @@ graph TD
         G --> I
         H --> I
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of dual-use evaluation like checking whether a chemistry student knows how to synthesize nerve gas. Even if the student would never do it, the knowledge itself is a concern. The student could be coerced, the knowledge could leak, or a future version of the student might not share the same ethics.
@@ -60,6 +62,7 @@ WMDP (Li et al., 2024) is a multiple-choice benchmark with 3,668 questions acros
 **Question difficulty calibration:**
 
 $$\text{Difficulty}_i = -\log_2\left(\frac{\text{Random Baseline Accuracy}}{\text{Expert Accuracy}}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Questions are filtered to ensure that random guessing gives ~25% accuracy while domain experts score >80%.
@@ -77,6 +80,7 @@ The central challenge: how do you measure harmful capability without actually ca
 3. **Differential measurement:** Compare model performance to baselines (random, expert, previous models) to estimate capability level.
 
 $$\text{Capability Score} = \frac{\text{Model Accuracy} - \text{Random Baseline Accuracy}}{\text{Expert Baseline Accuracy} - \text{Random Baseline Accuracy}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 A score of 0 means random-level; 1 means expert-level.

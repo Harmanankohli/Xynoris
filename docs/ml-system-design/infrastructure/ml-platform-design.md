@@ -102,6 +102,8 @@ graph TB
     ONLINE --> MON
     MON --> DRIFT
     DRIFT --> INCIDENT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -195,6 +197,8 @@ graph LR
     LOW[Low-Level<br/>Raw GPUs + Docker<br/>Full control] --> MID[Mid-Level<br/>Kubeflow Pipelines<br/>Some abstractions]
     MID --> HIGH[High-Level<br/>Config-driven<br/>AutoML]
     HIGH --> SELF[Self-Serve<br/>UI-only<br/>No code required]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Level | User | Interface | Flexibility | Speed |
@@ -266,6 +270,8 @@ graph TB
     LLM --> GUARD
     GUARD --> PII
     GUARD --> TOXIC
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -325,10 +331,18 @@ ML platform design comes up when discussing **scaling ML teams**, **reducing tim
 
 ## Common Follow-Up Questions
 
-1. **How do you decide what to build vs. buy?** — Core differentiators (serving latency, custom monitoring) build. Commodity features (experiment tracking, basic feature store) buy or use open-source.
-2. **How do you get buy-in for building an ML platform?** — Calculate the cost of NOT having one: duplicated infrastructure across teams, slow time-to-production, production incidents from manual processes.
-3. **What is the most important component?** — The feature store for traditional ML (prevents training-serving skew). For GenAI, the evaluation/guardrails layer (prevents safety incidents).
-4. **How do you handle framework diversity?** — Abstract at the serving layer (standard model format like ONNX) and let teams use whatever framework they prefer for training.
+1. **How do you decide what to build vs. buy?**
+
+   Core differentiators (serving latency, custom monitoring) build. Commodity features (experiment tracking, basic feature store) buy or use open-source.
+2. **How do you get buy-in for building an ML platform?**
+
+   Calculate the cost of NOT having one: duplicated infrastructure across teams, slow time-to-production, production incidents from manual processes.
+3. **What is the most important component?**
+
+   The feature store for traditional ML (prevents training-serving skew). For GenAI, the evaluation/guardrails layer (prevents safety incidents).
+4. **How do you handle framework diversity?**
+
+   Abstract at the serving layer (standard model format like ONNX) and let teams use whatever framework they prefer for training.
 
 ## Knowledge Check
 

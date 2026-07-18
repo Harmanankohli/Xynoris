@@ -20,27 +20,45 @@ Meta's behavioral interview is built around four core values: **Move Fast**, **B
 ## Core Values
 
 ```mermaid
-mindmap
-  root(("Meta Values"))
-    Move Fast
-      Iterate
-      Ship
-      Learn
-    Be Bold
-      Risk
-      Ambition
-      Innovation
-    Long-term Impact
-      Compounding
-      Sustainability
-    Build Awesome
-      Craft
-      Quality
-      Pride
-    Meta-mates
-      Support
-      Feedback
-      Inclusion
+flowchart LR
+    ROOT["Meta Values"]
+
+    subgraph SG0["Move Fast"]
+        N0_0["Iterate"]
+        N0_1["Ship"]
+        N0_2["Learn"]
+    end
+
+    subgraph SG1["Be Bold"]
+        N1_0["Risk"]
+        N1_1["Ambition"]
+        N1_2["Innovation"]
+    end
+
+    subgraph SG2["Long-term Impact"]
+        N2_0["Compounding"]
+        N2_1["Sustainability"]
+    end
+
+    subgraph SG3["Build Awesome"]
+        N3_0["Craft"]
+        N3_1["Quality"]
+        N3_2["Pride"]
+    end
+
+    subgraph SG4["Meta-mates"]
+        N4_0["Support"]
+        N4_1["Feedback"]
+        N4_2["Inclusion"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Meta Looks For

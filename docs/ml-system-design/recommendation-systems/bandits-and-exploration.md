@@ -18,7 +18,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Production ranking systems face an inherent explore/exploit tension: the model can only learn about items it shows. Naive exploration (random or $\epsilon$-greedy) wastes traffic and degrades user experience. This page covers how real systems handle exploration: position bias correction, exploration budgets, off-policy evaluation (IPS and doubly-robust estimators), logging policies, and incrementality measurement. The key insight is that exploration in production is a system design problem, not just an algorithm choice.
+Production ranking systems face an inherent explore/exploit tension: the model can only learn about items it shows, so it keeps showing the same popular items and never discovers hidden gems. Randomly mixing in unexplored items wastes user impressions and hurts engagement. This page covers how real systems handle exploration intelligently: correcting for position bias (top results always get more clicks regardless of quality), setting exploration budgets, and measuring whether exploration actually discovered something better. The key insight: exploration in production is a system design problem involving business trade-offs, not just a choice between algorithms on a whiteboard.
 
 ## Intuition
 
@@ -35,6 +35,7 @@ Users don't treat all positions equally. The first result in a search page gets 
 **Inverse Propensity Scoring (IPS) for position bias:**
 
 $$\hat{R}_{\text{unbiased}} = \frac{1}{N} \sum_{i=1}^{N} \frac{r_i}{p(\text{position}_i)}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $p(\text{position}_i)$ is the probability of showing item $i$ at its position under the logging policy.
@@ -42,6 +43,7 @@ where $p(\text{position}_i)$ is the probability of showing item $i$ at its posit
 In practice, you model the position bias $P(\text{click} \mid \text{item}, \text{position})$ separately from the item quality $P(\text{click} \mid \text{item})$, often using a position-specific click model:
 
 $$P(\text{click} \mid \text{item}, \text{pos}) = P(\text{examine} \mid \text{pos}) \cdot P(\text{click} \mid \text{item})$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -53,6 +55,8 @@ graph LR
     B["Position bias"] --> D["Examine?"]
     D --> C
     style B fill:#f96
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Practical estimation**: Log the position of every impression. Train a position-specific examination model on historical data (position 1 has ~100% examination, position 10 has ~30%). Divide observed CTR by the examination probability to get position-unbiased relevance scores.
@@ -73,12 +77,13 @@ In production, you can't explore freely — every impression has opportunity cos
 **Budget allocation across items**: Not all items need equal exploration. New items with no data need more exploration. Popular items with millions of impressions need almost none. Allocate exploration budget inversely proportional to confidence:
 
 $$\text{exploration rate}_i \propto \frac{1}{\sqrt{N_i + 1}}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $N_i$ is the number of impressions for item $i$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Exploration spends impressions wisely: you want to learn about uncertain items without wasting good slots. Picture a daily budget of "show this item" slots. A brand-new restaurant with zero reviews needs a few shows to learn if it's good; a pizza place with a million reviews is already proven, so spending slots on it is wasteful. The formula **exploration rate_i ∝ 1/√(N_i + 1)** says: the fewer impressions **N_i** an item has had, the bigger its slice of the exploration budget. This gives new items a fair chance to prove themselves while proven items keep serving reliably.
+    Exploration spends impressions wisely: you want to learn about uncertain items without wasting good slots. Picture a daily budget of "show this item" slots. A brand-new restaurant with zero reviews needs a few shows to learn if it's good; a pizza place with a million reviews is already proven, so spending slots on it is wasteful. The rule: give items with very few past impressions a larger share of the exploration budget, and give proven items a smaller share. This gives new items a fair chance to prove themselves while proven items keep serving reliably.
 
 ### Off-Policy Evaluation (OPE)
 
@@ -87,6 +92,7 @@ Before deploying a new exploration policy, you want to estimate its performance 
 **Direct Method (DM)**: Train a reward model $\hat{r}(x, a)$ on logged data, then evaluate the new policy by predicting rewards:
 
 $$\hat{V}_{\text{DM}} = \frac{1}{N} \sum_{i=1}^{N} \hat{r}(x_i, \pi_{\text{new}}(x_i))$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Low variance. Cons: High bias if the reward model is wrong.
@@ -94,6 +100,7 @@ Pros: Low variance. Cons: High bias if the reward model is wrong.
 **Inverse Propensity Scoring (IPS)**: Re-weight logged rewards by the ratio of new to old policy probabilities:
 
 $$\hat{V}_{\text{IPS}} = \frac{1}{N} \sum_{i=1}^{N} \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)} r_i$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Unbiased (if support condition holds). Cons: High variance when policies differ a lot.
@@ -101,6 +108,7 @@ Pros: Unbiased (if support condition holds). Cons: High variance when policies d
 **Self-Normalized IPS (SNIPS)**: Normalizes the weights to sum to 1, reducing variance:
 
 $$\hat{V}_{\text{SNIPS}} = \frac{\sum_{i=1}^{N} w_i r_i}{\sum_{i=1}^{N} w_i} \quad \text{where } w_i = \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)}$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Biased but much lower variance than vanilla IPS. Often the practical choice.
@@ -108,12 +116,13 @@ Biased but much lower variance than vanilla IPS. Often the practical choice.
 **Doubly Robust (DR)**: Combines DM and IPS:
 
 $$\hat{V}_{\text{DR}} = \frac{1}{N} \sum_{i=1}^{N} \left[\hat{r}(x_i, \pi_{\text{new}}(x_i)) + \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)} (r_i - \hat{r}(x_i, a_i))\right]$$
+
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Consistent if *either* the reward model *or* the propensity model is correct (hence "doubly robust"). This is the standard in production.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Off-policy evaluation scores a new policy using data collected under an old one. Suppose you want to estimate how well a new recommendation policy would do using old logs. The Direct Method **V_DM** trains a reward model **r̂(x, a)** and predicts scores — fast but biased if that model is wrong. IPS **V_IPS** reweights old rewards by the ratio **π_new / π_old** — unbiased but wildly noisy when the two policies disagree. The Doubly Robust **V_DR** blends the two: it predicts rewards with the model, then corrects those predictions for actions that actually happened using IPS weights. As long as at least one of the two — the reward model or the propensity scores — is accurate, the estimate stays honest. That safety net is why production teams prefer it.
+    Off-policy evaluation lets you estimate how well a new recommendation policy would perform — without actually rolling it out to users yet. You use data collected when the old policy was running. Three approaches: **Direct Method** — train a model that predicts "how much would this user have engaged if we'd shown them this item?" then use that model to estimate the new policy's performance. Simple but biased if the model is wrong. **IPS (Importance weighting)** — adjust old observed rewards by how differently the new policy would have behaved vs. the old one. Unbiased but noisy when the two policies differ a lot. **Doubly Robust** — combine both: use the direct model's predictions, then correct them where you have real observed data. Even if one of the two components is wrong, the estimate stays approximately correct. That safety net is why production teams prefer it.
 
 | Estimator | Bias | Variance | Requires |
 |-----------|------|----------|---------|
@@ -133,6 +142,8 @@ graph TD
     D --> G["Estimated value of new policy"]
     E --> G
     F --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Logging Policy
@@ -187,6 +198,8 @@ graph TD
     C --> E["Record conversion"]
     D --> E
     E --> F["Incremental effect = P(conv|shown) - P(conv|not shown)"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Putting It Together: Production Exploration Pipeline
@@ -206,6 +219,8 @@ graph TB
     I --> A
     F --> K["Retrain model on exploration data"]
     K --> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Retraining loop**: Exploration data feeds into model retraining. New items get impressions through exploration, accumulate interaction data, and become candidates for exploitation. This is how the feedback loop is broken — exploration creates the data that enables better exploitation.

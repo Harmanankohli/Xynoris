@@ -17,7 +17,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-During autoregressive generation, each new token needs to attend to all previous tokens. Without caching, this means recomputing keys and values for every past token at every step — $O(N^2)$ total computation for $N$ generation steps. The **KV-cache** stores previously computed key and value tensors, so each decode step only computes the new token's Q/K/V and reuses cached K/V for all prior tokens. This reduces per-step complexity from $O(N)$ to $O(1)$ for the attention computation, but the cache itself becomes the **dominant memory bottleneck** — often exceeding model weights for long sequences or large batches.
+When a language model generates text, each new token it produces needs to look back at every previous token in the conversation. Without a cache, the model would have to **recompute** all those lookups from scratch every time — so generating the 1,000th token would be 1,000 times the work of generating the 1st. The **KV-cache** stores the intermediate "lookup results" for all previous tokens in memory, so each new token only adds its own computation rather than repeating everyone else's. This makes generation fast at constant cost per token, but the cache grows with every new token — long conversations consume massive amounts of GPU memory, which is why serving many simultaneous users with long context windows is so expensive.
 
 ## Intuition
 
@@ -53,28 +53,34 @@ graph LR
     B -->|Decode Step 1| C[Token 1 + Cache]
     C -->|Decode Step 2| D[Token 2 + Cache]
     D -->|...| E[Token N + Cache]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Memory Math
 
 **Per-layer KV-cache for one sequence**:
 
-$$\text{KV}_{\text{layer}} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b$$
+$$\text{KV}_{\text{layer}} = 2 \times H_{\text{kv}} \times N \times d_h \times B$$
+
 <!-- eli5-skip: notation restatement -->
 
 where:
 - $2$ = keys and values
-- $n_{\text{kv\_heads}}$ = number of KV heads (after GQA/MQA)
+- $H_{\text{kv}}$ = number of KV heads (after GQA/MQA)
 - $N$ = sequence length
-- $d_{\text{head}}$ = head dimension
-- $b$ = batch size
+- $d_h$ = head dimension
+- $B$ = batch size
 
 **Total KV-cache across all layers**:
 
-$$\text{KV}_{\text{total}} = 2 \times L \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b \times \text{dtype\_bytes}$$
+$$\text{KV}_{\text{total}} = 2 \times L \times H_{\text{kv}} \times N \times d_h \times B \times p$$
+
 <!-- eli5-skip: notation restatement -->
 
-**Example — LLaMA 2 70B** ($L=80$, $n_{\text{kv\_heads}}=8$, $d_{\text{head}}=128$, FP16):
+where $p$ = bytes per element (e.g. $p=2$ for FP16).
+
+**Example — LLaMA 2 70B** ($L=80$, $H_{\text{kv}}=8$, $d_h=128$, FP16):
 
 | Sequence Length | Batch=1 | Batch=32 | Batch=128 |
 |----------------|---------|----------|-----------|
@@ -134,7 +140,8 @@ Reduce KV-cache memory without losing quality:
 
 **Quantization**: Store KV-cache in INT8 or INT4 instead of FP16.
 
-$$\text{KV}_{\text{INT8}} = \text{round}\left(\frac{\text{KV} - \text{zero\_point}}{\text{scale}}\right)$$
+$$\text{KV}_{\text{INT8}} = \text{round}\left(\frac{\text{KV} - \text{zero point}}{\text{scale}}\right)$$
+
 <!-- eli5-skip: notation restatement -->
 
 - INT8: 2x memory reduction, minimal quality loss.
@@ -168,7 +175,8 @@ Compute KV for `system_prompt` once, share across all three requests. This is es
 
 **KV-cache memory per sequence**:
 
-$$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b_{\text{bytes}}$$
+$$M_{\text{kv}} = 2 \times L \times H_{\text{kv}} \times d_h \times N \times B \times p$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -177,6 +185,7 @@ $$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} 
 **Prefill FLOPs** (one forward pass for all prompt tokens):
 
 $$\text{FLOPs}_{\text{prefill}} \approx 2 \times N_{\text{prompt}} \times d_{\text{model}}^2 \times L \times 3$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -187,6 +196,7 @@ $$\text{FLOPs}_{\text{prefill}} \approx 2 \times N_{\text{prompt}} \times d_{\te
 **Decode FLOPs** (per token, after prefill):
 
 $$\text{FLOPs}_{\text{decode}} \approx 2 \times d_{\text{model}}^2 \times L \times 3 + 2 \times N \times d_{\text{model}} \times L$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -194,7 +204,8 @@ $$\text{FLOPs}_{\text{decode}} \approx 2 \times d_{\text{model}}^2 \times L \tim
 
 **Time-to-first-token (TTFT)**:
 
-$$\text{TTFT} \propto \frac{N_{\text{prompt}} \times d_{\text{model}}^2}{\text{GPU\_TFLOPS}}$$
+$$\text{TTFT} \propto \frac{N_{\text{prompt}} \times d_{\text{model}}^2}{\text{GPU TFLOPS}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -202,7 +213,8 @@ $$\text{TTFT} \propto \frac{N_{\text{prompt}} \times d_{\text{model}}^2}{\text{G
 
 **Inter-token latency (ITL)**:
 
-$$\text{ITL} \propto \frac{d_{\text{model}}^2 + N \times d_{\text{model}}}{\text{GPU\_bandwidth}}$$
+$$\text{ITL} \propto \frac{d_{\text{model}}^2 + N \times d_{\text{model}}}{\text{GPU bandwidth}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -348,7 +360,7 @@ print(f"Total KV-cache: {result['total_gb']:.1f} GB")
 
 !!! warning "Watch Out"
     - **Mistake:** Confusing KV-cache size with model weight size. A 70B model has ~140 GB weights, but the KV-cache for a single 4K sequence is only ~0.8 GB. The issue is batch size — at batch=128, KV-cache hits 107 GB.
-    - **Mistake:** Forgetting that KV-cache scales with $n_{\text{kv\_heads}}$, not $n_{\text{query\_heads}}$. GQA with 8 KV heads has 8x less KV-cache than MHA with 64 KV heads.
+    - **Mistake:** Forgetting that KV-cache scales with $H_{\text{kv}}$, not $H_{\text{q}}$ (query heads). GQA with 8 KV heads has 8x less KV-cache than MHA with 64 KV heads.
     - **Mistake:** Not accounting for KV-cache in memory planning. When estimating max batch size, you must subtract KV-cache memory from available GPU memory after loading model weights.
 
 ## Connections
@@ -365,7 +377,7 @@ print(f"Total KV-cache: {result['total_gb']:.1f} GB")
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Why is LLM inference memory-bound rather than compute-bound during the decode phase?", "options": ["The model weights are too large to fit in GPU SRAM", "Each decode step reads the entire KV-cache from HBM to compute attention, but performs minimal computation", "The softmax operation requires expensive exponential computations", "Token embedding lookups bottleneck memory bandwidth"], "correct": 1, "explanation": "During decode, each new token must attend to all cached keys and values, reading the entire KV-cache from HBM. The actual computation (matrix-vector products) is tiny compared to the data transfer, making the bottleneck memory bandwidth, not FLOPs."}, {"question": "What is the primary advantage of PagedAttention in vLLM?", "options": ["It reduces the number of attention heads needed", "It eliminates KV-cache memory waste by allocating fixed-size pages on demand, enabling 2-4x larger batch sizes", "It compresses the KV-cache to INT8 precision", "It caches attention outputs instead of keys and values"], "correct": 1, "explanation": "PagedAttention borrows virtual memory concepts to divide KV-cache into fixed-size pages allocated on demand. This eliminates fragmentation from pre-allocating for max sequence length, allowing near-zero memory waste and significantly larger batch sizes."}, {"question": "How does GQA (Grouped-Query Attention) reduce KV-cache memory compared to MHA?", "options": ["By sharing key-value heads across groups of query heads, reducing the number of stored KV tensors", "By caching only keys and recomputing values on the fly", "By using smaller head dimensions for KV projections", "By skipping KV-cache for early transformer layers"], "correct": 0, "explanation": "GQA groups multiple query heads to share a single KV head. For example, LLaMA 2 70B uses 8 KV heads instead of 64 query heads, reducing KV-cache size by 8x. The KV-cache size depends on n_kv_heads, not n_query_heads."}, {"question": "What is prefix caching and when is it most beneficial?", "options": ["Caching the final layer output to skip the LM head computation", "Caching KV tensors for shared prompt prefixes across multiple requests, saving computation for chat, RAG, and few-shot applications", "Caching the tokenized input to avoid re-tokenization", "Storing previous model outputs to avoid regeneration"], "correct": 1, "explanation": "Prefix caching stores the KV-cache for common prefixes (like system prompts) and reuses them across requests. This is especially powerful for chat apps with shared system prompts, RAG with shared retrieved context, and few-shot prompting with shared examples."}, {"question": "For LLaMA 2 70B (L=80, n_kv_heads=8, d_head=128, FP16), approximately how much KV-cache memory does a single sequence of length 4096 consume?", "options": ["~0.42 GB", "~0.84 GB", "~1.68 GB", "~6.7 GB"], "correct": 1, "explanation": "Using the formula 2 × L × n_kv_heads × N × d_head × dtype_bytes: 2 × 80 × 8 × 4096 × 128 × 2 bytes ≈ 0.84 GB. This is small for a single sequence, but scales linearly with batch size—reaching 107 GB at batch=128."}]'></div>
+<div class="quiz" data-questions='[{"question": "Why is LLM inference memory-bound rather than compute-bound during the decode phase?", "options": ["The model weights are too large to fit in GPU SRAM", "Each decode step reads the entire KV-cache from HBM to compute attention, but performs minimal computation", "The softmax operation requires expensive exponential computations", "Token embedding lookups bottleneck memory bandwidth"], "correct": 1, "explanation": "During decode, each new token must attend to all cached keys and values, reading the entire KV-cache from HBM. The actual computation (matrix-vector products) is tiny compared to the data transfer, making the bottleneck memory bandwidth, not FLOPs."}, {"question": "What is the primary advantage of PagedAttention in vLLM?", "options": ["It reduces the number of attention heads needed", "It eliminates KV-cache memory waste by allocating fixed-size pages on demand, enabling 2-4x larger batch sizes", "It compresses the KV-cache to INT8 precision", "It caches attention outputs instead of keys and values"], "correct": 1, "explanation": "PagedAttention borrows virtual memory concepts to divide KV-cache into fixed-size pages allocated on demand. This eliminates fragmentation from pre-allocating for max sequence length, allowing near-zero memory waste and significantly larger batch sizes."}, {"question": "How does GQA (Grouped-Query Attention) reduce KV-cache memory compared to MHA?", "options": ["By sharing key-value heads across groups of query heads, reducing the number of stored KV tensors", "By caching only keys and recomputing values on the fly", "By using smaller head dimensions for KV projections", "By skipping KV-cache for early transformer layers"], "correct": 0, "explanation": "GQA groups multiple query heads to share a single KV head. For example, LLaMA 2 70B uses 8 KV heads instead of 64 query heads, reducing KV-cache size by 8x. The KV-cache size depends on H_kv (KV heads), not H_q (query heads)."}, {"question": "What is prefix caching and when is it most beneficial?", "options": ["Caching the final layer output to skip the LM head computation", "Caching KV tensors for shared prompt prefixes across multiple requests, saving computation for chat, RAG, and few-shot applications", "Caching the tokenized input to avoid re-tokenization", "Storing previous model outputs to avoid regeneration"], "correct": 1, "explanation": "Prefix caching stores the KV-cache for common prefixes (like system prompts) and reuses them across requests. This is especially powerful for chat apps with shared system prompts, RAG with shared retrieved context, and few-shot prompting with shared examples."}, {"question": "For LLaMA 2 70B (L=80, H_kv=8, d_h=128, FP16), approximately how much KV-cache memory does a single sequence of length 4096 consume?", "options": ["~0.42 GB", "~0.84 GB", "~1.68 GB", "~6.7 GB"], "correct": 1, "explanation": "Using the formula 2 × L × H_kv × N × d_h × p: 2 × 80 × 8 × 4096 × 128 × 2 bytes ≈ 0.84 GB. This is small for a single sequence, but scales linearly with batch size—reaching 107 GB at batch=128."}]'></div>
 
 <div class="flashcard-deck" data-deck-id="kv-cache" data-cards='[
   {"front": "What is the KV-cache and why is it needed?", "back": "It stores previously computed key and value tensors during autoregressive generation so each decode step only computes the new token&#39;s Q/K/V, avoiding O(N^2) recomputation."},

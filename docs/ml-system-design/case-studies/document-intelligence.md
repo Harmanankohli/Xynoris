@@ -55,6 +55,8 @@ graph LR
     S[Feedback Loop] --> T[Model Retraining]
     T --> D
     T --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -305,7 +307,9 @@ Question answering
         A --> H[E5-Large<br/>Chunk Embedding]
         H --> I[Qdrant Index<br/>100M+ chunks]
         I --> J[RAG QA<br/>Llama-3-8B]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     LayoutLMv3 (24-layer transformer, 340M params) jointly encodes text, layout, and image. Classifier head on [CLS] token (~97 % accuracy). NER uses token-level BIO tagging for 30 field types; relation extraction links fields to values. Table extraction via CascadeTabNet + table-transformer. For QA, E5-Large (335M params) produces 1024-d chunk embeddings indexed in Qdrant (100M+ chunks). Cross-encoder (MiniLM-L6) reranks top-20 chunks; Llama-3-8B generates answer with citations.
 

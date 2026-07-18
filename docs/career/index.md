@@ -27,6 +27,8 @@ flowchart LR
     style C fill:#E8A838,color:#fff
     style D fill:#D9534F,color:#fff
     style E fill:#6A1B9A,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Not every company uses every stage, but this covers the common path. The sections below cover each stage in depth.
@@ -95,19 +97,31 @@ ML compensation has a specific structure that differs from general software engi
 ---
 
 ```mermaid
-mindmap
-  root(Career Endgame)
-    Resume & Portfolio
-      Impact Bullets
-      Project Selection
-    Take-Home Assignments
-      Problem Framing
-      Code Quality
-      Documentation
-    Offer Negotiation
-      Base Salary
-      RSUs
-      Competing Offers
+flowchart LR
+    ROOT["Career Endgame"]
+
+    subgraph SG0["Resume & Portfolio"]
+        N0_0["Impact Bullets"]
+        N0_1["Project Selection"]
+    end
+
+    subgraph SG1["Take-Home Assignments"]
+        N1_0["Problem Framing"]
+        N1_1["Code Quality"]
+        N1_2["Documentation"]
+    end
+
+    subgraph SG2["Offer Negotiation"]
+        N2_0["Base Salary"]
+        N2_1["RSUs"]
+        N2_2["Competing Offers"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Common Mistakes

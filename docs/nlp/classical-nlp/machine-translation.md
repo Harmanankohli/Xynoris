@@ -28,6 +28,8 @@ graph LR
     E --> G["Target text"]
     F --> G
     G --> H["BLEU evaluation<br/>n-gram precision"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -37,6 +39,7 @@ graph LR
 SMT uses the noisy-channel model. Given a source sentence $f$ and target sentence $e$:
 
 $$ e^* = \arg\max_e P(e | f) = \arg\max_e P(f | e) P(e) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 - $P(f|e)$: translation model — probability that source $f$ is the translation of target $e$, learned from parallel corpora.
@@ -45,6 +48,7 @@ $$ e^* = \arg\max_e P(e | f) = \arg\max_e P(f | e) P(e) $$
 Phrase-based SMT decomposes $P(f|e)$ into phrase-level translation probabilities:
 
 $$ P(f | e) = \prod_{i} \phi(\bar{f}_i | \bar{e}_i) d(\text{position}_i) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\phi(\bar{f}_i | \bar{e}_i)$ is the phrase translation probability for phrase pair $(\bar{f}_i, \bar{e}_i)$ and $d(\cdot)$ is a distortion model for reordering.
@@ -54,11 +58,13 @@ where $\phi(\bar{f}_i | \bar{e}_i)$ is the phrase translation probability for ph
 NMT uses an encoder-decoder architecture to directly model $P(e | f)$:
 
 $$ P(e | f) = \prod_{t=1}^{T} P(e_t | e_{<t}, f) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 The Transformer NMT model uses multi-head self-attention in both encoder and decoder:
 
 $$ \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right) V $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -69,6 +75,7 @@ $$ \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\ri
 NMT training uses label smoothing to prevent overconfidence:
 
 $$ q_{\text{smooth}}(y_t) = (1 - \epsilon) \cdot \text{one-hot}(y_t) + \frac{\epsilon}{V} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $V$ is the vocabulary size and $\epsilon$ is typically 0.1.
@@ -84,6 +91,7 @@ One model can translate between many language pairs. **M2M-100** (Facebook) tran
 BLEU computes n-gram precision with a brevity penalty to prevent very short translations:
 
 $$ \text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{N} \sum_{n=1}^{N} \log p_n\right) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -92,11 +100,13 @@ $$ \text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{N} \sum_{n=1}^{N} \log p_n\r
 where $p_n$ is modified n-gram precision:
 
 $$ p_n = \frac{\sum_{C \in \text{candidates}} \sum_{\text{ngram} \in C} \text{Count}_{\text{clip}}(\text{ngram})}{\sum_{C \in \text{candidates}} \sum_{\text{ngram} \in C} \text{Count}(\text{ngram})} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 and BP (brevity penalty) is:
 
 $$ \text{BP} = \begin{cases} 1 & \text{if } c > r \\ \exp(1 - r/c) & \text{if } c \leq r \end{cases} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $c$ is the candidate length and $r$ is the reference length.
@@ -106,6 +116,7 @@ where $c$ is the candidate length and $r$ is the reference length.
 Each transformer block has a position-wise FFN:
 
 $$ \text{FFN}(x) = \max(0, xW_1 + b_1) W_2 + b_2 $$
+
 <!-- eli5-skip: explained in prose above -->
 
 This applies the same transformation to every position independently, adding non-linear expressiveness.

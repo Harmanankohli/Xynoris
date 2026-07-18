@@ -33,6 +33,7 @@ The naive approach to interpretability: look at individual neurons, see what act
 The alternative: **features** are directions in activation space, not individual neurons. A feature is a linear combination of neuron activations:
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\mathbf{h}$ is the activation vector and $\mathbf{w}$ is the feature direction. Features can be more interpretable than neurons because the network encodes them as meaningful directions even when individual neurons are polysemantic.
@@ -52,6 +53,8 @@ graph TD
     C --> D["Features are nearly-orthogonal directions"]
     D --> E["Recoverable via sparse autoencoders"]
     C --> F["Works because features are sparse"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 This explains why neural networks are hard to interpret — the features we care about are not aligned with individual neurons but are distributed across the network.
@@ -81,11 +84,13 @@ Induction heads are causally responsible for a large fraction of in-context lear
 Sparse autoencoders (SAEs) decompose model activations into interpretable features:
 
 $$\text{SAE}: \mathbf{h} \rightarrow \text{Decoder}(\text{Encoder}(\mathbf{h})) \approx \mathbf{h}$$
+
 <!-- eli5-skip: notation restatement -->
 
 The encoder maps to a much higher-dimensional space (overcomplete), but with a sparsity penalty:
 
 $$\mathcal{L} = \|\mathbf{h} - W_d(W_e\mathbf{h} + b_e)\|^2 + \lambda \|W_e\mathbf{h} + b_e\|_1$$
+
 <!-- eli5-skip: notation restatement -->
 
 Each dimension of the SAE's latent space corresponds to a potential feature direction. By examining what activates each SAE dimension, researchers can identify interpretable features like "code containing bugs," "legal language," "mentions of specific topics," etc.
@@ -103,6 +108,7 @@ A **circuit** is a subgraph of the model's computation that implements a specifi
 4. If the behavior recovers, those activations are causally important
 
 $$\text{Effect}(l, p) = \text{Score}(\text{patch}(l, p)) - \text{Score}(\text{corrupted})$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\text{patch}(l, p)$ means replacing layer $l$, position $p$ activations from the clean run.
@@ -118,6 +124,8 @@ graph LR
     E --> F["Patched Run"]
     F --> G["Measure behavior recovery"]
     G --> H["Identify causal components"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Probing vs Mech Interp
@@ -153,6 +161,7 @@ Mech interp has concrete applications for AI safety:
 A feature direction in the residual stream can be detected by projecting activations onto a learned vector.
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Features correspond to interpretable concepts that activate along specific directions.
@@ -165,6 +174,7 @@ Features correspond to interpretable concepts that activate along specific direc
 Sparse autoencoders learn a sparse decomposition of the residual stream into interpretable features.
 
 $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + \lambda \|\text{ReLU}(W_e\mathbf{h} + b_e)\|_1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The reconstruction and sparsity terms balance fidelity against interpretability.
@@ -177,6 +187,7 @@ The reconstruction and sparsity terms balance fidelity against interpretability.
 Activation patching measures a component's causal contribution by replacing its activation with a counterfactual.
 
 $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \text{Score}(\text{fully corrupted})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Patching reveals which layers and positions are causally responsible for the model's outputs.
@@ -189,6 +200,7 @@ Patching reveals which layers and positions are causally responsible for the mod
 The final logit can be decomposed into additive contributions from each attention head and MLP layer.
 
 $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \sum_{h} \text{head}_{l,h}(\mathbf{x})\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.

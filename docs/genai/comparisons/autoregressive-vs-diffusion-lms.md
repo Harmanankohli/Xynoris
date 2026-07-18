@@ -147,6 +147,8 @@ graph TD
     style DLLM fill:#fce4ec
     style DLLM2 fill:#fce4ec
     style DLLM3 fill:#fce4ec
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use Each

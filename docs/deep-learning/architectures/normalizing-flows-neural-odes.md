@@ -14,7 +14,7 @@ Prerequisite: the theoretical foundation of flow matching — invertible transfo
 
 ## TL;DR
 
-Normalizing flows convert a simple distribution (Gaussian) into a complex one through a sequence of invertible transformations, giving exact likelihoods — but at the cost of architectural constraints (coupling layers, 1x1 convolutions). Neural ODEs define continuous-depth models where the forward pass is an ODE solve, trading discretization error for constant memory via the adjoint method. Continuous Normalizing Flows (CNFs) combine both: an ODE defines the flow, and the instantaneous change-of-variables formula gives exact log-likelihoods. This is the theoretical foundation of flow matching.
+**Normalizing flows** are generative models that work by transforming simple random noise (like a bell-curve distribution) into complex data (like a realistic image) through a series of carefully designed, reversible steps. Because each step is reversible, you can run the process both ways: forward to generate new samples, backward to measure exactly how likely a real data point is. **Neural ODEs** take a different angle — instead of discrete steps, the transformation happens continuously, like water flowing rather than jumping in discrete hops. Combining these ideas gives models that can generate data and also precisely measure the probability of any given output, which is useful for detecting anomalies or comparing models.
 
 ## Intuition
 
@@ -33,6 +33,7 @@ Continuous Normalizing Flows are what happens when you turn the shaping process 
 A normalizing flow transforms a simple base distribution $p_Z(z)$ (usually $\mathcal{N}(0, I)$) into a complex target distribution $p_X(x)$ through a sequence of invertible, differentiable transformations $f = f_1 \circ f_2 \circ \cdots \circ f_K$:
 
 $$x = f(z), \quad z \sim p_Z(z)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -41,6 +42,7 @@ $$x = f(z), \quad z \sim p_Z(z)$$
 Since each $f_k$ is invertible, we can compute the density of $x$ using the change-of-variables formula:
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}\right|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -49,6 +51,7 @@ $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}
 Or equivalently, working forwards:
 
 $$p_X(x) = p_Z(z) \cdot \left|\det \frac{\partial f(z)}{\partial z}\right|^{-1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +66,7 @@ The "normalizing" part: we normalize a simple distribution into a complex one. T
 For a single invertible transformation $f: \mathbb{R}^D \to \mathbb{R}^D$:
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det J_{f^{-1}}(x)\right|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -83,12 +87,14 @@ The challenge: computing $\det J$ is $O(D^3)$ for a general $D \times D$ Jacobia
 Uses **affine coupling layers**. Split the input into two halves: $x = [x_a, x_b]$.
 
 $$y_a = x_a$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Identity on first half. Input x ∈ ℝ⁵¹² split: x_a = x₁...x₂₅₆, x_b = x₂₅₇...x₅₁₂. Coupling layer: y_a = x_a (pass through unchanged). Why? x_a will parameterize how x_b transforms. If both halves changed, creating circular dependency (x_a depends on x_b depends on x_a...). Clean separation: x_a → untouched → used by networks s(x_a) and t(x_a) → transform x_b. Next layer: swap roles (mask flips, x_b passes through, x_a transforms).
 
 $$y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -97,6 +103,7 @@ $$y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
 where $s$ (scale) and $t$ (translate) are arbitrary neural networks. The Jacobian of this transformation is lower-triangular:
 
 $$J = \begin{bmatrix} I & 0 \\ \frac{\partial y_b}{\partial x_a} & \text{diag}(\exp(s(x_a))) \end{bmatrix}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -120,6 +127,7 @@ Glow was the first flow that produced visually convincing images (faces, bedroom
 Uses autoregressive transformations where each dimension depends on previous ones:
 
 $$y_i = (x_i - \mu_i(x_{1:i-1})) \cdot \exp(-\alpha_i(x_{1:i-1}))$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -163,6 +171,7 @@ In practice, flows have been largely replaced by diffusion models for image gene
 Neural ODEs define the hidden state $h(t)$ as the solution to an initial value problem:
 
 $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_0) = x$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -171,6 +180,7 @@ $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_0) = x$$
 where $f_\theta$ is a neural network parameterizing the derivative. Instead of stacking discrete layers, we integrate the ODE from $t_0$ to $t_1$:
 
 $$h(t_1) = h(t_0) + \int_{t_0}^{t_1} f_\theta(h(t), t) \, dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -185,6 +195,7 @@ The forward pass is an ODE solve using any black-box solver (Euler, Runge-Kutta,
 An ODE solver approximates the integral by taking discrete steps. For example, Euler's method:
 
 $$h(t + \Delta t) = h(t) + \Delta t \cdot f_\theta(h(t), t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -201,6 +212,7 @@ The problem with naively differentiating through an ODE solver: you'd have to st
 The adjoint method solves this. Define the **adjoint** $a(t) = \partial L / \partial h(t)$. Using the chain rule:
 
 $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -209,6 +221,7 @@ $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}
 The gradients for $\theta$ are:
 
 $$\frac{dL}{d\theta} = -\int_{t_1}^{t_0} a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial \theta} dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -246,6 +259,7 @@ CNFs combine normalizing flows with neural ODEs. Instead of stacking discrete in
 Let $z(t)$ be a point evolving according to:
 
 $$\frac{dz(t)}{dt} = v_\theta(z(t), t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -260,6 +274,7 @@ Unlike discrete flows, CNFs don't require the velocity field to be invertible �
 The key equation in CNFs extends the discrete change-of-variables to continuous time. The log-density evolves according to:
 
 $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -270,6 +285,7 @@ This is the **instantaneous change-of-variables formula** (also known as the con
 Integrating from $t = 0$ to $t = 1$:
 
 $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right) dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -286,6 +302,7 @@ CNFs are the theoretical foundation of flow matching. Flow matching bypasses the
 **Change-of-variables (discrete flow)**:
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}\right|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -294,6 +311,7 @@ $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}
 **Affine coupling layer (RealNVP)**:
 
 $$y_a = x_a, \quad y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -304,6 +322,7 @@ Jacobian determinant: $\prod_i \exp(s(x_a))_i = \exp\left(\sum_i s(x_a)_i\right)
 **Neural ODE forward pass**:
 
 $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_1) = h(t_0) + \int_{t_0}^{t_1} f_\theta(h(t), t) dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -312,6 +331,7 @@ $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_1) = h(t_0) + \int_{t_0}^{t_1}
 **Adjoint equation**:
 
 $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}, \quad a(t) = \frac{\partial L}{\partial h(t)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -320,6 +340,7 @@ $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}
 **Instantaneous change-of-variables (CNF)**:
 
 $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -328,6 +349,7 @@ $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\t
 **Integrated log-likelihood (CNF)**:
 
 $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right) dt$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -336,6 +358,7 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 **Hutchinson's trace estimator**:
 
 $$\text{Tr}(A) \approx \frac{1}{M} \sum_{i=1}^M \epsilon_i^\top A \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0, I)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

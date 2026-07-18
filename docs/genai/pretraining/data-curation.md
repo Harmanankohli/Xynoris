@@ -36,6 +36,8 @@ graph LR
     F --> G["Final corpus"]
     style A fill:#e0f0ff
     style G fill:#d0ffd0
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Common Crawl pipeline details:**
@@ -188,6 +190,7 @@ Starting from a general-purpose model and continuing pre-training on domain-spec
 **MinHash Jaccard similarity estimate:**
 
 $$\hat{J}(A, B) = \frac{1}{k} \sum_{i=1}^{k} \mathbb{1}[h_i(A) = h_i(B)]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, and $k$ is the number of hash functions (typically 128-256).
@@ -198,11 +201,13 @@ where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, 
 **Perplexity filtering threshold:**
 
 $$\text{keep}(d) = \tau_{\text{low}} < \text{PPL}(d) < \tau_{\text{high}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Perplexity is computed using a reference language model like KenLM.
 
 $$\text{PPL}(d) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \log P_{\text{KenLM}}(w_i \mid w_{<i})\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Documents with extreme perplexity (too low = boilerplate, too high = garbage) are filtered out.
@@ -213,6 +218,7 @@ Documents with extreme perplexity (too low = boilerplate, too high = garbage) ar
 **Domain mixing — temperature-based sampling:**
 
 $$p_d = \frac{n_d^{1/T}}{\sum_{d'} n_{d'}^{1/T}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $n_d$ is the number of tokens in domain $d$ and $T$ is a temperature parameter. $T=1$ uses natural proportions; $T \to \infty$ gives uniform distribution across domains. LLaMA uses $T \approx 0.7$ to balance domains.

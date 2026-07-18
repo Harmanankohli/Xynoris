@@ -72,6 +72,8 @@ graph TB
         I -->|Low Quality| R[Quality Penalty]
         H -->|Bad Actor| S[Account Suspension]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -111,6 +113,8 @@ graph LR
     C --> F[Composite Score]
     D --> F
     E --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Signal | Measurement |
@@ -196,6 +200,8 @@ graph LR
     F --> G[Relevance Scoring]
     G --> H[Relevance Filter]
     H --> I[Relevant Ads]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Stage 1: Retrieval** — Use inverted index or embedding-based retrieval to get candidate ads.
@@ -304,6 +310,8 @@ graph TB
     I --> L[Human Decision]
     L -->|Approve| D
     L -->|Reject| F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Multi-Stage Policy Pipeline
@@ -363,6 +371,8 @@ graph TD
     E --> F{Good Standing?}
     F -->|Yes| G[Full Account Access]
     F -->|No| H[Restrictions Applied]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -409,6 +419,8 @@ graph TB
 
     A --> H[Trust in Platform]
     H --> C
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Quality enforcement isn't just a compliance function — it's a revenue optimization function. Better ad quality drives more user engagement, which creates more inventory, which generates more revenue. Treat quality as an investment, not a cost center.

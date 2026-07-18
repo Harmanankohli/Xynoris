@@ -34,6 +34,8 @@ graph LR
     L1 --> A1
     L2 --> A2
     L3 --> A3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Imagine building a chemical plant. At low capacity, basic safety gear suffices. At medium capacity, you need containment systems and emergency shutdown procedures. At high capacity, you need government inspections, remote operation, and fail-safe mechanisms. Frontier safety frameworks do the same for AI: they define what safety measures are required based on what the model can do.
@@ -65,6 +67,7 @@ OpenAI's framework tracks four risk categories with a scoring system:
 **Risk categories:**
 
 $$\text{Risk Score}_c = f(\text{Capability}_c, \text{Deployment Context}_c, \text{Safeguard Robustness}_c)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each category is scored on a 1–4 scale:
@@ -124,6 +127,8 @@ graph TD
     F -->|No| H[Block Deployment]
     G --> I[Independent Audit]
     I --> J[Deploy / Release]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

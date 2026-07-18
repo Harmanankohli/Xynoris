@@ -34,6 +34,8 @@ graph LR
     style H fill:#f96
     style I fill:#f96
     style J fill:#f96
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Think of data provenance like the supply chain for food. You want to know where each ingredient came from, who handled it, how it was processed, and whether it meets safety standards. For AI training data, "ingredients" are web pages, books, images, and code — each with different licenses, quality, and potential contaminants.
@@ -187,6 +189,7 @@ Without provenance, you don't know what's in your training data. This exposes yo
 Evaluation data mixed into training data inflates benchmark scores:
 
 $$\text{True Performance} = \text{Measured Performance} - \text{Contamination Bias}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Without provenance tracking, you can't certify that your evaluation data is clean.

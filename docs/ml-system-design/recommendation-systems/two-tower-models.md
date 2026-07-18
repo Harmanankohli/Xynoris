@@ -53,6 +53,8 @@ graph TB
         L --> M
         M --> N["Top-K Candidates<br/>in &lt;5ms"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key insight**: Because the two towers only interact via dot product, we can:
@@ -100,6 +102,7 @@ The item tower encodes static item properties:
 Both tower outputs are L2-normalized before dot product:
 
 $$\text{sim}(u, v) = \frac{u}{\|u\|_2} \cdot \frac{v}{\|v\|_2} = \cos(\theta_{u,v})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This constrains all embeddings to the unit hypersphere, making dot product equivalent to cosine similarity. Benefits:
@@ -108,7 +111,7 @@ This constrains all embeddings to the unit hypersphere, making dot product equiv
 - ANN indexes (FAISS with inner product) work correctly on normalized vectors.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Normalizing makes similarity mean "same direction," not "same size." Every user and item becomes a point on the unit hypersphere, and the similarity between **u** and **v** is just the angle between them — cosine similarity. By normalizing both vectors (**u/‖u‖₂** and **v/‖v‖₂**), the dot product equals exactly **cos(θ)**. Why does this matter? Without normalization, a popular item with a long vector could score high with everyone just because it's "big," not because it's relevant. Normalizing forces every item to compete on direction (which features match) rather than magnitude (how popular it is). It also lets you pre-compute all 100M item embeddings offline, stuff them into an ANN index, and at request time just compute the user's point and find the nearest items in under a millisecond.
+    Normalizing makes similarity mean "same direction," not "same size." Without normalization, a popular item with a very large vector could score high with everyone just because it's "big" — not because it's actually relevant to that user. Imagine one person's resume is a single page and another's is 50 pages of equal content; the 50-page one would look more similar to any query just due to sheer size. Normalizing shrinks every vector to the same length, so the model has to compare direction (which features match) rather than size (how much content is there). The practical bonus: you can precompute all 100M item embeddings once, store them in a fast index, and at request time just find the items whose direction is closest to the user's direction — in under a millisecond.
 
 ## Training
 
@@ -117,6 +120,7 @@ This constrains all embeddings to the unit hypersphere, making dot product equiv
 The standard training objective treats retrieval as a multi-class classification problem:
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(u, v^+) / \tau)}{\exp(\text{sim}(u, v^+) / \tau) + \sum_{j=1}^{K} \exp(\text{sim}(u, v_j^-) / \tau)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $v^+$ is the positive item, $v_j^-$ are negatives, and $\tau$ is a temperature parameter.
@@ -222,11 +226,14 @@ graph TB
     D --> H
     B --> I["Task Head 3<br/>Watch Time &gt; 30s"]
     D --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Training**: Multi-task loss with uncertainty weighting (Kendall et al.):
 
 $$\mathcal{L} = \frac{1}{2\sigma_1^2} \mathcal{L}_{click} + \frac{1}{2\sigma_2^2} \mathcal{L}_{purchase} + \frac{1}{2\sigma_3^2} \mathcal{L}_{watch} + \log \sigma_1 + \log \sigma_2 + \log \sigma_3$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The learnable $\sigma_i$ parameters automatically balance the task losses.
@@ -283,7 +290,7 @@ Meta's two-tower approach for Instagram and Facebook feed:
 ### Common Questions
 
 - **Q**: "Why not just use a single model for both retrieval and ranking?"
-  **A**: Latency. Scoring 100M items with a cross-network is $O(100M \times \text{model\_cost})$. With two-tower + ANN, it's $O(\text{user\_tower} + K)$ where $K$ is the ANN result count.
+  **A**: Latency. Scoring 100M items with a cross-network is $O(100M \times \text{model cost})$. With two-tower + ANN, it's $O(\text{user tower} + K)$ where $K$ is the ANN result count.
 
 - **Q**: "How do you handle new items with no trained embeddings?"
   **A**: Bootstrap the item tower with content features only (text, image, category). The tower doesn't need interaction data — it can produce a reasonable embedding from features alone.

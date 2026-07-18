@@ -60,6 +60,8 @@ flowchart TD
     style SPLIT fill:#E8A838,color:#fff
     style TEMPORAL fill:#50B86C,color:#fff
     style USER fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Strategy | How It Works | When to Use | Pitfalls |
@@ -123,6 +125,8 @@ flowchart TD
     style CTRL fill:#6C757D,color:#fff
     style TREAT fill:#E8A838,color:#fff
     style STAT fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Hypothesis & Sample Size
@@ -222,6 +226,8 @@ flowchart TD
     style START fill:#4A90D9,color:#fff
     style MERGED fill:#E8A838,color:#fff
     style WINNER fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Aspect | A/B Test | Interleaving |
@@ -252,6 +258,8 @@ flowchart LR
     style FIVE fill:#E8A838,color:#fff
     style TWENTYFIVE fill:#4A90D9,color:#fff
     style FULL fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Stage | Traffic % | Duration | Purpose | Gate to Next Stage |

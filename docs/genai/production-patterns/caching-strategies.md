@@ -34,6 +34,8 @@ flowchart LR
     C -->|No| E[Call LLM]
     E --> F[Cache Response]
     F --> G[Return Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -71,6 +73,8 @@ flowchart TD
     D -->|No| F[Call LLM]
     F --> G[Embed + Cache Response]
     G --> H[Return Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```python
@@ -126,6 +130,8 @@ flowchart LR
         A2[System Prompt + Context] --> B2["KV-Cache: reused!"]
         C2[User Query 2] --> D2[Generate]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Provider | Feature | Cost Reduction | Requirements |
@@ -210,6 +216,7 @@ class CacheInvalidator:
 **Cost savings from caching** — if the cache hit rate is $h$ and the cost per LLM call is $C$:
 
 $$\text{Savings} = h \cdot C \cdot N$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -220,17 +227,21 @@ where $N$ is total requests. With $h = 0.4$ and $C = \$0.01$: $4,000 saved per 1
 **Semantic cache false positive rate** — if the similarity threshold is $\tau$ and the embedding space has a false positive distribution:
 
 $$\text{FPR}(\tau) = P(\text{sim}(q_1, q_2) > \tau \mid q_1 \neq q_2 \text{ semantically})$$
+
 <!-- eli5-skip: notation restatement -->
 
 Typical: $\tau = 0.95$ gives FPR ≈ 2-5%. $\tau = 0.90$ gives FPR ≈ 10-15%. Tune based on your error tolerance.
 
 **Prefix caching efficiency** — if the shared prefix is $P$ tokens and the unique suffix is $S$ tokens:
+
 $$\text{Cost with cache} = P \cdot c_{\text{cached}} + S \cdot c_{\text{full}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Without caching, the full sequence is re-computed at the full rate.
 
 $$\text{Cost without cache} = (P + S) \cdot c_{\text{full}}$$
+
 <!-- eli5-skip: notation restatement -->
 With Anthropic's pricing ($c_{\text{cached}} = 0.1 \cdot c_{\text{full}}$): a 90% prefix saves 81% of input cost.
 
@@ -375,30 +386,44 @@ class CachedAnthropicClient:
 ## Interview Angle
 
 **Q: When should you use semantic caching vs exact-match caching?**
+
 A: Exact-match when queries are deterministic and repeated (batch processing, eval pipelines, API integrations with fixed prompts). Semantic caching when queries vary in wording but have similar intent (customer support FAQ, search). Semantic caching has higher hit rate but risk of false positives — "How do I cancel?" vs "How do I upgrade?" look similar but have different answers. Always combine with a confidence threshold and user feedback loop.
 
 **Q: What's the risk of caching LLM responses?**
+
 A: Three risks. (1) **Staleness**: cached answers reflect outdated context. (2) **Non-determinism**: the same prompt can produce different responses (temperature > 0, model updates). Cache only with temperature=0. (3) **Cache poisoning**: adversarial inputs that match the cache key but expect different outputs. Mitigate with TTL, version-stamped keys, and event-driven invalidation.
 
 **Q: How does prefix caching differ from response caching?**
+
 A: Response caching stores the final text output — skip the entire LLM call. Prefix caching stores the KV-cache for shared prompt prefixes — still call the model, but skip recomputing the prefix. Prefix caching doesn't help with repeated queries (different user messages), but it helps with long shared contexts (system prompts, RAG context). They're complementary: response cache for identical queries, prefix cache for shared context.
 
 **Q: How do you invalidate caches when your knowledge base updates?**
+
 A: Version-stamp your cache keys with the knowledge base version. When the KB updates, increment the version — all old cache entries become misses naturally (different key). For semantic caches, you may need to explicitly evict entries whose source documents have changed. Event-driven invalidation: publish a "KB updated" event, cache subscriber evicts affected entries.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Should you cache streaming responses?** — Cache the assembled full response after the stream completes. Serve the cached response as a non-streaming response, or re-stream the cached text character by character for consistent UX.
+1. **Should you cache streaming responses?**
 
-2. **How do you handle cache for tool-using agents?** — Cache the full agent trajectory (tool calls + results + final response). But tool results may be time-sensitive (stock prices, weather). TTL must account for data freshness, not just prompt identity.
+   Cache the assembled full response after the stream completes. Serve the cached response as a non-streaming response, or re-stream the cached text character by character for consistent UX.
 
-3. **What about multi-turn conversations?** — Cache the full message history as the key. But history grows with each turn, reducing hit rate. Alternative: cache per-turn (user message + relevant context summary), not the full history.
+2. **How do you handle cache for tool-using agents?**
 
-4. **How do you measure cache correctness?** — Run a sample of cache hits through the LLM and compare. If the fresh response differs significantly from the cached one, it's a false positive. Track false positive rate over time.
+   Cache the full agent trajectory (tool calls + results + final response). But tool results may be time-sensitive (stock prices, weather). TTL must account for data freshness, not just prompt identity.
 
-5. **Can you cache across users?** — Yes, if the query is user-independent (general knowledge questions). No, if the system prompt includes user-specific context (personalization, user history). Hash only the user-independent parts for the cache key.
+3. **What about multi-turn conversations?**
+
+   Cache the full message history as the key. But history grows with each turn, reducing hit rate. Alternative: cache per-turn (user message + relevant context summary), not the full history.
+
+4. **How do you measure cache correctness?**
+
+   Run a sample of cache hits through the LLM and compare. If the fresh response differs significantly from the cached one, it's a false positive. Track false positive rate over time.
+
+5. **Can you cache across users?**
+
+   Yes, if the query is user-independent (general knowledge questions). No, if the system prompt includes user-specific context (personalization, user history). Hash only the user-independent parts for the cache key.
 
 ---
 

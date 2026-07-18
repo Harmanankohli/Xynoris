@@ -67,12 +67,16 @@ graph TD
         A3 --> O2
         A4 --> O2
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **Dropout Forward Pass (Training):**
-   $$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
+
+$$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -84,7 +88,9 @@ graph TD
    - $\frac{1}{1-p}$: inverted scaling (so expected value is preserved)
 
 2. **L2 Regularization (Weight Decay):**
-   $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
+
+$$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -92,7 +98,8 @@ graph TD
 
    The gradient of the regularized loss adds a linear weight decay term.
 
-   $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
+$$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -104,7 +111,9 @@ graph TD
    - $\|\theta\|_2^2 = \sum_j \theta_j^2$: sum of squared weights
 
 3. **L1 Regularization (Lasso):**
-   $$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
+
+$$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -114,7 +123,9 @@ graph TD
    - Encourages sparsity (drives some weights exactly to zero)
 
 4. **Elastic Net (L1 + L2):**
-   $$L_{\text{total}} = L_{\text{data}} + \lambda_1 \|\theta\|_1 + \frac{\lambda_2}{2} \|\theta\|_2^2$$
+
+$$L_{\text{total}} = L_{\text{data}} + \lambda_1 \|\theta\|_1 + \frac{\lambda_2}{2} \|\theta\|_2^2$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

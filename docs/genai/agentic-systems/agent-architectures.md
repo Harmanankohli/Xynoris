@@ -68,7 +68,9 @@ Think of different ways to run a kitchen:
         R1 --> E2["Executor: Step 2"]
         R2 --> E3["Executor: Step 3"]
         E3 --> F[Final Answer]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     - **Cost:** ~$0.01 (plan) + execution
     - **Best for:** Complex multi-step tasks, explicit planning visibility, dependent steps
@@ -90,7 +92,9 @@ Think of different ways to run a kitchen:
         A2 --> S
         A3 --> S
         S --> F[Final Response]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     - **Cost:** ~$0.05-0.10 (coordination overhead)
     - **Best for:** Diverse expertise needed, independent sub-tasks, separation of concerns
@@ -123,7 +127,9 @@ Think of different ways to run a kitchen:
             D3 --> D1
             D3 --> D4[Deliver]
         end
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     | Scenario | Recommended |
     |----------|------------|
@@ -157,6 +163,8 @@ flowchart LR
         D3 -->|Done| D4[Deliver]
         D5[Memory] <--> D2
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -283,27 +291,40 @@ app = graph.compile()
 ## Interview Angle
 
 **Q: When would you choose ReAct over Plan-and-Execute?**
+
 A: ReAct for simple, linear tasks where the path is clear. Plan-and-Execute for complex tasks with dependencies where you need to reason about the overall strategy before acting. ReAct is cheaper (fewer LLM calls for simple tasks) but can wander on complex ones.
 
 **Q: What's the biggest failure mode of each pattern?**
+
 A: ReAct — gets stuck in loops, wastes steps. Plan-and-Execute — bad initial plan cascades through all steps. Supervisor — routing errors and coordination overhead. Deep Agent — unbounded cost and time, can go off-track.
 
 **Q: How do you add guardrails to a Deep Agent?**
+
 A: Max iteration limits, cost budgets, time limits, human-in-the-loop checkpoints, output quality validators, and structured self-reflection prompts that force the agent to evaluate progress against specific criteria.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **How does LangGraph implement these patterns?** — LangGraph uses a stateful graph where nodes are functions (often LLM calls) and edges are conditional routing. The graph passes state through, and any node can modify it.
+1. **How does LangGraph implement these patterns?**
 
-2. **Can you combine patterns?** — Yes, and you should. A Supervisor might delegate to agents that internally use ReAct. A Plan-and-Execute executor might be a Deep Agent for complex sub-tasks.
+   LangGraph uses a stateful graph where nodes are functions (often LLM calls) and edges are conditional routing. The graph passes state through, and any node can modify it.
 
-3. **What about streaming?** — Each pattern can stream intermediate results. LangGraph supports streaming at any node boundary, so you can show the user the current step, thought, or agent output in real-time.
+2. **Can you combine patterns?**
 
-4. **How do you evaluate agent architectures?** — Task completion rate, average steps to completion, cost per task, latency, and human preference in A/B tests. LMSYS Chatbot Arena style evaluation is emerging for agents.
+   Yes, and you should. A Supervisor might delegate to agents that internally use ReAct. A Plan-and-Execute executor might be a Deep Agent for complex sub-tasks.
 
-5. **What's the role of the system prompt?** — Critical. It defines the agent's persona, available tools, behavioral constraints, and output format. A bad system prompt causes more failures than a bad architecture choice.
+3. **What about streaming?**
+
+   Each pattern can stream intermediate results. LangGraph supports streaming at any node boundary, so you can show the user the current step, thought, or agent output in real-time.
+
+4. **How do you evaluate agent architectures?**
+
+   Task completion rate, average steps to completion, cost per task, latency, and human preference in A/B tests. LMSYS Chatbot Arena style evaluation is emerging for agents.
+
+5. **What's the role of the system prompt?**
+
+   Critical. It defines the agent's persona, available tools, behavioral constraints, and output format. A bad system prompt causes more failures than a bad architecture choice.
 
 ---
 

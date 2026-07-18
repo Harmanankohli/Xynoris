@@ -52,7 +52,9 @@ Embedded methods perform feature selection *during* model training. They combine
 ## Key Equations
 
 1. **Pearson Correlation:**
+
 $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -64,7 +66,9 @@ $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x
    - Range: $[-1, 1]$. Values near $\pm 1$ indicate strong linear relationships.
 
 2. **Mutual Information (for discrete variables):**
+
 $$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(y)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -75,7 +79,9 @@ $$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(
    - $I(X;Y) = 0$ iff $X$ and $Y$ are independent. Higher values mean stronger dependency.
 
 3. **Lasso Penalty (L1):**
+
 $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} |\beta_j|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -86,7 +92,9 @@ $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} 
    - The L1 penalty shrinks some $\beta_j$ to exactly zero, performing feature selection.
 
 4. **Gini Importance (for a single split):**
+
 $$\Delta G = G_{\text{parent}} - \frac{n_{\text{left}}}{n} G_{\text{left}} - \frac{n_{\text{right}}}{n} G_{\text{right}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

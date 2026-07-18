@@ -17,7 +17,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The context window is the maximum number of tokens an LLM can process in a single forward pass. It's determined by the model's **positional encoding** (trained positions) and **attention complexity** ($O(N^2)$ in compute and memory). Modern models push context from 2K (GPT-2) to 128K-1M+ tokens using techniques like **position interpolation**, **NTK-aware scaling**, **YaRN**, **sliding window attention**, and **Ring Attention**. However, longer context isn't always better — models suffer from **"lost in the middle"** (poor utilization of middle-context information), and **RAG** often outperforms brute-force long context for information retrieval tasks.
+The **context window** is how many tokens (roughly: word-pieces) an LLM can read and reason about at once. Early models (GPT-2) could handle ~2,000 tokens (~1,500 words). Modern models support 128,000–1,000,000+ tokens. Two things limit context: (1) the model was trained on sequences up to a certain length, so it doesn't know how to handle positions beyond that; (2) the attention computation costs grow quadratically with length — double the context, four times the computation. Techniques like position interpolation and specialized attention patterns extend context without retraining. However, longer context isn't always better: models tend to ignore content in the middle of a very long context (the "lost in the middle" problem), and for retrieval tasks, searching a database (RAG) is often more accurate and cheaper than stuffing everything into the context window.
 
 ## Intuition
 
@@ -53,6 +53,7 @@ Three factors set the maximum context window:
 Standard self-attention computes pairwise scores between all tokens:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -71,6 +72,7 @@ Flash Attention reduces memory to $O(N)$ (no attention matrix materialization) b
 Each layer attends only to a fixed window of $w$ tokens:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -79,6 +81,7 @@ $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\ri
 Information propagates through layers: layer $l$ sees $l \times w$ positions. With 32 layers and $w = 4096$:
 
 $$\text{Effective context} = 32 \times 4096 = 131,072 \text{ tokens}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Memory**: $O(w \cdot N)$ instead of $O(N^2)$.
@@ -104,6 +107,7 @@ Attend to a subset of positions using a fixed or learned pattern:
 Scale positions to fit within the training range:
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -118,6 +122,7 @@ For a model trained at $L = 4K$ extended to $L = 32K$, positions 0-32K are mappe
 Adjust the RoPE base frequency:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}, \quad \alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -134,6 +139,7 @@ The most effective approach — combines:
 4. **Temperature correction** on attention logits:
 
 $$\text{Attention} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -169,6 +175,8 @@ LLMs attend poorly to information in the middle of long contexts:
 ```mermaid
 graph LR
     A["Beginning: High Attention"] --> B["Middle: Low Attention"] --> C["End: High Attention"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Experiment** (Liu et al., 2023): Place a key fact at different positions in a long context. Performance peaks when the fact is at the beginning or end, dropping significantly in the middle.
@@ -205,6 +213,7 @@ graph LR
 **Attention complexity**:
 
 $$\text{FLOPs} = O(N^2 d), \quad \text{Memory} = O(N^2) \text{ (standard)}, \quad O(N) \text{ (Flash)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -213,6 +222,7 @@ $$\text{FLOPs} = O(N^2 d), \quad \text{Memory} = O(N^2) \text{ (standard)}, \qua
 **Position interpolation scaling factor**:
 
 $$\alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -221,6 +231,7 @@ $$\alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
 **YaRN temperature correction**:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -229,6 +240,7 @@ $$t = 0.1 \ln(\alpha) + 1$$
 **Sliding window effective context**:
 
 $$L_{\text{eff}} = l \times w$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -236,7 +248,8 @@ $$L_{\text{eff}} = l \times w$$
 
 **KV-cache memory at context length $N$**:
 
-$$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b$$
+$$M_{\text{kv}} = 2 \times L \times n_{\text{kv heads}} \times d_{\text{head}} \times N \times b$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -28,11 +28,13 @@ The crux of Mask R-CNN is the **mask head**: a small FCN applied to each region 
 Mask R-CNN optimizes three losses jointly:
 
 $$\mathcal{L} = \mathcal{L}_{\text{RPN}} + \mathcal{L}_{\text{cls}} + \mathcal{L}_{\text{box}} + \mathcal{L}_{\text{mask}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{L}_{\text{mask}}$ is the average binary cross-entropy loss over pixels in each region proposal for the correct class:
 
 $$\mathcal{L}_{\text{mask}} = -\frac{1}{N_{\text{pos}}} \sum_{i} \sum_{j} \left[ y_{ij} \log \hat{y}_{ij} + (1 - y_{ij}) \log(1 - \hat{y}_{ij}) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: for each positive region proposal (one containing an object), compute pixel-wise binary cross-entropy between the predicted mask and the ground truth mask. The loss is averaged over all positive proposals. Only the $k$-th mask head — corresponding to the ground-truth class — receives gradient. Other mask heads produce no gradient, forcing specialization.
@@ -63,6 +65,8 @@ graph TD
     E --> F[Box Head: Class + Box]
     E --> G[Mask Head: Binary Mask per Instance]
     F --> H[Output: Class + Box + Mask]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Mask R-CNN adds a mask branch parallel to the existing classification and box regression branches. The mask branch is a small FCN applied to each RoI, predicting a $m \times m$ binary mask (typically 28×28). During inference, the predicted mask is upsampled to the RoI's size and thresholded at 0.5.

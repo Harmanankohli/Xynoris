@@ -27,6 +27,8 @@ flowchart TD
     Next --> End{"All Cells?"}
     End -->|No| Find
     End -->|Yes| Result["Return Count"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Number of Islands (Medium)

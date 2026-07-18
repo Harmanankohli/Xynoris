@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-ControlNet adds spatial conditioning to diffusion models by freezing the base model and training a trainable copy whose outputs are injected via zero-convolution layers — enabling edge maps, depth maps, pose skeletons, and segmentation masks to guide generation without modifying the underlying diffusion model. **Zero convolution** is the key innovation: a $1\times1$ convolution initialized to all zeros that starts as an identity block and gradually learns conditioning during training, preventing noise from corrupting the base model's features. **LoRA** (Low-Rank Adaptation) provides a lightweight alternative for conditioning: instead of training a full network copy, it freezes the base model and inserts rank-decomposed weight updates ($\Delta W = BA$), reducing trainable parameters from billions to millions. The trade-off: ControlNet offers precise spatial control (edges, depth, pose) but requires storing the conditioned copy; LoRA offers cheap fine-tuning for style/subject adaptation but lacks spatial precision. Together they form the conditioning stack for modern image generation pipelines.
+**ControlNet** is an add-on for image generation models (like Stable Diffusion) that gives you precise spatial control: instead of just writing a text prompt, you can also provide a skeleton, edge map, depth map, or pose outline and the model will generate an image that follows that exact structure. The key trick: the original model is frozen, and ControlNet trains a separate "shadow copy" of the model's architecture that learns to interpret the spatial guide and inject that guidance into the main model's processing. This way you get pixel-precise control over where things appear without retraining the base model. **LoRA** provides a lighter alternative for style control (e.g., "generate in this artist's style") but doesn't give you the spatial precision that ControlNet does — the two serve different purposes and are often combined in production pipelines.
 
 ## Intuition
 
@@ -39,6 +39,8 @@ flowchart TD
         LORA -->|ΔW = BA| LUNET
         LUNET --> LOUT[Generated Image]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -48,6 +50,7 @@ flowchart TD
 Given a pre-trained diffusion model $\boldsymbol{\epsilon}_\theta$, ControlNet creates a trainable copy $\boldsymbol{\epsilon}_c$ that mirrors the encoder part of the U-Net. The key mechanism is zero convolution $\mathcal{Z}$:
 
 $$ \mathbf{y}_c = \mathcal{Z}(\mathbf{F}(\mathbf{x} + \mathcal{Z}(\mathbf{c}))) + \mathbf{x} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -64,6 +67,7 @@ Read this as: the conditioning input $\mathbf{c}$ passes through a zero convolut
     ControlNet is a teacher's assistant who whispers hints during a test. The test (base model) is fully trained and shouldn't change. The assistant (ControlNet) reads the rule book (conditioning input) and whispers corrections to the student's answers. The crucial part: the assistant's whispers start at zero volume (zero convolution), so at first the student works unaided. Over practice, the assistant learns exactly when and how loudly to whisper. The student never changes — only the assistant learns.
 
 $$ \mathcal{L} = \mathbb{E}_{\mathbf{z}_0, t, \mathbf{c}_t, \mathbf{c}_f, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, t, \mathbf{c}_t, \mathbf{c}_f) \|^2 \right] $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{c}_t$ is the text conditioning and $\mathbf{c}_f$ is the ControlNet spatial conditioning (edge map, depth, etc.). The loss is the standard diffusion noise-prediction MSE, but the model now receives both text and spatial conditioning.
@@ -73,11 +77,13 @@ where $\mathbf{c}_t$ is the text conditioning and $\mathbf{c}_f$ is the ControlN
 A zero convolution is a $1\times 1$ convolution with weights $\mathcal{W} = \mathbf{0}$ and bias $\mathbf{b} = \mathbf{0}$. At initialization:
 
 $$ \mathcal{Z}(\mathbf{x}) = \mathbf{0} \cdot \mathbf{x} + \mathbf{0} = \mathbf{0} $$
+
 <!-- eli5-skip: explained in prose above -->
 
 This means the ControlNet output is zero at the start of training. The gradient through $\mathcal{Z}$ is:
 
 $$ \frac{\partial \mathcal{L}}{\partial \mathcal{W}} = \frac{\partial \mathcal{L}}{\partial \mathbf{y}} \cdot \mathbf{x}^T $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Since $\mathcal{W} = \mathbf{0}$, $\mathbf{x}$ is the base model's feature — not noise — so the gradient provides a meaningful learning signal immediately. The zero convolution learns to ramp up its output gradually as training progresses, preventing the random conditioning signal from corrupting the base model's feature statistics.
@@ -102,9 +108,11 @@ Since $\mathcal{W} = \mathbf{0}$, $\mathbf{x}$ is the base model's feature — n
 LoRA (Low-Rank Adaptation) freezes the base model weights $W_0 \in \mathbb{R}^{d \times k}$ and learns a low-rank update $\Delta W$:
 
 $$ W = W_0 + \Delta W = W_0 + BA $$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$ B \in \mathbb{R}^{d \times r}, \quad A \in \mathbb{R}^{r \times k}, \quad r \ll \min(d, k) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |

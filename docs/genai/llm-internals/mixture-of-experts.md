@@ -45,6 +45,7 @@ Attention → LayerNorm → MoE(FFN_1, FFN_2, ..., FFN_n) → LayerNorm
 Each token is routed to $k$ out of $n$ experts (typically $k = 1$ or $k = 2$):
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
@@ -54,6 +55,7 @@ where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 **Token-choice routing** (most common): Each token picks its top-$k$ experts.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x))$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $W_r \in \mathbb{R}^{n \times d}$ is the router weight matrix. Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
@@ -79,6 +81,7 @@ Without constraints, the router collapses: it routes most tokens to a few "popul
 **Auxiliary loss** (Switch Transformer): Add a load-balancing loss:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ is the average router probability for expert $i$. This loss is minimized when all experts receive equal load ($f_i = 1/n$).
@@ -86,6 +89,7 @@ where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ is the aver
 **DeepSeek's approach**: Use a bias term in the router that's updated based on expert load. No auxiliary loss needed — simpler and more stable.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b))$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $b$ is adjusted based on expert utilization.
@@ -103,6 +107,8 @@ graph TD
     C --> F[All-Reduce]
     D --> F
     E --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Challenge**: All-to-all communication — tokens must be sent to the GPU holding their selected expert, then results sent back. Communication overhead can dominate at small batch sizes.
@@ -153,6 +159,7 @@ graph TD
 **MoE layer output**:
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -161,6 +168,7 @@ $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 **Router gating (top-k)**:
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -169,6 +177,7 @@ $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 **Load-balancing loss**:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -177,6 +186,7 @@ $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 **FLOPs per token** (MoE layer):
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -185,6 +195,7 @@ $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_
 **Efficiency ratio**:
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

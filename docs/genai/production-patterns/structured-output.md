@@ -94,6 +94,7 @@ In production, every LLM response feeds into code — a database insert, an API 
 **Constrained decoding probability** — at each step $t$, the model computes logits $\mathbf{z}_t$ over vocabulary $V$. The grammar defines a set of valid tokens $V_t^{\text{valid}} \subseteq V$:
 
 $$P(w_t \mid w_{<t}, \text{schema}) = \frac{\exp(z_{w_t})}{\sum_{w \in V_t^{\text{valid}}} \exp(z_w)} \quad \text{for } w_t \in V_t^{\text{valid}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 Tokens outside $V_t^{\text{valid}}$ get probability 0. This is a **conditional distribution** — the model's preferences are preserved among valid tokens only.
@@ -101,6 +102,7 @@ Tokens outside $V_t^{\text{valid}}$ get probability 0. This is a **conditional d
 **Retry probability** — without constrained decoding, the probability of valid output after $n$ retries:
 
 $$P(\text{valid after } n) = 1 - (1 - p)^n$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $p$ is the single-shot validity rate. If $p = 0.7$, you need 3 retries for 97% success.
@@ -195,30 +197,44 @@ result = Output(**response.content[0].input)
 ## Interview Angle
 
 **Q: What's the difference between JSON mode and constrained decoding?**
+
 A: JSON mode guarantees the output is valid JSON. Constrained decoding guarantees the output is valid JSON *matching a specific schema*. JSON mode can return `{}` when you expected a `User` object. Constrained decoding uses a finite-state machine to mask logits at each token, so only schema-compliant tokens are possible. No retries needed.
 
 **Q: When would you use function calling for structured output instead of response_format?**
+
 A: When the provider doesn't support `response_format` with a schema (e.g., Anthropic), or when you want the model to have the *option* of calling a tool versus responding normally. Function calling is a superset — structured output is a special case where you always force the tool call.
 
 **Q: What are the tradeoffs of constrained decoding?**
+
 A: Pros: guaranteed validity, no retries, lower latency. Cons: requires access to model logits (can't use with some API providers), grammar compilation overhead, can reduce output quality if the schema is overly restrictive (the model's preferred tokens may be masked).
 
 **Q: How do you handle streaming with structured output?**
+
 A: You accumulate the streamed JSON chunks and parse once complete. With constrained decoding, each partial stream is a valid prefix of a valid JSON object. Libraries like Instructor handle this automatically.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Does constrained decoding hurt output quality?** — Slightly. Masking logits forces the model to choose suboptimal tokens when its preferred token is invalid. For well-designed schemas, the effect is minimal. For overly restrictive schemas (deeply nested, many required fields), quality can degrade noticeably.
+1. **Does constrained decoding hurt output quality?**
 
-2. **How do you handle nested objects and arrays?** — JSON Schema supports `items`, `properties`, and `additionalProperties`. Constrained decoding handles these via pushdown automata (not just finite-state machines) because JSON has nested structure requiring a stack.
+   Slightly. Masking logits forces the model to choose suboptimal tokens when its preferred token is invalid. For well-designed schemas, the effect is minimal. For overly restrictive schemas (deeply nested, many required fields), quality can degrade noticeably.
 
-3. **What about enum constraints?** — Both OpenAI Structured Outlines and Outlines enforce enum values at the token level. The model literally cannot generate a value outside the enum. This is one of the strongest guarantees.
+2. **How do you handle nested objects and arrays?**
 
-4. **Can you use Zod instead of Pydantic?** — Yes, for TypeScript. Libraries like `zod-to-json-schema` convert Zod schemas to JSON Schema. The Vercel AI SDK uses this pattern natively.
+   JSON Schema supports `items`, `properties`, and `additionalProperties`. Constrained decoding handles these via pushdown automata (not just finite-state machines) because JSON has nested structure requiring a stack.
 
-5. **What if the model can't fill the schema?** — Add optional fields, default values, or "unknown" enum values. A rigid schema that rejects valid inputs is worse than a flexible one that accepts some noise.
+3. **What about enum constraints?**
+
+   Both OpenAI Structured Outlines and Outlines enforce enum values at the token level. The model literally cannot generate a value outside the enum. This is one of the strongest guarantees.
+
+4. **Can you use Zod instead of Pydantic?**
+
+   Yes, for TypeScript. Libraries like `zod-to-json-schema` convert Zod schemas to JSON Schema. The Vercel AI SDK uses this pattern natively.
+
+5. **What if the model can't fill the schema?**
+
+   Add optional fields, default values, or "unknown" enum values. A rigid schema that rejects valid inputs is worse than a flexible one that accepts some noise.
 
 ---
 

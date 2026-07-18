@@ -64,6 +64,8 @@ flowchart TD
     D -->|Yes| O[Final Output]
     D -->|No| R[Revise]
     R --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ```mermaid
@@ -196,6 +198,8 @@ flowchart TD
     J --> S[Synthesized Answer]
     A -.->|Rebuttal| J
     B -.->|Rebuttal| J
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **When to use**: Questions with genuine ambiguity, ethical decisions, strategic analysis. Not useful for factual questions where one side is wrong.
@@ -242,39 +246,56 @@ LLMs consistently make answers *worse* through self-reflection on factual and re
 ## Interview Angle
 
 **Q: Walk me through a critique-revise loop for code generation.**
+
 A: Generate code, then feed it to a separate critic prompt that evaluates against criteria — correctness, efficiency, style. The critic returns structured JSON scores. If below threshold, feedback goes back to the generator with the critique appended. Loop until threshold or max iterations. The ground truth is test execution, not just the critic's opinion.
 
 **Q: What's the difference between simple reflection and the Evaluator-Optimizer pattern?**
+
 A: Simple reflection uses the same model in the same context window. The evaluator in Evaluator-Optimizer is a completely separate agent instance with its own system prompt, rubric, and chat history. This prevents rubber-stamping and allows the evaluator to specialize — you can even use a different model for each role.
 
 **Q: When would you use multi-perspective critique?**
+
 A: When quality has multiple independent dimensions that are hard to evaluate in one pass — things like factual accuracy, tone, completeness, and legal compliance. Each perspective gets a focused prompt, and you synthesize the results.
 
 **Q: Explain the self-correction paradox.**
+
 A: LLMs often make answers worse when asked to self-correct without external grounding. They introduce new errors or "correct" things that were right. The fix is to ground reflection in external signals — test execution, retrieval, tool outputs — not just the model's own judgment.
 
 **Q: How do you prevent infinite reflection loops?**
+
 A: Always set max iterations (3-5 is usually enough). Use a score threshold that triggers acceptance. On the last iteration, output whatever you have. Log the number of iterations as a quality signal.
 
 **Q: When is Constitutional AI better than a free-form critic?**
+
 A: When rules are well-defined and the cost of violation is high — safety guidelines, brand voice rules, regulatory compliance. The constitution constrains what the critic checks. Free-form critique is better for open-ended creative tasks where rules don't capture quality.
 
 **Q: What model should you use for the critic?**
+
 A: A smaller, cheaper model works surprisingly well for evaluation. GPT-4o-mini or Claude Haiku as critic with GPT-4o or Claude Sonnet as generator is a common cost-effective split. The critic needs good judgment, not broad knowledge.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Does reflection help with chain-of-thought reasoning?** — Not directly. CoT improves reasoning *during* generation. Reflection evaluates the *output*. They're complementary — use CoT in the generator, reflection on the result.
+1. **Does reflection help with chain-of-thought reasoning?**
 
-2. **How do you evaluate the evaluator?** — Hold out a test set with known-good answers. Measure how often the evaluator correctly accepts good outputs and rejects bad ones. This is a classifier evaluation — precision and recall of the critic.
+   Not directly. CoT improves reasoning *during* generation. Reflection evaluates the *output*. They're complementary — use CoT in the generator, reflection on the result.
 
-3. **What about streaming with reflection?** — Reflection is inherently multi-pass. You can stream the first pass, then revise. The user sees the initial output improve in real-time.
+2. **How do you evaluate the evaluator?**
 
-4. **Can you chain multiple reflection passes?** — Yes, but diminishing returns set in fast. 2-3 passes capture most improvements. Beyond that you're mostly shuffling words.
+   Hold out a test set with known-good answers. Measure how often the evaluator correctly accepts good outputs and rejects bad ones. This is a classifier evaluation — precision and recall of the critic.
 
-5. **How does this relate to test-time compute?** — Reflection is a form of test-time compute scaling. More iterations = more compute = better quality (with diminishing returns). See [Test-Time Compute](../reasoning/test-time-compute.md).
+3. **What about streaming with reflection?**
+
+   Reflection is inherently multi-pass. You can stream the first pass, then revise. The user sees the initial output improve in real-time.
+
+4. **Can you chain multiple reflection passes?**
+
+   Yes, but diminishing returns set in fast. 2-3 passes capture most improvements. Beyond that you're mostly shuffling words.
+
+5. **How does this relate to test-time compute?**
+
+   Reflection is a form of test-time compute scaling. More iterations = more compute = better quality (with diminishing returns). See [Test-Time Compute](../reasoning/test-time-compute.md).
 
 ---
 

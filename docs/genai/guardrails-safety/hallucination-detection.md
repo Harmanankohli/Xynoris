@@ -29,6 +29,7 @@ An LLM without retrieval is like the student without the book — it generates f
 Hallucinations arise from the fundamental training objective. Language models are trained to predict the next token given context, optimizing maximum likelihood:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t | x_{<t}; \theta)$$
+
 <!-- eli5-skip: notation restatement -->
 
 This objective rewards fluency and statistical patterns, not factual accuracy. The model learns that certain token sequences are common in training data — it has no mechanism to distinguish "true" from "plausible." At inference time, sampling from this distribution naturally produces both facts and fabrications that follow the same linguistic patterns.
@@ -56,6 +57,8 @@ graph TD
 
     E --> E1[Fine-tuned Hallucination Classifier]
     E --> E2[NLI-Based Detection]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Knowledge-Based Verification
@@ -77,6 +80,7 @@ Each claim is then independently verifiable.
 **Natural Language Inference (NLI) based verification** frames the problem as textual entailment. Given evidence $e$ and claim $c$, an NLI model predicts:
 
 $$P(\text{entailment} | e, c), \quad P(\text{contradiction} | e, c), \quad P(\text{neutral} | e, c)$$
+
 <!-- eli5-skip: notation restatement -->
 
 A claim is flagged as hallucinated if $P(\text{contradiction}) > \tau$ or if no entailment is found with high confidence.
@@ -96,6 +100,7 @@ The intuition: if the model "knows" a fact, it will consistently reproduce it. I
 **Formalized:** For sentence $s_i$ in the main response:
 
 $$\text{consistency}(s_i) = \frac{1}{k} \sum_{j=1}^{k} \mathbb{1}[\text{supports}(r_j, s_i)]$$
+
 <!-- eli5-skip: notation restatement -->
 
 Sentences where $\text{consistency}(s_i) < \tau$ are flagged.
@@ -107,6 +112,7 @@ Measures the model's own confidence in its outputs.
 **Token-level entropy:** For each generated token, compute the entropy of the next-token distribution:
 
 $$H_t = -\sum_{v \in V} P(v | x_{<t}) \log P(v | x_{<t})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 High entropy indicates the model is uncertain, which correlates with hallucination risk.
@@ -117,6 +123,7 @@ High entropy indicates the model is uncertain, which correlates with hallucinati
 **Semantic entropy** (Kuhn et al., 2023) groups semantically equivalent generations into clusters and computes entropy over meaning-level distributions rather than token-level. This addresses the issue where different phrasings of the same fact produce different token probabilities but convey the same meaning.
 
 $$H_{\text{semantic}} = -\sum_{c \in C} P(c) \log P(c)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $C$ is the set of semantic clusters and $P(c) = \sum_{r \in c} P(r)$ aggregates probabilities of all responses in cluster $c$.
@@ -294,10 +301,18 @@ for r in results:
 
 ## Common Follow-Up Questions
 
-1. **How does temperature affect hallucination rates?** — Higher temperature increases diversity but also hallucination risk. Lower temperature makes outputs more deterministic and factually safer but can cause repetitive or bland responses. There's no universal sweet spot.
-2. **Can chain-of-thought prompting reduce hallucinations?** — Partially. CoT forces the model to show its reasoning, which can expose contradictions and improve factual accuracy. But it can also produce more elaborate hallucinations that are harder to detect.
-3. **What's the relationship between model size and hallucination?** — Larger models generally hallucinate less on common knowledge but can hallucinate more confidently on obscure topics. They're better at generating plausible-sounding but wrong answers.
-4. **How do you handle hallucinations in RAG systems?** — Verify that generated claims are actually supported by retrieved documents. The retrieval step provides grounding, but the model can still hallucinate by ignoring or misinterpreting retrieved context.
+1. **How does temperature affect hallucination rates?**
+
+   Higher temperature increases diversity but also hallucination risk. Lower temperature makes outputs more deterministic and factually safer but can cause repetitive or bland responses. There's no universal sweet spot.
+2. **Can chain-of-thought prompting reduce hallucinations?**
+
+   Partially. CoT forces the model to show its reasoning, which can expose contradictions and improve factual accuracy. But it can also produce more elaborate hallucinations that are harder to detect.
+3. **What's the relationship between model size and hallucination?**
+
+   Larger models generally hallucinate less on common knowledge but can hallucinate more confidently on obscure topics. They're better at generating plausible-sounding but wrong answers.
+4. **How do you handle hallucinations in RAG systems?**
+
+   Verify that generated claims are actually supported by retrieved documents. The retrieval step provides grounding, but the model can still hallucinate by ignoring or misinterpreting retrieved context.
 
 ## Common Mistakes & Misconceptions
 

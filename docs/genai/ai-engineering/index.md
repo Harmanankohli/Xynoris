@@ -48,6 +48,8 @@ graph TD
     D --> D1[Tracing]
     D --> D2[Cost tracking]
     D --> D3[Quality monitoring]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### How It Differs from Traditional MLOps

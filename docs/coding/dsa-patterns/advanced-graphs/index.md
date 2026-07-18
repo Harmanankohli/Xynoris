@@ -30,6 +30,8 @@ flowchart TD
     MST -->|No| Flow{"Network Flow?"}
     Flow -->|Yes| FF["Use Ford-Fulkerson"]
     Flow -->|No| Other["Consider Other Pattern"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Algorithms

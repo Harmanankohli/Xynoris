@@ -12,7 +12,7 @@ Encoder-decoder architecture, teacher forcing, attention mechanisms, and beam se
 
 ## TL;DR
 
-Sequence-to-sequence (seq2seq) models map a variable-length input sequence to a variable-length output sequence using an encoder-decoder architecture. The encoder compresses the input into a context vector; the decoder generates the output token by token. Three innovations made seq2seq practical: teacher forcing (feeding ground-truth tokens during training to accelerate convergence), attention (allowing the decoder to peek at the entire input instead of a single context vector), and beam search (maintaining multiple hypotheses during inference instead of greedy decoding). Transformers replaced RNN-based seq2seq for most tasks, but the encoder-decoder pattern remains foundational.
+**Sequence-to-sequence (seq2seq)** models take a sequence of inputs (e.g., a sentence in French) and produce a sequence of outputs (e.g., the English translation). The architecture has two parts: an **encoder** that reads the input and compresses it into a compact summary, and a **decoder** that generates the output word by word using that summary. Three critical tricks made this practical: **attention** — instead of squeezing all input information into one compact summary, let the decoder refer back to any part of the input at each output step; **teacher forcing** — during training, feed the decoder the correct previous word rather than its own (potentially wrong) previous guess, which makes training much faster; **beam search** — instead of committing to the single most likely next word at each step, keep several candidate outputs in parallel and pick the best complete sequence. Transformers now dominate sequence-to-sequence tasks, but the encoder-decoder pattern they use is the same idea.
 
 ## Intuition
 
@@ -27,6 +27,8 @@ graph LR
     C -.-> F["Attention mechanism<br/>(decoder peeks at encoder outputs)"]
     D --> G["Beam search<br/>maintains k hypotheses"]
     G --> E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -40,6 +42,7 @@ The encoder reads the input sequence and produces a sequence of hidden states. T
 Each step updates the hidden state based on the current input and previous hidden state:
 
 $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -50,9 +53,11 @@ $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 Instead of compressing the entire input into one vector, attention lets the decoder access all encoder hidden states. At each decoding step, the decoder computes a context vector as a weighted sum of encoder states:
 
 $$c_t = \sum_{i=1}^{n} \alpha_{t,i} h_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 $$\alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{k=1}^{n} \exp(e_{t,k})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -61,6 +66,7 @@ $$\alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{k=1}^{n} \exp(e_{t,k})}$$
 where $e_{t,i} = \text{score}(s_{t-1}, h_i)$ is a compatibility function. The additive (Bahdanau) attention computes:
 
 $$e_{t,i} = v_a^\top \tanh(W_a s_{t-1} + U_a h_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ### Teacher Forcing
@@ -68,6 +74,7 @@ $$e_{t,i} = v_a^\top \tanh(W_a s_{t-1} + U_a h_i)$$
 During training, the decoder receives the ground-truth token as the next input instead of its own prediction. This stabilizes training and accelerates convergence:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 During inference, the model uses its own predictions (autoregressive decoding). Scheduled sampling gradually mixes teacher forcing with model predictions to bridge this gap.
@@ -77,11 +84,13 @@ During inference, the model uses its own predictions (autoregressive decoding). 
 Greedy decoding picks the highest-probability token at each step, which can lead to locally optimal but globally poor sequences. Beam search maintains $k$ (beam width) hypotheses at each step:
 
 $$S_t = \{(y_1^{(i)}, \dots, y_t^{(i)}) : i = 1, \dots, k\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 At each step, expand all $k$ hypotheses by considering the top $k$ next tokens, then keep the $k$ highest-scoring sequences overall. Score normalization by length prevents bias toward short sequences:
 
 $$\text{score}(\mathbf{y}) = \frac{1}{T^\alpha} \sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is the length penalty (typically 0.6–1.0).
@@ -93,6 +102,7 @@ where $\alpha$ is the length penalty (typically 0.6–1.0).
 The model is trained to maximize the log-likelihood of the target sequence given the source:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{j=1}^{N} \sum_{t=1}^{T_j} \log P(y_t^{(j)} | y_{<t}^{(j)}, \mathbf{x}^{(j)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

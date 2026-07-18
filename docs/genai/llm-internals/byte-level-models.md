@@ -102,6 +102,8 @@ graph LR
     E --> F["Output Bytes"]
 
     G["Entropy Model<br/>(Bigram)"] -.-> B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Components**:
@@ -274,6 +276,8 @@ graph TB
     style O fill:#e8f5e9
     style C fill:#fff3e0
     style D fill:#fce4ec
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation
@@ -549,6 +553,7 @@ if __name__ == "__main__":
 **Byte entropy** (bigram model, used by BLT's patcher):
 
 $$H(b_t | b_{t-1}) = -\sum_{b \in \mathcal{B}} P(b | b_{t-1}) \log_2 P(b | b_{t-1})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -557,6 +562,7 @@ $$H(b_t | b_{t-1}) = -\sum_{b \in \mathcal{B}} P(b | b_{t-1}) \log_2 P(b | b_{t-
 **Cumulative patch entropy** — accumulate until threshold $\tau$:
 
 $$E_{\text{patch}} = \sum_{i = t}^{t + k} H(b_i | b_{i-1}) \geq \tau$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -565,6 +571,7 @@ $$E_{\text{patch}} = \sum_{i = t}^{t + k} H(b_i | b_{i-1}) \geq \tau$$
 **Patch encoding** (mean pool of byte embeddings + light transformer):
 
 $$z_p = \text{Transformer}_{\text{small}}\left(\frac{1}{|p|} \sum_{i \in p} (E_{b_i} + P_i)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -573,6 +580,7 @@ $$z_p = \text{Transformer}_{\text{small}}\left(\frac{1}{|p|} \sum_{i \in p} (E_{
 **Latent transformer output** (standard autoregressive):
 
 $$h_t = \text{Transformer}(z_1, z_2, \ldots, z_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -581,6 +589,7 @@ $$h_t = \text{Transformer}(z_1, z_2, \ldots, z_t)$$
 **Byte decoding** — for a patch of size $k$:
 
 $$P(b_{t,i} | h_t) = \text{softmax}(W_o \cdot \text{FFN}(h_t))_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -589,6 +598,7 @@ $$P(b_{t,i} | h_t) = \text{softmax}(W_o \cdot \text{FFN}(h_t))_i$$
 **Multibyte prediction** (EvaByte) — predict $k$ future bytes at once:
 
 $$P(b_{t+1}, \ldots, b_{t+k} | h_t) = \prod_{i=1}^k \text{softmax}(W_i h_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -597,6 +607,7 @@ $$P(b_{t+1}, \ldots, b_{t+k} | h_t) = \prod_{i=1}^k \text{softmax}(W_i h_t)$$
 **Linear attention** (EvaByte) — replaces $O(N^2)$ softmax with $O(N)$ kernel:
 
 $$\text{Attention}(Q, K, V) = \phi(Q)(\phi(K)^T V), \quad \phi(x) = \text{elu}(x) + 1$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -605,6 +616,7 @@ $$\text{Attention}(Q, K, V) = \phi(Q)(\phi(K)^T V), \quad \phi(x) = \text{elu}(x
 **Sequence length comparison** — byte vs token:
 
 $$L_{\text{bytes}} \approx 3\text{-}5 \times L_{\text{tokens}} \implies \text{Compute} \approx 9\text{-}25 \times \text{more}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

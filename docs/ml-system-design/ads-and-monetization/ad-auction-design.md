@@ -65,6 +65,8 @@ graph TB
         N --> O[Quality Signal Update]
         O --> F
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -224,6 +226,8 @@ graph LR
     G --> H[Better ROI for Advertiser]
     H --> I[More Ad Spend]
     I --> F
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Quality Score creates a virtuous cycle. Relevant ads win better positions, get more clicks, and cost less per click. That's how you align advertiser, publisher, and user incentives.
@@ -396,6 +400,8 @@ graph TD
     D --> F
     E --> F
     F --> G[Bottom Ads if relevant]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The number of ads shown depends on:

@@ -65,6 +65,8 @@ flowchart TD
 
     style D fill:#f9f,stroke:#333
     style K fill:#bbf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -100,6 +102,8 @@ flowchart LR
     E --> F[Schedule Assignment]
     F --> G[Preference Adjustment]
     G --> H[Final Schedule]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Constraint | Description |
@@ -137,6 +141,8 @@ flowchart TD
     F --> I[Cooldown Period]
     G --> I
     I --> J[Re-evaluate]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Predictive Scaling vs Reactive Scaling

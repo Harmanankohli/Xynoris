@@ -57,11 +57,13 @@ RoPE (Rotary Position Embedding) is the dominant position encoding in modern LLM
 The simplest approach: linearly scale positions to fit within the training range.
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For a 4K-trained model extended to 128K:
 
 $$\alpha = \frac{128000}{4096} = 31.25$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Positions 0-128K map to 0-4K. The model never sees a position beyond its training range.
@@ -78,6 +80,7 @@ RoPE's frequency spectrum has a specific structure: high frequencies capture loc
 The key parameter is the RoPE base frequency $\theta$. Increasing the base extends the effective context:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\alpha = L_{\text{target}} / L_{\text{train}}$.
@@ -103,16 +106,19 @@ $$\text{ramp}(i) = \begin{cases}
 <!-- eli5-skip: notation restatement -->
 
 $$\text{freq}_i' = (1 - \text{ramp}(i)) \cdot \text{freq}_i + \text{ramp}(i) \cdot \frac{\text{freq}_i}{\alpha}$$
+
 <!-- eli5-skip: notation restatement -->
 
 2. **Temperature correction**: Scaling RoPE changes the entropy of the attention distribution. YaRN compensates:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+
 <!-- eli5-skip: notation restatement -->
 
 The attention logits are divided by $t$:
 
 $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -125,6 +131,7 @@ $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
 Instead of adding position information to the embeddings, ALiBi biases the attention scores directly:
 
 $$\text{Attn}(q_i, K) = \text{softmax}\left(\frac{q_i K^T}{\sqrt{d_k}} - m \cdot (i - j)\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $m$ is a head-specific slope.
@@ -141,6 +148,7 @@ where $m$ is a head-specific slope.
 The observation: RoPE is already periodic (rotations), but the period varies by dimension. Periodic RoPE makes the periodicity explicit:
 
 $$\text{RoPE}(x, p) = \text{rotate}(x, p \cdot \omega_k)$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $\omega_k$ is chosen so that the period is a specific function of the dimension index. This ensures that positions $p$ and $p + T$ map to similar (but not identical) representations, which is useful for tasks like repeated patterns in code or music.
@@ -154,6 +162,8 @@ The canonical finding (Liu et al., 2023): when you place a key fact at different
 ```mermaid
 graph LR
     A[Position 0<br/>Best recall] --> B[Middle<br/>Worst recall] --> C[Position N<br/>Excellent recall]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Why this happens**:
@@ -225,6 +235,7 @@ The idea: instead of retrieving at query time, preload your entire knowledge bas
 The KV cache is the dominant memory cost for long-context inference. A 1M-token sequence with LLaMA 3.1 405B (8 KV heads, 128 dim, 126 layers, FP16):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = \text{516 GB}$$
+
 <!-- eli5-skip: notation restatement -->
 
 That's more than an H100 (80 GB). You need *multiple GPUs* or *aggressive compression*.
@@ -253,6 +264,8 @@ graph LR
         A2[System Prompt] --> B2[User Query 2] --> C2[Generation 2]
     end
     A1 -.->|"Shared KV Cache"| A2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **RadixAttention**: Organize cached prefixes in a radix tree (trie). New requests traverse the tree to find the longest matching prefix. Typical hit rate: 60-85% for chat applications with shared system prompts.
@@ -300,6 +313,8 @@ graph TD
     style FA fill:#9f9
     style FA_SPARSE fill:#ff9
     style MULTI_GPU fill:#f99
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -307,6 +322,7 @@ graph TD
 **KV cache size for long context**:
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv}} \times d_{\text{head}} \times N \times b$$
+
 <!-- eli5-skip: notation restatement -->
 
 $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = seq len, $b$ = bytes per element.
@@ -314,6 +330,7 @@ $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = se
 **Example** (LLaMA 3.1 405B, $N = 1M$):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -322,6 +339,7 @@ $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
 **YaRN temperature correction**:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+
 <!-- eli5-skip: notation restatement -->
 
 $\alpha = L_{\text{target}} / L_{\text{train}}$. For extending 4K → 128K: $\alpha = 32$, $t = 0.1 \ln(32) + 1 \approx 1.35$.
@@ -329,6 +347,7 @@ $\alpha = L_{\text{target}} / L_{\text{train}}$. For extending 4K → 128K: $\al
 **NTK scaling factor**:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $\alpha = 32$: $\alpha^{d/(d-2)} = 32^{128/126} \approx 33.5$. The effective base frequency increases from 10,000 to ~335,000.
@@ -336,6 +355,7 @@ For $d = 128$, $\alpha = 32$: $\alpha^{d/(d-2)} = 32^{128/126} \approx 33.5$. Th
 **ALiBi bias for head $h$**:
 
 $$\text{bias}_h(i, j) = -m_h \cdot (i - j)$$
+
 <!-- eli5-skip: notation restatement -->
 
 $m_h = 2^{-(h+1)}$ for head $h$. First head has steepest slope ($m = 2^{-1} = 0.5$), last head has gentlest slope.

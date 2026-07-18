@@ -77,12 +77,16 @@ graph TD
         S3 --> S4["GPU 3: Layers 12-15"]
         S4 --> OUT[Output]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **Data Parallelism — Gradient All-Reduce:**
-   $$\nabla_\theta L = \frac{1}{N} \sum_{i=1}^{N} \nabla_\theta L_i$$
+
+$$\nabla_\theta L = \frac{1}{N} \sum_{i=1}^{N} \nabla_\theta L_i$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -93,7 +97,9 @@ graph TD
    - All-reduce computes the average gradient across all GPUs
 
 2. **Effective Batch Size:**
-   $$B_{\text{eff}} = B_{\text{local}} \times N \times G_{\text{accum}}$$
+
+$$B_{\text{eff}} = B_{\text{local}} \times N \times G_{\text{accum}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -104,7 +110,9 @@ graph TD
    - $G_{\text{accum}}$: gradient accumulation steps
 
 3. **Communication Volume (All-Reduce):**
-   $$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |\theta| \cdot \text{sizeof(dtype)}$$
+
+$$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |\theta| \cdot \text{sizeof(dtype)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -115,7 +123,9 @@ graph TD
    - $\frac{N-1}{N}$: ring all-reduce communication efficiency
 
 4. **ZeRO Memory Savings (Stage 3):**
-   $$\text{Memory per GPU} = \frac{|\theta| \cdot (2 + 2 + K)}{N}$$
+
+$$\text{Memory per GPU} = \frac{|\theta| \cdot (2 + 2 + K)}{N}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -128,7 +138,9 @@ graph TD
    - Without ZeRO: each GPU stores the full $|\theta| \cdot (2 + 2 + K)$ bytes
 
 5. **Pipeline Bubble Fraction:**
-   $$\text{Bubble} \approx \frac{p - 1}{m + p - 1}$$
+
+$$\text{Bubble} \approx \frac{p - 1}{m + p - 1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

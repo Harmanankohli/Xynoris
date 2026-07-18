@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Gradient boosting with lag features, rolling statistics, and calendar features dominates industry forecasting because it handles multiple related series, missing data, and mixed feature types naturally. Classical models (ARIMA, ETS) decompose trend and seasonality — a strong baseline for individual univariate series. Deep learning (DeepAR, N-BEATS, TFT) excels at cross-series patterns but demands more data. Foundation models (TimesFM, Chronos) show zero-shot promise but aren't yet dominant. Never use random cross-validation — temporal splits are mandatory to prevent data leakage. Choose your metric carefully: MAPE fails on zero values and intermittent demand, MASE is scale-free and comparable across series.
+Time series forecasting predicts future values (sales, temperatures, stock prices) using past patterns. Three main approaches: **Classical statistical models** (ARIMA, ETS) work by explicitly decomposing a series into trend, seasonality, and noise — great baselines for a single series. **Gradient boosting** (XGBoost, LightGBM with engineered "lag" features like "what was the value 7 days ago?") dominates industry because it handles many related series at once. **Deep learning models** (DeepAR, Transformer variants) excel when you have many series and can learn patterns that transfer across them. Critical rule: never evaluate with random data splits — you must always train on the past and test on the future, otherwise you're cheating by leaking future information into training. Pick error metrics that match your use case: percentage errors mislead when your values can be close to zero.
 
 ## Intuition
 
@@ -29,6 +29,7 @@ A time series is **stationary** if its statistical properties (mean, variance, a
 **Decomposition** splits a series into components:
 
 $$y_t = T_t + S_t + R_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -52,6 +53,8 @@ graph TD
     D --> E[Forecast Transformed Series]
     E --> F[Inverse Transform]
     F --> G[Final Forecast]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Classical: ARIMA
@@ -59,6 +62,7 @@ graph TD
 **ARIMA(p, d, q)** combines three components:
 
 $$\underbrace{\Phi(B)}_{\text{AR}(p)} (1-B)^d y_t = \underbrace{\Theta(B)}_{\text{MA}(q)} \epsilon_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -166,6 +170,8 @@ graph LR
     subgraph "Right: Temporal Splits"
         B1[Train] --> B2[Val] --> B3["Train+Val"] --> B4[Test]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Expanding window**: Train on all data up to time $t$, test on $[t+1, t+h]$. Expand the training window forward.
@@ -200,6 +206,7 @@ MAPE is undefined when the actual is zero, penalizes under-forecasting more than
 For quantile forecasts, pinball loss measures the cost of over- and under-prediction asymmetrically:
 
 $$\rho_\tau(u) = \begin{cases} \tau \cdot u & \text{if } u \geq 0 \\ (\tau - 1) \cdot u & \text{if } u < 0 \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -214,6 +221,7 @@ This loss function is used to train and evaluate models that output prediction i
 ARIMA combines autoregressive terms, differencing, and moving-average errors into a single expression:
 
 $$(1 - \phi_1 B - \ldots - \phi_p B^p)(1 - B)^d y_t = (1 + \theta_1 B + \ldots + \theta_q B^q)\epsilon_t$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This expresses how past values and past errors combine to produce the current value in a stationary series.
@@ -223,6 +231,7 @@ This expresses how past values and past errors combine to produce the current va
 Mean Absolute Percentage Error measures forecast accuracy as a percentage:
 
 $$\text{MAPE} = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -235,6 +244,7 @@ MAPE is intuitive — percentage error — but fails when actual values are near
 Pinball loss evaluates quantile forecasts asymmetrically — over- and under-prediction carry different costs depending on the quantile:
 
 $$\rho_\tau(u) = u(\tau - \mathbb{1}_{u < 0})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The cost differs depending on whether the prediction over- or under-shoots the actual value.
@@ -244,6 +254,7 @@ The cost differs depending on whether the prediction over- or under-shoots the a
 Mean Absolute Scaled Error compares your model's MAE against a naive forecast's MAE:
 
 $$\text{MASE} = \frac{\frac{1}{n}\sum|y_i - \hat{y}_i|}{\frac{1}{n-1}\sum_{i=2}^{n}|y_i - y_{i-1}|}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -50,6 +50,8 @@ graph LR
     P --> Q[Model Training<br/>GPU Cluster]
     Q --> R[Model Registry]
     R --> H
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -248,7 +250,9 @@ User Request (100K QPS)
         F --> G[Ranking<br/>DCN-V2 Multi-Task]
         G --> H[Re-Ranking<br/>Diversity, Business Rules]
         H --> I[Top 20-50 Items]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Stage 1 — Recall:** Two-Tower DNN (user/item → 128-d embeddings, softmax loss with batch negatives) + ALS matrix factorization + trending/rule-based. Each returns ~500 candidates; total ~1500 merged. ANN via Faiss/ScaNN over 500M item embeddings (128 shards, 4 GB each). **Stage 2 — Ranking:** DCN-V2 multi-task (purchase, click, revenue prediction), ~50M params, cross network + 5-layer MLP shared bottom. Training on 50B events, distributed on 8× A100 GPUs, daily retrain. **Stage 3 — Re-ranking:** diversity (MMR), freshness boost, business rules.
 

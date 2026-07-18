@@ -50,6 +50,7 @@ Evaluating a RAG system is like judging a chef who works with an assistant who p
 **Faithfulness / Groundedness:** What fraction of claims in the generated answer are supported by the retrieved passages? Use an NLI model (e.g., `TrueTeacher`, `NLI-Megabert`) to check each claim against the context. A faithful answer should have near-100% support.
 
 $$\text{Faithfulness} = \frac{\text{\# supported claims}}{\text{\# total claims}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -127,6 +128,8 @@ graph TD
     end
 
     Dashboard --> Action[Debug & Improve]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Code Implementation

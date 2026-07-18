@@ -87,6 +87,8 @@ flowchart LR
     U3[User msg 3] --> CTX
     CTX --> LLM[LLM Call]
     LLM --> A3[Agent msg 3]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Problem**: Context windows are finite (8K–200K tokens). Long conversations overflow.
@@ -109,6 +111,8 @@ flowchart TD
         S[Summary of msgs 1-3] --> M4b["Msg 4: full"]
         M4b --> M5b["Msg 5: full"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 2. Long-Term Memory (Retrieval-Augmented Memory)
@@ -126,6 +130,8 @@ flowchart TD
 
     LLM -->|After turn| S[Store Interaction]
     S --> V2[Vector Store]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Storage types**:
@@ -149,6 +155,8 @@ flowchart LR
         D["Decisions: {chose approach A}"]
         E["Errors: {step 2 failed, retried}"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Patterns**:
@@ -194,6 +202,8 @@ flowchart TD
     PREF --> LTM[Long-Term Memory]
     FACTS --> LTM
     PATTERNS --> LTM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -393,30 +403,44 @@ def agent_step(state: AgentState) -> AgentState:
 ## Interview Angle
 
 **Q: How do you handle context window limits in long conversations?**
+
 A: Three strategies, often combined: (1) sliding window — drop oldest messages, (2) summarization — compress old messages into a summary, (3) retrieval — store everything in a vector DB, retrieve relevant context per turn. Production systems use all three: summarize for compression, vector store for recall, sliding window as a safety net.
 
 **Q: What's the difference between RAG and agent memory?**
+
 A: RAG retrieves from a fixed knowledge base (documents, wiki). Agent memory stores and retrieves from the agent's own experience (past conversations, decisions, user preferences). RAG is read-only; agent memory is read-write — the agent creates its own memories over time.
 
 **Q: How do you prevent memory from polluting the context with irrelevant information?**
+
 A: Relevance scoring — only inject memories above a similarity threshold. Recency weighting — prefer recent memories. Memory consolidation — periodically clean and merge memories. Explicit tagging — let the agent categorize memories and filter by type.
 
 **Q: How do multi-agent systems share state?**
+
 A: Three patterns: (1) shared state object (LangGraph) — all agents read/write a common typed state, (2) message passing — agents communicate via structured messages, (3) blackboard — shared memory space that agents read/write asynchronously. LangGraph's approach is most common because it's explicit and debuggable.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **How do you handle memory for stateless serverless deployments?** — Externalize all state. Use Redis for short-term, vector DB for long-term, and a relational DB for structured state. The agent process is stateless; the memory stores are persistent.
+1. **How do you handle memory for stateless serverless deployments?**
 
-2. **What about privacy in long-term memory?** — Implement data retention policies. Let users delete their memories. Encrypt sensitive memories at rest. Use PII detection to auto-redact before storage.
+   Externalize all state. Use Redis for short-term, vector DB for long-term, and a relational DB for structured state. The agent process is stateless; the memory stores are persistent.
 
-3. **How do you evaluate memory quality?** — Measure retrieval precision (are retrieved memories relevant?), recall (are important memories retrieved?), and downstream task performance (does memory improve agent accuracy?).
+2. **What about privacy in long-term memory?**
 
-4. **Vector DB choices?** — Chroma (simple, embedded), Pinecone (managed, scalable), Weaviate (hybrid search), pgvector (Postgres extension). For production, consider latency, cost, and operational complexity.
+   Implement data retention policies. Let users delete their memories. Encrypt sensitive memories at rest. Use PII detection to auto-redact before storage.
 
-5. **Memory for code agents specifically?** — Store: past bug fixes (problem + solution), user coding style preferences, project architecture decisions, common error patterns. Retrieve by: error message similarity, file path, function name.
+3. **How do you evaluate memory quality?**
+
+   Measure retrieval precision (are retrieved memories relevant?), recall (are important memories retrieved?), and downstream task performance (does memory improve agent accuracy?).
+
+4. **Vector DB choices?**
+
+   Chroma (simple, embedded), Pinecone (managed, scalable), Weaviate (hybrid search), pgvector (Postgres extension). For production, consider latency, cost, and operational complexity.
+
+5. **Memory for code agents specifically?**
+
+   Store: past bug fixes (problem + solution), user coding style preferences, project architecture decisions, common error patterns. Retrieve by: error message similarity, file path, function name.
 
 ---
 

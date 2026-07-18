@@ -167,6 +167,8 @@ graph LR
     R -->|Suspicious| B[Block/Flag]
     P --> O[Output Filter]
     O --> Response[Safe Response]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **Quarantine LLM**: Lower-privilege model that classifies inputs before they reach the main model
@@ -314,13 +316,21 @@ for case in test_cases:
 
 ## Common Follow-Up Questions
 
-1. **Can you ever fully prevent prompt injection?** — No, not with current architectures. The instruction-data conflation problem means any defense is best-effort. Defense-in-depth reduces risk but doesn't eliminate it.
+1. **Can you ever fully prevent prompt injection?**
 
-2. **How does indirect injection differ from direct injection in terms of defense?** — Direct injection can be caught at the input layer. Indirect injection enters through trusted channels (RAG, tool outputs), so you need defenses at retrieval and processing layers too.
+   No, not with current architectures. The instruction-data conflation problem means any defense is best-effort. Defense-in-depth reduces risk but doesn't eliminate it.
 
-3. **What about multimodal injection?** — Harder to defend. Text extraction from images/audio creates a new injection surface. Defenses include preprocessing pipelines that sanitize extracted text before it reaches the LLM.
+2. **How does indirect injection differ from direct injection in terms of defense?**
 
-4. **How do you handle injection in multi-agent systems?** — Agent-to-agent communication is a trust boundary. Compromised agents can inject instructions into other agents. Use message sanitization, capability-based permissions, and inter-agent authentication.
+   Direct injection can be caught at the input layer. Indirect injection enters through trusted channels (RAG, tool outputs), so you need defenses at retrieval and processing layers too.
+
+3. **What about multimodal injection?**
+
+   Harder to defend. Text extraction from images/audio creates a new injection surface. Defenses include preprocessing pipelines that sanitize extracted text before it reaches the LLM.
+
+4. **How do you handle injection in multi-agent systems?**
+
+   Agent-to-agent communication is a trust boundary. Compromised agents can inject instructions into other agents. Use message sanitization, capability-based permissions, and inter-agent authentication.
 
 ---
 

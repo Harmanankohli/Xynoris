@@ -30,6 +30,8 @@ flowchart TD
     Still -->|No| Expand
     Expand --> End{"right >= len(s)?"}
     End -->|Yes| Return["Return Shortest\nor '' if None"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 4. Permutation in String (Medium)

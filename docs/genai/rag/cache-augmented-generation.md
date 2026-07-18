@@ -114,6 +114,8 @@ graph TD
     C -->|No| RG[RAG: Retrieve + generate]
     CG --> A[Final Answer]
     RG --> A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Implementation pattern: append a special marker to the cached prompt. If the model generates the marker, it means the answer isn't in the cached corpus. Route to RAG.
@@ -145,7 +147,8 @@ Compare to equivalent RAG at 500K tokens: a RAG system retrieves ~2K tokens per 
 
 **Break-even analysis:**
 
-$$N_{\text{break-even}} = \frac{C_{\text{cache\_write}} + C_{\text{infra\_setup}}}{C_{\text{rag\_per\_query}} - C_{\text{cag\_per\_query}}}$$
+$$N_{\text{break-even}} = \frac{C_{\text{cache write}} + C_{\text{infra setup}}}{C_{\text{rag per query}} - C_{\text{cag per query}}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 With Anthropic pricing and moderate infrastructure costs:

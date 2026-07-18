@@ -43,6 +43,7 @@ Creates a binary column per category. A sample with color "blue" becomes $[0, 1,
 Replaces each category with the mean of the target variable for that category:
 
 $$\hat{x}_i = \frac{\sum_{j \in \mathcal{C}} y_j + \alpha \cdot \bar{y}}{|\mathcal{C}| + \alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -57,6 +58,7 @@ $$\hat{x}_i = \frac{\sum_{j \in \mathcal{C}} y_j + \alpha \cdot \bar{y}}{|\mathc
 Replaces each category with its count or frequency:
 
 $$\hat{x}_i = \frac{\text{count}(c_i)}{n}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -82,6 +84,7 @@ Learns a dense vector representation for each category via a neural network. The
 Like label encoding but with explicit ordering specified by the user:
 
 $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -103,7 +106,9 @@ $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
 ## Key Equations
 
 1. **One-Hot Encoding:**
+
 $$\mathbf{e}(c_i) = [0, 0, \ldots, 1, \ldots, 0] \in \{0,1\}^k$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -114,7 +119,9 @@ $$\mathbf{e}(c_i) = [0, 0, \ldots, 1, \ldots, 0] \in \{0,1\}^k$$
    - The 1 is at position corresponding to $c_i$
 
 2. **Target Encoding with Smoothing:**
+
 $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{n_c + \alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -126,7 +133,9 @@ $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{
    - $\alpha$: smoothing parameter (higher = more shrinkage toward global mean)
 
 3. **Frequency Encoding:**
+
 $$\hat{x}_c = \frac{n_c}{N}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -136,7 +145,9 @@ $$\hat{x}_c = \frac{n_c}{N}$$
    - $N$: total number of samples
 
 4. **Embedding Lookup:**
+
 $$\mathbf{e}_c = \mathbf{W}[c, :]$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"

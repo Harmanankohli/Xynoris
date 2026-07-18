@@ -68,12 +68,16 @@ graph TD
     F -->|Yes| H{Val Loss Decreases?}
     H -->|No| I["Overfitting: Regularize, Augment, Reduce Model"]
     H -->|Yes| J[Model is Working! Tune Hyperparameters]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
 
 1. **Gradient Norm Diagnostic:**
-   $$\|\nabla_\theta L\|_2 = \sqrt{\sum_{i} \left(\frac{\partial L}{\partial \theta_i}\right)^2}$$
+
+$$\|\nabla_\theta L\|_2 = \sqrt{\sum_{i} \left(\frac{\partial L}{\partial \theta_i}\right)^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -84,7 +88,9 @@ graph TD
    - $\|\nabla\| \to \infty$: exploding gradients (LR too high, no gradient clipping)
 
 2. **Weight Update Ratio:**
-   $$r = \frac{\|\Delta \theta\|}{\|\theta\|}$$
+
+$$r = \frac{\|\Delta \theta\|}{\|\theta\|}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -96,7 +102,9 @@ graph TD
    - $r \ll 10^{-5}$: updates are too small, training stalls
 
 3. **Activation Statistics:**
-   $$\text{Mean} = \frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} a(x), \quad \text{Std} = \sqrt{\frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} (a(x) - \text{Mean})^2}$$
+
+$$\text{Mean} = \frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} a(x), \quad \text{Std} = \sqrt{\frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} (a(x) - \text{Mean})^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -107,7 +115,9 @@ graph TD
    - Exploding or collapsing std indicates poor initialization or normalization
 
 4. **Loss Baseline Comparison:**
-   $$L_{\text{random}} = -\log\left(\frac{1}{C}\right) = \log(C)$$
+
+$$L_{\text{random}} = -\log\left(\frac{1}{C}\right) = \log(C)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

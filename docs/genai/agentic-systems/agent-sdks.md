@@ -53,6 +53,8 @@ flowchart TB
     L3 --> Skills
 
     Skills --> Agent["Agent Application"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -211,6 +213,7 @@ database_skill = Skill(
 **Fit to problem vs. framework lock-in:**
 
 $$R_{framework} = \frac{B_{fit}}{B_{fit} + L_{lockin}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: the return on choosing a framework is the benefit of its fit to your problem divided by the sum of fit benefits and lock-in costs. A framework that perfectly matches your use case with minimal customization is worth the lock-in. A framework you'll fight at every step isn't.
@@ -226,6 +229,7 @@ Read this as: the return on choosing a framework is the benefit of its fit to yo
 **Time-to-production with SDK:**
 
 $$T = T_{build} + \frac{T_{fix}}{1 - A_{framework}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: total time is build time plus fix time divided by one minus framework abstraction. Higher-abstraction frameworks (CrewAI) reduce build time but increase fix time when you hit framework limits.

@@ -14,7 +14,7 @@ GNNs generalize neural networks to graph-structured data by iteratively aggregat
 
 ## TL;DR
 
-Graph Neural Networks are what you use when your data isn't a grid or sequence — molecules, social networks, knowledge graphs, code ASTs. They learn representations through message passing: each node aggregates features from its neighbors, combines them with its own, and updates. Multiple layers let information propagate across the graph, making GNNs the standard for irregular, non-Euclidean data.
+**Graph Neural Networks (GNNs)** are for data that is naturally structured as a network — not a grid of pixels or a sequence of words. Think: a molecule (atoms connected by bonds), a social network (people connected by friendships), a map (cities connected by roads). A GNN learns about each node by looking at its neighbors: each node "asks" its neighbors to share their information, combines what it hears with its own information, and updates its understanding. Repeat this a few times and information can travel across the whole graph. This is called **message passing** and is the core idea in almost every GNN architecture.
 
 ## Intuition
 
@@ -36,15 +36,21 @@ A graph $G = (V, E)$ consists of:
 All GNN variants follow a common message-passing paradigm. At layer $l$:
 
 **1. Message**: Each node computes messages from its neighbors:
+
 $$m_{j \to i}^{(l)} = \text{MSG}^{(l)}(h_i^{(l)}, h_j^{(l)}, e_{ij})$$
+
 <!-- eli5-skip: notation restatement -->
 
 **2. Aggregate**: Combine messages from all neighbors:
+
 $$\bar{m}_i^{(l)} = \text{AGG}^{(l)}(\{m_{j \to i}^{(l)} : j \in \mathcal{N}(i)\})$$
+
 <!-- eli5-skip: notation restatement -->
 
 **3. Update**: Combine aggregated messages with current representation:
+
 $$h_i^{(l+1)} = \text{UPD}^{(l)}(h_i^{(l)}, \bar{m}_i^{(l)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -56,6 +62,7 @@ where $\mathcal{N}(i)$ is the set of neighbors of node $i$, and $h_i^{(0)} = x_i
 The simplest and most widely used GNN. The message function is a simple linear transformation, and aggregation is a normalized sum:
 
 $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -68,7 +75,9 @@ $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)}
 - $\sigma$: Activation function (e.g., ReLU)
 
 **Per-node computation:**
+
 $$h_i^{(l+1)} = \sigma\left(W^{(l)} \sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}} h_j^{(l)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -81,6 +90,7 @@ The normalization $\frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}}$ prevents node
 Instead of fixed normalization, GAT learns attention weights between neighbors:
 
 $$h_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W^{(l)} h_j^{(l)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -88,6 +98,7 @@ $$h_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W^{(l)} h_j^
 where attention coefficients are computed as:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_k]))}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -103,7 +114,9 @@ GAT extends multi-head attention to graphs — each attention head computes inde
 ### GraphSAGE
 
 GraphSAGE (Sample and Aggregate) uses neighborhood sampling and aggregation functions designed for inductive learning (generalizing to unseen nodes):
+
 $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -111,6 +124,7 @@ $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
 Then it concatenates the aggregated neighbor representation with the node's own features and applies a linear transformation and nonlinearity:
 
 $$h_i^{(l+1)} = \sigma(W^{(l)} [h_i^{(l)} \| h_{\mathcal{N}(i)}^{(l)}])$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -138,6 +152,7 @@ where $\phi$ and $\psi$ are learnable functions (MLPs).
 For graph-level tasks (e.g., molecular property prediction), we need to aggregate all node representations into a single graph representation:
 
 $$h_G = \text{READOUT}(\{h_i^{(L)} : i \in V\})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -165,6 +180,7 @@ A critical issue with deep GNNs: as the number of layers increases, all node rep
 The GCN layer applies a normalized adjacency to propagate and transform node features:
 
 $$H^{(l+1)} = \sigma(\hat{A} H^{(l)} W^{(l)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -185,6 +201,7 @@ where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized 
 GAT computes a normalized attention weight for each neighbor using a learned attention vector:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_k]))}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -200,6 +217,7 @@ The 1-WL test iteratively refines node labels by aggregating neighbor labels. A 
 Each GNN variant has a distinct parameter count based on its architecture:
 
 $$\text{GCN: } d_l \times d_{l+1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -207,6 +225,7 @@ $$\text{GCN: } d_l \times d_{l+1}$$
 GAT adds extra parameters for the learned attention mechanism:
 
 $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -215,6 +234,7 @@ $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
 MPNN parameter count depends on the chosen message and update functions:
 
 $$\text{MPNN: depends on } \phi \text{ and } \psi$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -370,10 +390,18 @@ def gat_layer(H, A, W, a, num_heads=4):
 
 ## Common Follow-Up Questions
 
-1. **How do you batch graphs of different sizes?** — Stack all node features and use a batch indicator to separate graphs. `torch_geometric` handles this automatically with `Batch` objects.
-2. **How do GNNs handle directed or weighted edges?** — Use asymmetric adjacency matrices for directed edges. Weighted edges can be incorporated into the message function or as edge features.
-3. **What's the difference between spatial and spectral GNNs?** — Spectral methods (early GCNs) operate on the graph Laplacian's eigenvectors. Spatial methods (modern GNNs) operate directly on neighborhoods. Spatial methods scale better.
-4. **How do you handle graphs with node features vs without?** — Without features, use one-hot node degrees, random features, or structural features (clustering coefficient, centrality) as initial node representations.
+1. **How do you batch graphs of different sizes?**
+
+   Stack all node features and use a batch indicator to separate graphs. `torch_geometric` handles this automatically with `Batch` objects.
+2. **How do GNNs handle directed or weighted edges?**
+
+   Use asymmetric adjacency matrices for directed edges. Weighted edges can be incorporated into the message function or as edge features.
+3. **What's the difference between spatial and spectral GNNs?**
+
+   Spectral methods (early GCNs) operate on the graph Laplacian's eigenvectors. Spatial methods (modern GNNs) operate directly on neighborhoods. Spatial methods scale better.
+4. **How do you handle graphs with node features vs without?**
+
+   Without features, use one-hot node degrees, random features, or structural features (clustering coefficient, centrality) as initial node representations.
 
 ## Common Mistakes & Misconceptions
 

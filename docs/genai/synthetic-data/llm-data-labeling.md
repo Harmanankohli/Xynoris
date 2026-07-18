@@ -43,6 +43,8 @@ graph TD
     D --> D3[Ambiguous Edge Cases]
     D --> D4[Domain Expertise]
     D --> D5[Multi-Step Reasoning]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Good task types (clear criteria):**
@@ -84,6 +86,8 @@ graph LR
     F --> G
 
     G -->|Feedback| B
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Prompt Design for Labeling
@@ -212,6 +216,7 @@ Measuring LLM annotation quality against human ground truth.
 **Inter-annotator agreement:**
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance. Cohen's $\kappa > 0.8$ indicates excellent agreement.
@@ -322,10 +327,18 @@ class LLMAnnotator:
 
 ## Common Follow-Up Questions
 
-1. **How do you handle label noise from LLM annotations?** — Use noise-robust training techniques (loss correction, confident learning), majority voting across multiple LLM samples, and human review for high-impact labels. Track noise rates and adjust thresholds accordingly.
-2. **Can you use multiple LLMs for labeling?** — Yes. Ensemble labeling (multiple LLMs vote) reduces individual model bias. Use different models (GPT-4, Claude, Llama) and aggregate with majority voting or learned weighting.
-3. **How do you handle class imbalance in LLM labeling?** — LLMs may bias toward majority classes. Use balanced few-shot examples, class-specific prompts, or post-hoc calibration to correct distributional bias.
-4. **What about labeling for generative tasks (not classification)?** — LLMs can evaluate generation quality (fluency, relevance, factuality) using Likert scales or pairwise comparisons. This is how preference data for RLHF is often generated.
+1. **How do you handle label noise from LLM annotations?**
+
+   Use noise-robust training techniques (loss correction, confident learning), majority voting across multiple LLM samples, and human review for high-impact labels. Track noise rates and adjust thresholds accordingly.
+2. **Can you use multiple LLMs for labeling?**
+
+   Yes. Ensemble labeling (multiple LLMs vote) reduces individual model bias. Use different models (GPT-4, Claude, Llama) and aggregate with majority voting or learned weighting.
+3. **How do you handle class imbalance in LLM labeling?**
+
+   LLMs may bias toward majority classes. Use balanced few-shot examples, class-specific prompts, or post-hoc calibration to correct distributional bias.
+4. **What about labeling for generative tasks (not classification)?**
+
+   LLMs can evaluate generation quality (fluency, relevance, factuality) using Likert scales or pairwise comparisons. This is how preference data for RLHF is often generated.
 
 ## Common Mistakes & Misconceptions
 

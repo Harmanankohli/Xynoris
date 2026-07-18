@@ -38,6 +38,8 @@ graph LR
     L0 -.-> P0
     L1 -.-> P1
     L2 -.-> P2
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Each request's logical blocks map to arbitrary physical pages through a block table. The attention kernel gathers/scatters KV entries from these non-contiguous pages during computation.
@@ -61,7 +63,8 @@ Long prompts take significant time to prefill (compute the first forward pass). 
 
 1. **KV cache block size** — each block stores a fixed number of tokens:
 
-   $$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dtype\_bytes}$$
+$$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dtype bytes}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Where $t$ is the block size in tokens (typically 16). Each token's KV cache requires two vectors per layer (keys and values), each of dimension $d_{\text{head}} \times n_{\text{layers}}$.
@@ -71,7 +74,7 @@ Long prompts take significant time to prefill (compute the first forward pass). 
    | $t$ | tokens per block (16) |
    | $d_{\text{head}}$ | dimension per attention head |
    | $n_{\text{layers}}$ | number of transformer layers |
-   | $\text{dtype\_bytes}$ | bytes per element (2 for FP16) |
+   | $\text{dtype bytes}$ | bytes per element (2 for FP16) |
 
    **Mini-example:** Llama-70B with 80 layers, 128-dimension KV heads, block size 16, FP16: $B = 16 \times 2 \times 128 \times 80 \times 2 = 655,360$ bytes per block (~0.65 MB).
 
@@ -80,14 +83,16 @@ Long prompts take significant time to prefill (compute the first forward pass). 
 
 2. **Memory saved via paging** — contiguous allocation vs. paged:
 
-   $$\text{Waste} = 1 - \frac{\text{actual\_tokens}}{\text{max\_tokens}}$$
+$$\text{Waste} = 1 - \frac{\text{actual tokens}}{\text{max tokens}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    With variable-length sequences, contiguous pre-allocation wastes most memory. Paged allocation only consumes blocks for actual tokens generated.
 
 3. **Continuous batching throughput**:
 
-   $$\text{Throughput}_{\text{cont}} = \frac{\sum N_{\text{requests}} \times \text{avg\_gen\_len}}{T_{\text{total}}} \gg \frac{\sum N_{\text{requests}} \times \text{avg\_gen\_len}}{N_{\text{batches}} \times \max(\text{gen\_len}_i)} = \text{Throughput}_{\text{static}}$$
+$$\text{Throughput}_{\text{cont}} = \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{T_{\text{total}}} \gg \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{N_{\text{batches}} \times \max(\text{gen len}_i)} = \text{Throughput}_{\text{static}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Static batching's throughput is limited by the slowest request in each batch. Continuous batching approaches the ideal where GPU always has work.

@@ -56,6 +56,8 @@ flowchart LR
     P1 --> P2[Prompt 2: Analyze]
     P2 --> P3[Prompt 3: Format]
     P3 --> O[Output]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 Prompt chaining is predictable, debuggable, and cheap. Each prompt has a single job, which means you can test and optimize each step independently.
@@ -116,6 +118,8 @@ flowchart TD
     D2 --> E
     D3 --> E
     E --> F[Generate Report]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The DAG supports parallel branches and merges but no cycles. Every run follows the same structure — the variability is in the LLM outputs within each node, not in the routing.
@@ -224,6 +228,8 @@ flowchart TD
     H2 --> P3
     H3 --> P3
     P3 --> P4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The classification, routing, and output formatting are deterministic. The handler logic is fully autonomous within each path.
@@ -294,36 +300,52 @@ Template-driven workflows let you iterate on workflow design without deploying c
 ## Interview Angle
 
 **Q: When would you use a state machine agent over a fully autonomous agent?**
+
 A: When you need auditable, repeatable behavior. Customer support with a fixed protocol — the agent must always collect info before diagnosing, diagnose before resolving. A fully autonomous agent might skip steps. The state machine enforces the protocol; the LLM fills in the content within each state.
 
 **Q: What's the difference between prompt chaining and a DAG workflow?**
+
 A: Prompt chaining is linear — A -> B -> C, no branching. A DAG supports parallel branches and conditional routing. Prompt chaining is cheaper and simpler for linear tasks. DAGs handle varied input types that need different processing paths.
 
 **Q: How do you handle errors in deterministic workflows?**
+
 A: Each node has expected outputs. Validate the schema after every LLM call. If the output doesn't match expectations, retry (with different temperature) or route to a human fallback. In DAGs, error handling is per-node — one branch can fail without taking down the whole pipeline.
 
 **Q: What's the trade-off with template-driven workflows?**
+
 A: Flexibility vs. debuggability. Templates let non-engineers define workflows, but when something goes wrong, you're tracing through YAML instead of code. Good for operations teams, bad for complex error scenarios.
 
 **Q: Can you have loops in a DAG workflow?**
+
 A: A DAG is acyclic by definition. If you need loops (retry, iterative refinement), use a state machine or embed a sub-agent that runs its own loop within a DAG node.
 
 **Q: How does this relate to LangGraph?**
+
 A: LangGraph's StateGraph is a state machine framework. Nodes are functions that modify state, edges are deterministic or conditional transitions. DAGs and prompt chains are special cases — a prompt chain is a linear StateGraph, a DAG is a StateGraph with no cycles and conditional edges.
 
 ---
 
 ## Common Follow-Up Questions
 
-1. **Which pattern is cheapest?** — Prompt chaining. Small models for simple steps, no branching overhead, easy to cache intermediate results.
+1. **Which pattern is cheapest?**
 
-2. **Which pattern is most reliable?** — State machines. Explicit states prevent the agent from taking actions in the wrong order. Each state is testable in isolation.
+   Prompt chaining. Small models for simple steps, no branching overhead, easy to cache intermediate results.
 
-3. **Can you combine patterns?** — Yes, and you should. A state machine might use prompt chaining within a state. A DAG node might contain a sub-agent with full autonomy.
+2. **Which pattern is most reliable?**
 
-4. **How do you test deterministic workflows?** — Unit test each node in isolation. Integration test the full flow with known inputs. The deterministic structure makes coverage easy — you enumerate the paths.
+   State machines. Explicit states prevent the agent from taking actions in the wrong order. Each state is testable in isolation.
 
-5. **What about streaming in deterministic workflows?** — Each node can stream its output. Users see progress per step. State machines show the current state, which is a natural progress indicator.
+3. **Can you combine patterns?**
+
+   Yes, and you should. A state machine might use prompt chaining within a state. A DAG node might contain a sub-agent with full autonomy.
+
+4. **How do you test deterministic workflows?**
+
+   Unit test each node in isolation. Integration test the full flow with known inputs. The deterministic structure makes coverage easy — you enumerate the paths.
+
+5. **What about streaming in deterministic workflows?**
+
+   Each node can stream its output. Users see progress per step. State machines show the current state, which is a natural progress indicator.
 
 ---
 

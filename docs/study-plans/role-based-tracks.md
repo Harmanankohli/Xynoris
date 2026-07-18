@@ -30,6 +30,8 @@ graph TD
     AS --> Math[Math & Causal Inf.]
     RE --> Research[ML Research Depth]
     AIE --> GenAI[GenAI & Agents]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "By Track"
@@ -224,32 +226,47 @@ graph TD
 ## Track Overview
 
 ```mermaid
-mindmap
-  root(("ML Role Tracks"))
-    ML Engineer
-      Product ML
-      FAANG & Big Tech
-      System Design
-      Coding
-      ML Fundamentals
-    Applied Scientist
-      DS-ML
-      Amazon, Microsoft
-      Math
-      Experimentation
-      Causal Inference
-    Research Engineer
-      Frontier Labs
-      OpenAI, Anthropic
-      ML Research Depth
-      Reasoning
-      From-scratch Coding
-    AI Engineer
-      Startups, GenAI
-      Agents
-      RAG
-      Evals
-      Production Patterns
+flowchart LR
+    ROOT["ML Role Tracks"]
+
+    subgraph SG0["ML Engineer"]
+        N0_0["Product ML"]
+        N0_1["FAANG & Big Tech"]
+        N0_2["System Design"]
+        N0_3["Coding"]
+        N0_4["ML Fundamentals"]
+    end
+
+    subgraph SG1["Applied Scientist"]
+        N1_0["DS-ML"]
+        N1_1["Amazon, Microsoft"]
+        N1_2["Math"]
+        N1_3["Experimentation"]
+        N1_4["Causal Inference"]
+    end
+
+    subgraph SG2["Research Engineer"]
+        N2_0["Frontier Labs"]
+        N2_1["OpenAI, Anthropic"]
+        N2_2["ML Research Depth"]
+        N2_3["Reasoning"]
+        N2_4["From-scratch Coding"]
+    end
+
+    subgraph SG3["AI Engineer"]
+        N3_0["Startups, GenAI"]
+        N3_1["Agents"]
+        N3_2["RAG"]
+        N3_3["Evals"]
+        N3_4["Production Patterns"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Track Overview

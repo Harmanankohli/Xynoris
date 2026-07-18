@@ -19,7 +19,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-InfoNCE trains embedding models by pulling positive pairs together and pushing negative pairs apart. The trick: in-batch negatives turn a single batch into $B^2$ pairwise comparisons via a temperature-scaled cross-entropy over the similarity matrix. We implement InfoNCE, train a toy encoder pair, and explore temperature, batch size, and hard-negative mining.
+We implement InfoNCE — the loss function behind most modern embedding models (used in CLIP, SimCLR, sentence transformers). The goal: train an encoder so that similar inputs produce vectors close together in space, and dissimilar inputs produce vectors far apart. The training trick: take a batch of items, consider every pair — the "positive" pair (two views of the same thing) should be close, and all other pairs (different things) should be far. The loss treats this as a classification problem: given one item's vector, identify its matching partner among all other vectors in the batch. With a batch of 256 items you get 256×256 comparisons for free, making training very data-efficient. We implement this and explore how batch size and temperature affect the quality of learned embeddings.
 
 ## Intuition
 
@@ -38,6 +38,8 @@ flowchart LR
     Sim --> Loss["InfoNCE Loss"]
     Loss --> Grad["Gradient Update"]
     Note["In-Batch Negatives"] -.-> Sim
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -47,6 +49,7 @@ flowchart LR
 For a batch of $B$ positive pairs $(q_i, d_i)$, compute the similarity matrix $S_{ij} = \text{sim}(q_i, d_j) / \tau$. The loss for query $q_i$ is cross-entropy with the target being column $i$ (its positive document):
 
 $$\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B} \log \frac{\exp(S_{ii})}{\sum_{j=1}^{B} \exp(S_{ij})}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -562,6 +565,7 @@ The temperature $\tau$ controls how sharp the similarity distribution is:
     Temperature divides the logits before softmax:
 
     $$p_j = \frac{\exp(S_{ij}/\tau)}{\sum_k \exp(S_{ik}/\tau)}$$
+
     <!-- eli5-skip: notation restatement of temperature-softmax equation; covered by ELI5 in earlier section -->
 
     - Small $\tau$: softmax is peaky, loss focuses on the hardest negatives (those with highest similarity)

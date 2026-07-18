@@ -40,6 +40,8 @@ graph TD
     RAG -->|"feeds into"| CE
     MEM -->|"feeds into"| CE
     CE -->|"produces"| INPUT["Assembled Context Window"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **[Prompt Engineering](../prompt-engineering/prompting-techniques.md)** handles what the message says. Context engineering handles the budget the message competes in, the state it carries, and the decay it suffers.

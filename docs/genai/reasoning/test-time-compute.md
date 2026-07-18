@@ -70,6 +70,8 @@ graph TD
     J --> L
     K --> L
     L --> M["Final: 270"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Key insight**: Independent samples are more likely to agree on correct answers than incorrect ones. Errors are diverse; correctness is consistent.
@@ -83,6 +85,7 @@ graph TD
 Generate $N$ candidate answers and use a **reward model** (or verifier) to score them. Pick the highest-scoring answer.
 
 $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
@@ -123,11 +126,14 @@ graph TD
     J --> O["Continue →"]
     L --> O
     N --> O
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **MCTS-style search** (used in o-series): Monte Carlo Tree Search adapted for language generation. Each node is a partial reasoning trace. The UCT (Upper Confidence bound for Trees) formula balances exploration and exploitation:
 
 $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
@@ -165,6 +171,8 @@ graph TD
     G --> L[~15-30% gain, 10-100× latency]
     H --> M[~5-15% gain, N× latency]
     I --> N[~0-10% gain, 1.2× latency]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Budget Forcing

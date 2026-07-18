@@ -66,6 +66,8 @@ flowchart TB
         S --> T[API / Email / Slack Integration]
         S --> U[Search Index]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Extractive vs Abstractive
@@ -108,6 +110,8 @@ flowchart LR
     G --> H[Action Item Extraction<br/>who, what, when]
     G --> I[Decision Detection<br/>agreements, conclusions]
     H & I --> J[Meeting Summary]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### ASR (Automatic Speech Recognition)
@@ -164,6 +168,8 @@ flowchart TB
     C1 & C2 & C3 --> D[Concatenate Chunk Summaries<br/>~5K tokens total]
     D --> E[Final Summarization Pass]
     E --> F[Document Summary]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Key Challenges
@@ -217,6 +223,8 @@ flowchart LR
     B --> D{Each sentence<br/>entailed by source?}
     D -->|Yes| E[Faithful]
     D -->|No| F[Hallucination<br/>flag or regenerate]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Hallucination Type | Example | Detection Method |

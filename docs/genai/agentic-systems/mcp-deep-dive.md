@@ -57,6 +57,8 @@ flowchart TB
     Client1 <-->|"JSON-RPC"| Server1
     Client2 <-->|"JSON-RPC"| Server2
     Client3 <-->|"JSON-RPC"| Server3
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 - **Host**: The application the user interacts with (Claude Desktop, an IDE, a custom agent). It owns the LLM, manages security policies, and instantiates clients.
@@ -160,6 +162,8 @@ flowchart LR
     Resources -->|"URI content"| LLM
     LLM -->|"template"| Prompts
     Prompts -->|"filled prompt"| LLM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -439,6 +443,8 @@ flowchart TD
     F -->|No| H{"Is it a REST API?"}
     H -->|Yes| I["Use an OpenAPI-to-MCP<br/>adapter"]
     H -->|No| E
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -492,6 +498,8 @@ flowchart LR
     Gateway --> S2["Server B"]
     Gateway --> S3["Server C"]
     Gateway --> Registry["Server Registry"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Multi-Tenant Servers
@@ -740,15 +748,25 @@ A: OpenAI function calling is vendor-specific — tools are defined as JSON sche
 
 ## Common Follow-Up Questions
 
-1. **Can one MCP server serve multiple hosts simultaneously?** — Yes, with Streamable HTTP. Each host gets its own session (via session IDs). With stdio, each host spawns its own server process.
+1. **Can one MCP server serve multiple hosts simultaneously?**
 
-2. **How does MCP handle version compatibility?** — During initialization, client and server exchange `protocolVersion`. If versions are incompatible, the connection is rejected. The protocol is designed so new features degrade gracefully — a client that doesn't understand a capability ignores it.
+   Yes, with Streamable HTTP. Each host gets its own session (via session IDs). With stdio, each host spawns its own server process.
 
-3. **What happens if a tool call takes a long time?** — The server can send progress notifications (`notifications/progress`) with a progress token. The host can display a progress bar. The client doesn't block indefinitely — it has timeout controls.
+2. **How does MCP handle version compatibility?**
 
-4. **Can servers communicate with each other?** — Not directly through MCP. The host mediates all interactions. If server A needs data from server B, the LLM calls a tool on server A, which might internally use an API (not MCP) to get data from B's underlying service.
+   During initialization, client and server exchange `protocolVersion`. If versions are incompatible, the connection is rejected. The protocol is designed so new features degrade gracefully — a client that doesn't understand a capability ignores it.
 
-5. **How does MCP differ from LangChain's tool abstractions?** — LangChain tools are framework-specific Python objects. MCP tools are protocol-level, framework-agnostic, and discoverable at runtime. An MCP server works with Claude, ChatGPT, or any MCP host. A LangChain tool only works within LangChain (though bridges exist).
+3. **What happens if a tool call takes a long time?**
+
+   The server can send progress notifications (`notifications/progress`) with a progress token. The host can display a progress bar. The client doesn't block indefinitely — it has timeout controls.
+
+4. **Can servers communicate with each other?**
+
+   Not directly through MCP. The host mediates all interactions. If server A needs data from server B, the LLM calls a tool on server A, which might internally use an API (not MCP) to get data from B's underlying service.
+
+5. **How does MCP differ from LangChain's tool abstractions?**
+
+   LangChain tools are framework-specific Python objects. MCP tools are protocol-level, framework-agnostic, and discoverable at runtime. An MCP server works with Claude, ChatGPT, or any MCP host. A LangChain tool only works within LangChain (though bridges exist).
 
 ---
 

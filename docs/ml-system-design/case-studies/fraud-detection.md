@@ -50,6 +50,8 @@ graph LR
     L --> P["Analytics &<br/>Feedback Loop"]
     P --> Q[Label Updates<br/>Chargebacks, Disputes]
     Q --> N
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Problem Formulation
@@ -267,7 +269,9 @@ Transaction arrives (10K TPS)
         F --> G
         G --> H[Score: 0.6*XGB + 0.25*GNN + 0.15*AE]
         H --> I[Threshold Layer]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     **Layer 1 — Rule engine:** hard rules for known patterns (stolen card match, velocity >10 in 5min, amount >$10K from new account). Handles ~30 % of transactions with zero ML latency. **Layer 2 — XGBoost primary:** 1000 trees, max_depth=8, scale_pos_weight=1000. Fast (~1ms inference). SHAP values for regulatory explainability. **Layer 3 — GNN secondary:** GraphSAGE 2-layer on 1B-node transaction graph; captures fraud rings. **Layer 4 — Autoencoder tertiary:** trained on legitimate transactions only; high reconstruction error = anomaly. Weighted ensemble: 0.6 × XGB + 0.25 × GNN + 0.15 × AE.
 

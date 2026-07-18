@@ -23,6 +23,8 @@ flowchart TD
     Next --> End{"All Chars?"}
     End -->|No| Traverse
     End -->|Yes| Mark["Mark as Word End"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Pattern Overview

@@ -38,6 +38,8 @@ flowchart TD
     style O fill:#50B86C,color:#fff
     style F fill:#E8A838,color:#fff
     style G fill:#D9534F,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 The key insight: **offline metrics are proxies**. AUC doesn't pay the bills — revenue does. Your job is to choose offline metrics that *correlate* with online metrics, which in turn *correlate* with business metrics. When that chain breaks (and it will), you need to know why.

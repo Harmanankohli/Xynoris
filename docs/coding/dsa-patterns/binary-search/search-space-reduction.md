@@ -29,6 +29,8 @@ flowchart TD
     Right --> Loop
     Left --> Loop
     Loop -->|No| Return["Return left\nMinimum Valid Answer"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 3. Koko Eating Bananas (Medium)

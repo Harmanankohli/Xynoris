@@ -281,10 +281,18 @@ A strong answer connects data quality to business impact: "A null spike in the `
 
 ## Common Follow-Up Questions
 
-1. **How do you handle data quality in streaming pipelines?** — Check micro-batches (not individual events). Aggregate over time windows and validate stats (count, null rate, mean). Use watermarks to handle late data.
-2. **How do you decide between blocking vs. alerting?** — Block if downstream consumers will produce incorrect results (missing partition, schema change). Alert if the issue is informational (slight distribution shift, minor null increase).
-3. **How do you validate labels?** — Check label distribution against historical baselines, verify label-to-outcome consistency (e.g., "churned" users should have no logins after churn date), and spot-check with manual review.
-4. **What is the difference between data quality and data validation?** — Data quality is the goal (accurate, complete, timely data). Data validation is the mechanism (specific checks that enforce quality).
+1. **How do you handle data quality in streaming pipelines?**
+
+   Check micro-batches (not individual events). Aggregate over time windows and validate stats (count, null rate, mean). Use watermarks to handle late data.
+2. **How do you decide between blocking vs. alerting?**
+
+   Block if downstream consumers will produce incorrect results (missing partition, schema change). Alert if the issue is informational (slight distribution shift, minor null increase).
+3. **How do you validate labels?**
+
+   Check label distribution against historical baselines, verify label-to-outcome consistency (e.g., "churned" users should have no logins after churn date), and spot-check with manual review.
+4. **What is the difference between data quality and data validation?**
+
+   Data quality is the goal (accurate, complete, timely data). Data validation is the mechanism (specific checks that enforce quality).
 
 ---
 

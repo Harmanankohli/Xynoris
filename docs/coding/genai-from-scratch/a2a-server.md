@@ -39,6 +39,8 @@ flowchart LR
     Tasks --> State["State Machine<br>submitted→working→completed"]
     Tasks --> SSE["SSE Streaming"]
     Client -->|Discover| Card
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works

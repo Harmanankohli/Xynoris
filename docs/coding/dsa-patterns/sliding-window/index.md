@@ -28,6 +28,8 @@ flowchart TD
     FixP --> Done["O(n) Single Pass"]
     VarP --> Done
     MatchP --> Done
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

@@ -12,7 +12,7 @@ LDA, NMF, and neural topic models for discovering latent themes in document coll
 
 ## TL;DR
 
-Topic modeling discovers latent thematic structure in a collection of documents without supervision. Each document is modeled as a mixture of topics; each topic is a distribution over words. Three main approaches dominate: Latent Dirichlet Allocation (LDA — a probabilistic generative model using Dirichlet priors), Non-Negative Matrix Factorization (NMF — a linear algebra approach factorizing the TF-IDF matrix), and neural topic models (variational autoencoders with topic priors). LDA remains the most interpretable and widely used. Neural topic models scale better and can incorporate document metadata. The number of topics $K$ is a hyperparameter — evaluation uses perplexity (held-out likelihood), coherence (semantic interpretability of top words), and human judgment.
+**Topic modeling** automatically discovers the main themes in a large collection of documents — without anyone labeling the documents first. The algorithm notices that some documents share words like "election," "vote," and "ballot," while others share "goal," "match," and "score," and groups them accordingly. Each document can belong to multiple topics (an article might be 70% politics, 30% economy). You tell the algorithm how many topics to find; it figures out what those topics are from the patterns in the text. **LDA (Latent Dirichlet Allocation)** is the classic method — probabilistic and interpretable. **NMF** is a matrix math-based alternative that's often faster. Neural approaches use learned embeddings and tend to produce more coherent topics on modern data. Evaluation is partly automatic (do the model's topics make sense statistically?) and partly human judgment (do the topics actually mean something?).
 
 ## Intuition
 
@@ -30,6 +30,8 @@ graph TD
     F --> I["Topics: distribution over words"]
     G --> I
     H --> I
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -48,6 +50,7 @@ where $\phi_k \sim \text{Dir}(\beta)$ is the word distribution for topic $k$.
 The joint probability of the corpus is:
 
 $$ P(W, Z, \Theta, \Phi | \alpha, \beta) = \prod_{d=1}^{D} P(\theta_d | \alpha) \prod_{k=1}^{K} P(\phi_k | \beta) \prod_{i=1}^{N_d} P(z_{d,i} | \theta_d) P(w_{d,i} | \phi_{z_{d,i}}) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -60,11 +63,13 @@ Inference (collapsed Gibbs sampling or variational inference) reverses this proc
 NMF factorizes the $D \times V$ term-document matrix $X$ (typically TF-IDF) into two non-negative matrices:
 
 $$ X \approx W \times H $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $W$ is $D \times K$ (document-topic weights) and $H$ is $K \times V$ (topic-word weights). The objective is:
 
 $$ \min_{W, H \geq 0} \| X - WH \|_F^2 $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Non-negativity constraint enforces interpretability — topics are additive combinations of words, not subtractive.
@@ -78,6 +83,7 @@ Neural topic models (e.g., ProdLDA) use a variational autoencoder framework:
 3. **Loss:** ELBO = reconstruction likelihood - KL divergence between $q(\theta | x)$ and the prior $p(\theta)$:
 
 $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(q(\theta | x) \| p(\theta)) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -88,6 +94,7 @@ $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(
 **Perplexity:** Measures how well the model predicts held-out documents:
 
 $$ \text{Perplexity}(D_{\text{test}}) = \exp\left(-\frac{1}{N} \sum_{d \in D_{\text{test}}} \log p(\mathbf{w}_d | \Theta, \Phi)\right) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 Lower perplexity indicates better generalization.
@@ -95,6 +102,7 @@ Lower perplexity indicates better generalization.
 **Topic Coherence:** Measures how interpretable a topic's top words are. C_V coherence uses word co-occurrence statistics:
 
 $$ \text{Coherence}(t) = \frac{2}{k(k-1)} \sum_{i < j} \text{PMI}(w_i, w_j) $$
+
 <!-- eli5-skip: explained in prose above -->
 
 where PMI is pointwise mutual information between topic words computed from an external corpus.

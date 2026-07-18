@@ -29,6 +29,8 @@ flowchart TD
     BisectR --> Answer
     Answer -->|Yes| BSA["Binary Search on Answer<br>Feasibility Check"]
     Answer -->|No| Done["Use Classic BS"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

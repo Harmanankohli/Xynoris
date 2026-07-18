@@ -37,6 +37,7 @@ System RAM (CPU):       Effectively unlimited, ~50 GB/s
 **Key insight**: A single SM reading from HBM achieves ~1/500th the bandwidth of reading from SRAM. The roofline model tells you where you are:
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes moved}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 When intensity is low (decode: ~1-2 FLOP/byte), you're on the memory-bound slope. When high (prefill: >100 FLOP/byte), you approach the compute-bound plateau.
@@ -59,6 +60,8 @@ graph TD
         H[Model weights] --> D
         I[Prefill-prefixed KV<br/>(offloaded)] --> E
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Operator Fusion
@@ -305,7 +308,8 @@ Batch size is the single most impactful knob. The key: finding the crossover whe
 
 At batch_size=1 (decode), arithmetic intensity is ~1-2 FLOP/byte — memory bound. As batch size increases, the same weights serve multiple tokens, increasing arithmetic intensity:
 
-$$\text{Arithmetic Intensity}(B) \approx \frac{2 \times d \times B}{d \times \text{bytes\_per\_param}} = \frac{2B}{\text{bytes\_per\_param}}$$
+$$\text{Arithmetic Intensity}(B) \approx \frac{2 \times d \times B}{d \times \text{bytes per param}} = \frac{2B}{\text{bytes per param}}$$
+
 <!-- eli5-skip: notation restatement -->
 
 For FP16 (2 bytes/param): $\text{Intensity} \approx B$
@@ -371,6 +375,8 @@ graph TD
     G --> H{TBT still within SLO?}
     H -->|Yes| J[Keep increasing batch]
     H -->|No, TBT exceeded| K[Crossover found. Optimal batch = current - 1]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Profiling and Bottleneck Identification

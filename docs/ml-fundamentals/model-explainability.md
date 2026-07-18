@@ -15,7 +15,7 @@ Model explainability answers the question "why did the model make this predictio
 
 ## TL;DR
 
-Explainability methods fall into global (understanding the model overall) and local (understanding a single prediction) categories. Permutation importance is intuitive but breaks down with correlated features. SHAP uses Shapley values from game theory to fairly attribute each feature's contribution — it's the gold standard but computationally expensive (TreeSHAP makes it tractable for tree models). LIME approximates the model locally with an interpretable model. Partial dependence plots show marginal effects. Counterfactual explanations answer "what would need to change?" Key pitfall: explaining the model's prediction is not the same as explaining reality — the model may use spurious correlations.
+When a model makes a prediction, you often need to know *why* — to trust it, to debug it, or to satisfy legal requirements. Two types of explanations: **global** (how does the model behave overall? which features matter most?) and **local** (why did it make this specific prediction for this specific person?). Key tools: **Permutation importance** — shuffle one feature at a time and see how much the model's accuracy drops; the features that hurt most when shuffled are most important. **SHAP** — a principled method that fairly divides the credit for each prediction among all the input features; the most reliable approach. **LIME** — instead of explaining the whole model, builds a simpler approximation just in the region around your prediction. Critical warning: these tools explain what the model used to make its decision, not what actually causes the outcome in reality — if the model learned a spurious correlation, the explanation will faithfully report that spurious correlation.
 
 ## Intuition
 
@@ -53,6 +53,8 @@ graph LR
     C --> C1["SHAP Force/Waterfall"]
     C --> C2["LIME Local Approximation"]
     C --> C3[Counterfactual Explanations]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Permutation Importance
@@ -64,6 +66,7 @@ For each feature:
 4. The drop in performance = the feature's importance
 
 $$\text{PI}(j) = \text{Score}(X) - \text{Score}(X_{\pi_j})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -80,6 +83,7 @@ SHAP uses Shapley values from cooperative game theory to fairly distribute the "
 **Shapley value** for feature $j$:
 
 $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \left[v(S \cup \{j\}) - v(S)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -110,6 +114,7 @@ LIME explains a single prediction by fitting a simple model locally:
 5. The linear model's coefficients are the explanation
 
 $$\xi(x) = \argmin_{g \in G} \; L(f, g, \pi_x) + \Omega(g)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -125,6 +130,7 @@ where $\pi_x$ is a proximity kernel centered at $x$, and $\Omega(g)$ penalizes m
 **Partial Dependence Plot (PDP)**: Shows the marginal effect of a feature on predictions, averaging over all other features:
 
 $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_{C}^{(i)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -139,6 +145,8 @@ graph TD
     B --> D["Shows overall trend"]
     C --> E["Shows interaction effects"]
     C --> F["ICE lines crossing = interactions exist"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Counterfactual Explanations
@@ -146,6 +154,7 @@ graph TD
 "What is the smallest change to the input that flips the prediction?"
 
 $$x^* = \argmin_{x'} d(x, x') \quad \text{s.t.} \quad f(x') \neq f(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -183,6 +192,7 @@ The model's explanation tells you what the model uses, not what's actually causa
 The Shapley value fairly distributes the prediction among all features:
 
 $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \left[v(S \cup \{j\}) - v(S)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -195,6 +205,7 @@ This sums over all feature subsets $S$, weighting each by its marginal contribut
 SHAP values sum to the prediction minus the expected value:
 
 $$f(x) = \mathbb{E}[f(X)] + \sum_{j=1}^{d} \phi_j(x)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -207,6 +218,7 @@ The prediction decomposes into a baseline plus per-feature attributions.
 Shuffling a feature's values reveals its importance:
 
 $$\text{PI}(j) = \mathbb{E}\left[\text{Score}(X) - \text{Score}(X_{\pi_j})\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -219,6 +231,7 @@ Permuting feature $j$ breaks its relationship with the target; the score drop me
 The partial dependence function marginalizes over all other features:
 
 $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_C^{(i)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -231,6 +244,7 @@ Averaging over all other features $x_C$ isolates the marginal effect of feature 
 LIME finds the simplest model that approximates $f$ near the prediction point:
 
 $$\xi(x) = \argmin_{g \in G} \sum_{z \in Z} \pi_x(z)(f(z) - g(z'))^2 + \Omega(g)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -336,6 +350,7 @@ for feat, val, sv in zip(feature_names, sample.values[0], sample_shap[0]):
 Standard SHAP values capture the main effect of each feature. SHAP interaction values decompose further into pairwise interactions:
 
 $$\phi_{ij} = \sum_{S \subseteq F \setminus \{i,j\}} \frac{|S|!(|F|-|S|-2)!}{2 \cdot (|F|-1)!} \left[v(S \cup \{i,j\}) - v(S \cup \{i\}) - v(S \cup \{j\}) + v(S)\right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

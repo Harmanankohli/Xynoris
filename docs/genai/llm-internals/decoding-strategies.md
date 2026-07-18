@@ -33,6 +33,7 @@ Decoding is like choosing words while writing. Greedy is always picking the most
 LLMs generate one token at a time. At each step $t$:
 
 $$P(x_t | x_{<t}) = \text{softmax}(z_t / T)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $z_t$ are the raw logits and $T$ is the temperature. The next token is selected from this distribution.
@@ -45,6 +46,7 @@ where $z_t$ are the raw logits and $T$ is the temperature. The next token is sel
 Always pick the token with highest probability:
 
 $$x_t = \arg\max_v P(v | x_{<t})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -55,11 +57,13 @@ $$x_t = \arg\max_v P(v | x_{<t})$$
 Maintain $B$ candidate sequences (beams). At each step, expand each beam by all possible next tokens, then keep the top $B$ candidates by cumulative log-probability:
 
 $$\text{score}(x_{1:t}) = \sum_{i=1}^{t} \log P(x_i | x_{<i})$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Length normalization** (prevents bias toward short sequences):
 
 $$\text{score}_{\text{normalized}} = \frac{\sum_{i=1}^{t} \log P(x_i | x_{<i})}{t^\alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -74,6 +78,7 @@ where $\alpha \in [0.5, 1.0]$ is the length penalty.
 Reshapes the logit distribution:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
+
 <!-- eli5-skip: notation restatement -->
 
 - $T = 1.0$: Original distribution (no change).
@@ -86,6 +91,7 @@ $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 Keep only the $k$ most probable tokens, renormalize:
 
 $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if } v \in \text{top-}k \\ 0 & \text{otherwise} \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -98,6 +104,7 @@ $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if
 Keep the smallest set of tokens whose cumulative probability exceeds $p$:
 
 $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Advantage over top-k**: Adapts to the distribution. When the model is confident, the nucleus is small (maybe 1-2 tokens). When uncertain, it's larger. Common $p = 0.9$ or $p = 0.95$.
@@ -107,6 +114,7 @@ $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P
 Filter tokens by a threshold relative to the top token's probability:
 
 $$V_{\text{min-p}} = \{v : P(v) \geq p_{\text{min}} \times P(v_{\text{top}})\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -123,16 +131,19 @@ Modify logits before sampling to discourage repetition:
 **Frequency penalty**: Subtract proportional to how often the token has appeared:
 
 $$z'_v = z_v - \alpha \cdot \text{count}(v)$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Presence penalty**: Subtract a fixed amount if the token has appeared at all:
 
 $$z'_v = z_v - \beta \cdot \mathbb{1}[\text{count}(v) > 0]$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Repetition penalty** (another variant):
 
 $$z'_v = \begin{cases} z_v / \theta & \text{if } v \in \text{generated and } z_v > 0 \\ z_v \times \theta & \text{if } v \in \text{generated and } z_v < 0 \end{cases}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -154,6 +165,7 @@ Use a small, fast **draft model** to propose $\gamma$ tokens, then verify them w
 **Expected acceptance rate** $\alpha$ depends on draft-target agreement. Speedup:
 
 $$\text{speedup} = \frac{\gamma \cdot \alpha + 1}{\gamma / \gamma_{\text{draft}} + 1}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -176,6 +188,7 @@ Force the output to conform to a grammar or JSON schema:
 **Softmax with temperature**:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -184,6 +197,7 @@ $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 **Top-p nucleus selection**:
 
 $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p, \quad V' = \{v : P(v) \geq P(v_{k})\}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -192,6 +206,7 @@ $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} 
 **Speculative decoding acceptance probability**:
 
 $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{draft}}(x)}\right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -200,6 +215,7 @@ $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{
 **Expected tokens per speculative step**:
 
 $$\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

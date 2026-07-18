@@ -76,6 +76,8 @@ graph TB
     FAIRNESS --> REGULATION[Regulatory Compliance]
     EXPLAIN --> REGULATION
     GOVERNANCE --> REGULATION
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -154,6 +156,8 @@ graph TB
     ENSEMBLE --> SCORE
     SCORE --> REASON
     SCORE --> DECISION
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Weight of Evidence (WoE) Encoding
@@ -243,6 +247,8 @@ graph TB
     FINAL_PREMIUM --> ACTUARIAL
     ACTUARIAL --> REGULATORY
     REGULATORY --> APPROVAL
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Adverse Selection
@@ -305,6 +311,8 @@ graph TB
 
     AGGREGATE --> NORMALIZE
     NORMALIZE --> TIER
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Trust Score Features
@@ -395,6 +403,8 @@ graph TB
     THRESHOLD --> FAIR_SCORE[Fair Score]
     CALIBRATE --> FAIR_SCORE
     REJECT --> FAIR_SCORE
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Fair Lending Analysis
@@ -552,6 +562,8 @@ graph TB
     FAIR_COMPARE --> KEEP
     FAIR_COMPARE --> PROMOTE
     STABILITY --> BLEND
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -571,13 +583,21 @@ graph TB
 
 ### Common Follow-Up Questions
 
-1. **"How do you ensure your model doesn't discriminate?"** — Fairness metrics (demographic parity, equal opportunity), bias testing across protected groups, feature exclusion, adversarial debiasing, regular audits.
+1. **"How do you ensure your model doesn't discriminate?"**
 
-2. **"What do you do when accuracy and fairness conflict?"** — Pareto frontier analysis, business-driven fairness constraints, threshold optimization, communicate trade-offs to stakeholders, regulatory requirements as hard constraints.
+   Fairness metrics (demographic parity, equal opportunity), bias testing across protected groups, feature exclusion, adversarial debiasing, regular audits.
 
-3. **"How do you explain a complex model to regulators?"** — SHAP values for individual predictions, partial dependence plots for feature effects, reason codes for adverse actions, model documentation, challenger model comparisons.
+2. **"What do you do when accuracy and fairness conflict?"**
 
-4. **"How do you handle model drift?"** — Performance monitoring dashboards, statistical process control on score distributions, population stability index, automatic alerts, scheduled retraining.
+   Pareto frontier analysis, business-driven fairness constraints, threshold optimization, communicate trade-offs to stakeholders, regulatory requirements as hard constraints.
+
+3. **"How do you explain a complex model to regulators?"**
+
+   SHAP values for individual predictions, partial dependence plots for feature effects, reason codes for adverse actions, model documentation, challenger model comparisons.
+
+4. **"How do you handle model drift?"**
+
+   Performance monitoring dashboards, statistical process control on score distributions, population stability index, automatic alerts, scheduled retraining.
 
 ### Key Metrics
 

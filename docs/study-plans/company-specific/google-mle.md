@@ -25,7 +25,9 @@ last_reviewed: 2026-07
         ML --> SD[System Design<br/>Week 3]
         ML --> Gen[GenAI<br/>Week 4]
         SD --> Beh[Behavioral<br/>Week 4]
-    ```
+
+linkStyle default stroke:#888,stroke-width:1.5px;
+```
 
     ## Interview Loop Overview
     

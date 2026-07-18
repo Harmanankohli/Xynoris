@@ -22,6 +22,8 @@ flowchart LR
   D --> E[Behavioral Round]
   E --> F[Reference Checks]
   F --> G[Offer]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 === "Phone Screen"

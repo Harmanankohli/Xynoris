@@ -71,6 +71,8 @@ graph TD
     I --> J
     J -->|Yes| K[Pass]
     J -->|No| L[Fail - Investigate]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Chaos Engineering for AI
@@ -100,6 +102,7 @@ LLM incidents have unique characteristics:
 **SLO burn rate alerting** — Adapted from Google SRE:
 
 $$B = \frac{E_{window}}{SLO_{\text{error budget}} \times \text{window duration}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
@@ -115,7 +118,8 @@ $$B = \frac{E_{window}}{SLO_{\text{error budget}} \times \text{window duration}}
 
 **Capacity planning for LLM serving**:
 
-$$N_{\text{GPUs}} = \frac{\text{Peak RPS} \times \text{avg\_tokens\_per\_request}}{\text{Max throughput per GPU} \times \text{utilization\_target}}$$
+$$N_{\text{GPUs}} = \frac{\text{Peak RPS} \times \text{avg tokens per request}}{\text{Max throughput per GPU} \times \text{utilization target}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Peak 100 RPS, avg 500 tokens/request, each H100 handles 2000 tok/s for your model, target 70% utilization: N = (100 × 500) / (2000 × 0.7) = 35.7 → 36 GPUs.

@@ -28,6 +28,7 @@ An ORM takes a question $q$ and a full solution $s = (t_1, t_2, \ldots, t_n)$ an
 **Bradley-Terry model**: The standard way to train ORMs. Given two completions $y_w$ (preferred) and $y_l$ (dispreferred) for the same prompt $x$, the loss is:
 
 $$\mathcal{L}_{\text{BT}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( r_\theta(x, y_w) - r_\theta(x, y_l) \right) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This pushes the reward of the preferred completion above the dispreferred one.
@@ -50,6 +51,7 @@ where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This 
 A PRM scores each intermediate step $t_i$ with a reward $r_i \in [0, 1]$, typically interpreted as the probability that step $i$ is correct *given that all previous steps are correct*. The total reward can be the product (joint probability) or the minimum (bottleneck):
 
 $$R_{\text{product}} = \prod_{i=1}^n r_i, \quad R_{\text{min}} = \min_i r_i$$
+
 <!-- eli5-skip: notation restatement -->
 
 **PRM800K** (Lightman et al., 2023) is the canonical PRM dataset: 800K step-level labels for math problems. Human annotators mark each step as positive, negative, or neutral.
@@ -77,6 +79,8 @@ graph LR
     end
     style C1 fill:#f96,stroke:#333
     style H2 fill:#6cf,stroke:#333
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Automated PRM Training
@@ -86,6 +90,7 @@ The bottleneck for PRMs is label cost. Step-level human annotation is 10-100x mo
 **Math-shepherd** (Wang et al., 2024): Use Monte Carlo rollouts to estimate step correctness. For each partial solution, roll out many completions from a policy model. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r(t_i) = \frac{\#\{\text{rollouts from }t_i\text{ that reach correct answer}\}}{\#\{\text{total rollouts from }t_i\}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -106,6 +111,7 @@ Most PRMs are **discriminative**: given a step, output a score. **Generative PRM
 The math: with a generative PRM, you need $O(k)$ labels where $k$ is the number of *distinct error types*, not $O(n)$ where $n$ is the number of steps. Because once the model learns to recognize "division by zero is wrong," it generalizes to all steps involving division by zero. Discriminative PRMs need to see each step independently.
 
 $$N_{\text{gen}} \approx c \cdot k \ll c \cdot n = N_{\text{disc}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $c$ is a constant (samples per concept). In practice, ThinkPRM achieves comparable step-level accuracy to discriminative PRMs with **10-50x fewer labels**.
@@ -139,6 +145,7 @@ Building a reward model isn't a one-shot event. In production, it follows a life
 3. **Calibration**: The raw scores from a reward model are often miscalibrated (a score of 0.8 doesn't mean 80% correct). Use temperature scaling or Platt scaling:
 
 $$r_{\text{cal}}(x) = \frac{1}{1 + \exp(-\alpha r(x) + \beta)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -163,11 +170,13 @@ Fit $\alpha$ and $\beta$ on a held-out validation set.
 **Bradley-Terry loss for ORMs**:
 
 $$\mathcal{L}_{\text{BT}} = -\log \sigma(r_\theta(y_w) - r_\theta(y_l))$$
+
 <!-- eli5-skip: notation restatement -->
 
 **PRM loss (step-level BCE)**:
 
 $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - y_i) \log(1 - r_\theta(t_i)) \right]$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $y_i \in \{0, 1\}$ is the human label for step $i$.
@@ -175,6 +184,7 @@ where $y_i \in \{0, 1\}$ is the human label for step $i$.
 **Monte Carlo step reward (Math-shepherd)**:
 
 $$\hat{r}(t_i) = \frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\text{rollout}_k \text{ from } t_i \text{ is correct}\}$$
+
 <!-- eli5-skip: notation restatement -->
 
 **Overoptimization detection metric**: Track $\Delta = \mathbb{E}[r_\theta(y_{\pi}) - r_\theta(y_{\pi_{\text{ref}}})]$ across training steps. When $\Delta$ grows but actual task accuracy plateaus or drops, the reward model is being exploited.

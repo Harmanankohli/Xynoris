@@ -42,6 +42,8 @@ graph TD
 
     D --> D1[Rank All Responses]
     D --> D2[Select Best]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### 1. Likert Scale Rating
@@ -67,6 +69,7 @@ Annotators rate individual responses on a numerical scale.
 **Aggregation:** Average scores across annotators and samples:
 
 $$\bar{s} = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|A_i|} \sum_{j \in A_i} s_{ij}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $N$ is the number of samples and $A_i$ is the set of annotators for sample $i$.
@@ -83,6 +86,7 @@ Instead of absolute ratings, annotators choose which of two responses is better.
 **Bradley-Terry model:** Convert pairwise comparisons to a ranking. For each model $i$, estimate a skill parameter $\beta_i$:
 
 $$P(i \text{ beats } j) = \frac{e^{\beta_i}}{e^{\beta_i} + e^{\beta_j}} = \sigma(\beta_i - \beta_j)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Fit $\beta$ via maximum likelihood on the observed comparison data.
@@ -93,6 +97,7 @@ Fit $\beta$ via maximum likelihood on the observed comparison data.
 **Elo rating system:** Used by Chatbot Arena. Update ratings after each comparison:
 
 $$R_A' = R_A + K(S_A - E_A)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $S_A$ is the actual score (1 for win, 0.5 for tie, 0 for loss) and $E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$ is the expected score.
@@ -140,6 +145,7 @@ Beyond quality scores, human evaluators can categorize specific error types.
 **Error rate by type:**
 
 $$\text{Error Rate}_k = \frac{|\{\text{responses with error type } k\}|}{|\{\text{total responses}\}|}$$
+
 <!-- eli5-skip: notation restatement -->
 
 This is more actionable than a single quality score — it tells you what to fix.
@@ -151,6 +157,7 @@ Measuring how much annotators agree is essential for trusting the results.
 **Cohen's kappa:** Agreement between two annotators, corrected for chance:
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+
 <!-- eli5-skip: notation restatement -->
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
@@ -386,10 +393,18 @@ class HumanEvalFramework:
 
 ## Common Follow-Up Questions
 
-1. **How many annotations per sample do you need?** — 3-5 for reliable results. More annotators reduce noise but increase cost. Use power analysis to determine the minimum needed for your desired confidence level.
-2. **How do you handle annotator bias?** — Randomize response order (position bias), use multiple annotators and aggregate, monitor individual annotator patterns, and weight by annotator reliability.
-3. **What is the difference between intrinsic and extrinsic evaluation?** — Intrinsic evaluates the output quality directly (is this response good?). Extrinsic evaluates downstream impact (does this response help the user complete their task?).
-4. **How do you scale human evaluation?** — Use it for validation, not iteration. Run human evals on major releases and use automated metrics (calibrated against human evals) for day-to-day development.
+1. **How many annotations per sample do you need?**
+
+   3-5 for reliable results. More annotators reduce noise but increase cost. Use power analysis to determine the minimum needed for your desired confidence level.
+2. **How do you handle annotator bias?**
+
+   Randomize response order (position bias), use multiple annotators and aggregate, monitor individual annotator patterns, and weight by annotator reliability.
+3. **What is the difference between intrinsic and extrinsic evaluation?**
+
+   Intrinsic evaluates the output quality directly (is this response good?). Extrinsic evaluates downstream impact (does this response help the user complete their task?).
+4. **How do you scale human evaluation?**
+
+   Use it for validation, not iteration. Run human evals on major releases and use automated metrics (calibrated against human evals) for day-to-day development.
 
 ## Common Mistakes & Misconceptions
 

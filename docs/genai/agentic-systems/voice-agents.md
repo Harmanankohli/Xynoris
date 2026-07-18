@@ -54,6 +54,8 @@ flowchart TD
     end
 
     LLM -->|Streaming tokens| TTS
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -176,6 +178,7 @@ agent.start(room)
 End-to-end latency for a voice interaction:
 
 $$L_{\text{total}} = L_{\text{VAD}} + L_{\text{STT}} + L_{\text{LLM}} + L_{\text{TTS}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Each component must be minimized independently. The human perception threshold for real-time conversation is $\sim 200\text{ms}$ — anything above 500ms feels laggy.
@@ -197,6 +200,7 @@ Each component must be minimized independently. The human perception threshold f
 The cost of handling an interruption in additional LLM inference:
 
 $$C_{\text{interrupt}} = C_{\text{partial}} + C_{\text{re-prompt}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $C_{\text{partial}}$ is the cost of tokens already generated before interruption, and $C_{\text{re-prompt}}$ is the cost of re-running with interruption context.

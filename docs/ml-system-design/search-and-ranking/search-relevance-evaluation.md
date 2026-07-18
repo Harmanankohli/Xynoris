@@ -50,6 +50,8 @@ graph TD
     D --> D1[Side-by-Side Evaluation]
     D --> D2[Graded Relevance Judgments]
     D --> D3[LLM-as-Judge]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Step 1: Offline Metrics
@@ -191,6 +193,8 @@ graph LR
     C --> D[Agreement Check<br/>Majority vote or avg]
     D --> E[Golden Set<br/>~10K query-doc pairs]
     E --> F[Offline Evaluation]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Sampling Strategy for Labels
@@ -352,6 +356,8 @@ graph LR
     C --> D[Aggregate with Human Labels]
     D --> E[Evaluation Metric<br/>NDCG@10]
     F[Human Raters<br/>10% sample] --> D
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### When to Use LLM-as-Judge
@@ -387,6 +393,8 @@ graph TD
     I --> M
     L --> M
     M --> N[Alert System]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Regression Detection

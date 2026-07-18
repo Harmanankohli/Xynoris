@@ -30,6 +30,7 @@ The key insight is simple arithmetic. A dense 744B-parameter model requires ~1.5
 For a model with $L$ MoE layers, $E$ experts per layer, top-$k$ routing, and $P$ parameters per expert:
 
 $$\text{Active params} = P_{\text{dense}} + k \times P_{\text{expert}} \times L$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -68,6 +69,8 @@ graph TD
     Router -->|"cache miss"| Disk
     Disk -->|"fetch & cache"| Cache
     Cache -->|"evicted"| Disk
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Expert Caching Policies

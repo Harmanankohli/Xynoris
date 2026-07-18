@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Norms measure vector magnitude; distances measure separation between points. L1 and L2 are the workhorses — L2 in loss functions (MSE, ridge), L1 for sparsity (LASSO, feature selection). Cosine distance captures directional similarity, making it the default for embedding search. Choosing the right metric directly controls whether your retrieval system finds relevant results or noisy garbage.
+A **norm** measures the "size" of a vector (like measuring the length of a stick). A **distance** measures how far apart two points are (like measuring the gap between two sticks). The most common norms: **L2 (Euclidean)** — straight-line distance, like a ruler; this is used in MSE loss and Ridge regularization. **L1 (Manhattan)** — distance along grid lines like city blocks; used in Lasso regularization to zero out unimportant features. **Cosine similarity** — only cares about the angle between two vectors, not their length; two word embeddings pointing in the same direction are "similar" even if one is 10× longer than the other. Choosing the wrong distance metric is one of the most common ways to silently break a search or recommendation system.
 
 ## Intuition
 
@@ -39,6 +39,8 @@ graph LR
     B --> F
     C --> E
     C --> G
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -50,6 +52,7 @@ A norm is any function $\|\cdot\| : \mathbb{R}^n \to \mathbb{R}$ satisfying thre
 The **Lp norm** generalizes all common norms into a single formula:
 
 $$\|x\|_p = \left(\sum_{i=1}^n |x_i|^p\right)^{1/p}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Read this as: raise each component to power $p$, sum them, take the $p$-th root. Varying $p$ changes how large components are penalized.
@@ -71,6 +74,7 @@ Read this as: raise each component to power $p$, sum them, take the $p$-th root.
 ### L1 Norm (Manhattan)
 
 $$\|x\|_1 = \sum_{i=1}^n |x_i|$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO regression to drive feature weights to exactly zero — the L1 penalty has a "corner" at zero that encourages sparsity.
@@ -80,6 +84,7 @@ Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO 
 ### L2 Norm (Euclidean)
 
 $$\|x\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The standard Euclidean length. Squaring emphasizes large components — a component of 5 contributes 25× more than a component of 1. This makes L2 sensitive to outliers. Used in MSE loss and ridge regression.
@@ -88,7 +93,8 @@ The standard Euclidean length. Squaring emphasizes large components — a compon
 
 ### Cosine Distance
 
-$$\text{cosine\_distance}(x, y) = 1 - \frac{x \cdot y}{\|x\|_2 \|y\|_2}$$
+$$\text{cosine distance}(x, y) = 1 - \frac{x \cdot y}{\|x\|_2 \|y\|_2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Measures the angle between vectors, ignoring magnitude entirely. Output ranges from 0 (same direction) to 2 (opposite direction). Dominates embedding-based retrieval because in high-dimensional spaces, magnitude often encodes confidence or frequency while direction encodes meaning.
@@ -131,14 +137,16 @@ The geometry difference: L1 contours are diamond-shaped (corners at axes → spa
 
 1. **Lp Norm** — the unifying formula for all Lp norms:
 
-   $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^n |x_i|^p\right)^{1/p}$$
+$$\|\mathbf{x}\|_p = \left(\sum_{i=1}^n |x_i|^p\right)^{1/p}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    Raise each component to $p$, sum, take the $p$-th root. Larger $p$ puts more weight on the largest component.
 
 2. **Cosine Similarity** — directional agreement between vectors:
 
-   $$\text{cosine\_sim}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|_2 \|\mathbf{y}\|_2}$$
+$$\text{cosine sim}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|_2 \|\mathbf{y}\|_2}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The normalized dot product. Range $[-1, 1]$: 1 = same direction, 0 = orthogonal, -1 = opposite.
@@ -150,7 +158,8 @@ The geometry difference: L1 contours are diamond-shaped (corners at axes → spa
 
 3. **Regularized Loss** — combining prediction loss with norm penalty:
 
-   $$\mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^n L(y_i, \hat{y}_i) + \lambda \|\theta\|_p$$
+$$\mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^n L(y_i, \hat{y}_i) + \lambda \|\theta\|_p$$
+
 <!-- eli5-skip: explained in prose above -->
 
    The regularization term $\lambda \|\theta\|_p$ penalizes complexity. L1 gives sparsity; L2 gives shrinkage.

@@ -83,6 +83,7 @@ Common pitfalls that trip up practitioners:
 **BPE merge objective** — at each step, select the pair $(a, b)$ that maximizes:
 
 $$(a^*, b^*) = \arg\max_{(a,b)} \text{count}(a, b)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -91,6 +92,7 @@ $$(a^*, b^*) = \arg\max_{(a,b)} \text{count}(a, b)$$
 **Unigram model objective** (SentencePiece variant) — maximize the log-likelihood of the corpus under a unigram language model:
 
 $$\mathcal{L} = \sum_{i=1}^{|D|} \log P(x_i) = \sum_{i=1}^{|D|} \log \left( \sum_{s \in S(x_i)} \prod_{j} P(s_j) \right)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -99,6 +101,7 @@ $$\mathcal{L} = \sum_{i=1}^{|D|} \log P(x_i) = \sum_{i=1}^{|D|} \log \left( \sum
 **Token-to-cost mapping** (for API billing):
 
 $$\text{Cost} = \frac{n_{\text{prompt tokens}} \times p_{\text{prompt}} + n_{\text{completion tokens}} \times p_{\text{completion}}}{1000}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"

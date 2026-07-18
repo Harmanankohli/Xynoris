@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Dimensionality reduction compresses high-dimensional data into fewer dimensions while preserving meaningful structure. **PCA** finds orthogonal directions of maximum variance via eigendecomposition. **t-SNE** and **UMAP** are nonlinear methods that preserve local neighborhood structure for visualization. Choosing the right method depends on whether you need interpretable linear projections (PCA) or faithful 2D/3D visualizations (t-SNE, UMAP).
+High-dimensional data (an image with 10,000 pixels, a word embedding with 768 numbers) is hard to visualize and often has lots of redundancy. **Dimensionality reduction** compresses this data into fewer numbers while keeping the important structure. **PCA** is the simplest: it finds the directions in which the data varies the most, then projects everything onto those directions. Think of it as finding the best 2D "shadow" of a 3D object. **t-SNE** and **UMAP** are better for visualization: they arrange data in 2D so that similar examples cluster together, though the exact distances between clusters are not meaningful. Use PCA for preprocessing; use t-SNE/UMAP for understanding and visualizing your data.
 
 ## Intuition
 
@@ -46,7 +46,8 @@ t-SNE is a nonlinear method designed for visualization (typically 2D or 3D).
 
 1. In the **high-dimensional space**, compute pairwise similarities using a Gaussian kernel:
 
-   $$p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)}{\sum_{k \neq i} \exp(-\|x_i - x_k\|^2 / 2\sigma_i^2)}$$
+$$p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)}{\sum_{k \neq i} \exp(-\|x_i - x_k\|^2 / 2\sigma_i^2)}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -56,7 +57,8 @@ t-SNE is a nonlinear method designed for visualization (typically 2D or 3D).
 
 2. In the **low-dimensional space**, compute similarities using a Student t-distribution (1 degree of freedom, i.e., Cauchy):
 
-   $$q_{ij} = \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{k \neq l} (1 + \|y_k - y_l\|^2)^{-1}}$$
+$$q_{ij} = \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{k \neq l} (1 + \|y_k - y_l\|^2)^{-1}}$$
+
 <!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
@@ -85,6 +87,8 @@ graph TD
     C --> G[Linear projection, preserves global variance]
     E --> H[Nonlinear, preserves local + some global structure]
     F --> I[Nonlinear, preserves local neighborhoods]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Math & Code
@@ -96,7 +100,8 @@ graph TD
     PCA finds eigenvectors of the covariance matrix — directions that maximize captured variance:
 
     $$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **Σ = X^T X / (n−1)** measures how much every pair of features varies together — a large off-diagonal entry means two features move in sync. The eigenvector equation **Σw = λw** finds directions **w** in feature space that the data 'stretches along' without rotating. The eigenvalue **λ** tells you how much variance lives along that direction — bigger **λ** means more information, so you keep the eigenvectors with the largest **λ** values.
@@ -109,7 +114,8 @@ graph TD
     Projection onto top $d$ components:
 
     $$Z = X W_d$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **Z = X W_d** projects all **n** data points onto the top **d'** principal components. Each column of **W_d** is an eigenvector — a new axis in the compressed space. Multiplying **X** by **W_d** rotates the data into this new coordinate system, keeping the directions of greatest variance and discarding the rest. The result **Z** has far fewer dimensions than **X** but retains as much information as possible.
@@ -124,7 +130,8 @@ graph TD
     Each component's eigenvalue as a fraction of the total tells you how much variance it captures:
 
     $$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Each principal component's eigenvalue **λᵢ** tells you the raw variance it captures. Dividing by the total **Σ λⱼ** converts it into a fraction — the proportion of all variance explained by component **i**. Plotting the cumulative version and reading off where it first crosses 95% (or wherever you set the threshold) tells you exactly how many components **d'** to keep without discarding important information.
@@ -136,7 +143,8 @@ graph TD
     Perplexity sets the effective number of neighbors for each point by tuning the Gaussian bandwidth:
 
     $$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Perplexity is the effective number of neighbors each point 'cares about.' The entropy **H(Pᵢ) = −Σ p_{j|i} log₂ p_{j|i}** measures how spread the neighborhood probability is: if all weight concentrates on one neighbor, entropy is 0; if spread equally across many, entropy is high. Setting **Perp(Pᵢ) = 2^{H(Pᵢ)}** converts that entropy into a neighbor count. A higher perplexity means each point considers more neighbors — good for large datasets with global structure; lower perplexity reveals tight local clusters.
@@ -148,7 +156,8 @@ graph TD
     t-SNE minimizes the KL divergence between high-dimensional and low-dimensional similarity distributions:
 
     $$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **KL(P‖Q)** measures how poorly the low-D layout **Q** represents the high-D structure **P**. Each term **pᵢⱼ log(pᵢⱼ/qᵢⱼ)** is large when two points are close in high-D (**pᵢⱼ** large) but far in low-D (**qᵢⱼ** small). The asymmetry means t-SNE is severely penalized for splitting neighbors apart but only mildly penalized for placing distant points too close — which is why t-SNE faithfully preserves local neighborhoods at the expense of global distances.
@@ -160,7 +169,8 @@ graph TD
     UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
 
     $$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         UMAP treats each edge in the high-D neighbor graph as a binary signal: **wᵢⱼ** is the probability that points **i** and **j** are connected (1 = close neighbors, 0 = strangers). **qᵢⱼ** is the corresponding similarity in the 2D embedding. The cross-entropy penalizes two failures: placing strangers too close (**wᵢⱼ ≈ 0** but **qᵢⱼ** large) and placing neighbors too far (**wᵢⱼ ≈ 1** but **qᵢⱼ** small). Minimizing the cross-entropy pulls connected pairs together and pushes unconnected pairs apart.
@@ -315,37 +325,46 @@ graph TD
     Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
     
     $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Eigendecomposition of covariance"
     
     Solve $\det(\Sigma - \lambda I) = 0$ for eigenvalues $\lambda$.
     
     Eigenvalues:
+
     $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Explained variance ratio:
+
     $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     First 2 PCs capture **98.0%** of total variance.
     
     Corresponding eigenvectors (principal components):
+
     $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 3: Project data to 2D"
     
     Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     First 5 projected points:
     ```
@@ -363,8 +382,10 @@ graph TD
     Reconstruct: $\hat{X} = Z W_2^T + \bar{\mathbf{x}}$.
     
     Reconstruction error (mean squared):
+
     $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Since we kept 98% of variance, the reconstruction is very close to the original.
     
@@ -392,37 +413,46 @@ graph TD
     Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
     
     $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Eigendecomposition of covariance"
     
     Solve $\det(\Sigma - \lambda I) = 0$ for eigenvalues $\lambda$.
     
     Eigenvalues:
+
     $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Explained variance ratio:
+
     $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     First 2 PCs capture **98.0%** of total variance.
     
     Corresponding eigenvectors (principal components):
+
     $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 3: Project data to 2D"
     
     Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     First 5 projected points:
     ```
@@ -440,8 +470,10 @@ graph TD
     Reconstruct: $\hat{X} = Z W_2^T + \bar{\mathbf{x}}$.
     
     Reconstruction error (mean squared):
+
     $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
     
     Since we kept 98% of variance, the reconstruction is very close to the original.
     

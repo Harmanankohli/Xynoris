@@ -24,6 +24,8 @@ flowchart TD
     Recurse --> Backtrack["Backtrack"]
     Backtrack --> Loop
     Loop -->|No| Record["Record Permutation"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 5. Permutations (Medium)

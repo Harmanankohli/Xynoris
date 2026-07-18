@@ -29,6 +29,8 @@ flowchart TD
     Spell -->|Yes| TrieEdit["Trie + Edit Distance DFS"]
     Spell -->|No| Long{"Longest Common<br>Prefix?"}
     Long -->|Yes| TrieUse
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## When to Use This Pattern

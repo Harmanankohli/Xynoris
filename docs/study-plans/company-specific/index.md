@@ -28,6 +28,8 @@ flowchart TB
         StartupRole["Startup AI<br/>Practical GenAI"]
         AIEng["AI Engineer<br/>RAG + Agents"]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -48,6 +50,8 @@ graph TD
     Lab --> OpenAI[OpenAI]
     Lab --> Anth[Anthropic]
     Start --> SG[Startup Generalist]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How These Differ from Other Plans
@@ -87,6 +91,8 @@ graph TD
     C -->|Microsoft| J[Microsoft MLE]
     D -->|Anthropic| K[Anthropic]
     D -->|OpenAI| L[OpenAI]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Available Paths

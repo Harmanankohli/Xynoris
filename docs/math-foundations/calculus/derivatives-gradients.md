@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Derivatives measure how a function's output changes with respect to a single input. The gradient extends this to multivariate functions, producing a vector of all partial derivatives that points in the direction of steepest ascent. The chain rule lets us compose these derivatives through nested functions — the mathematical backbone of backpropagation in neural networks.
+A **derivative** answers the question: "If I nudge this one input by a tiny amount, how much does the output change?" It is the slope of a curve at a single point. The **gradient** is the same idea but for functions with many inputs — it is a list of slopes, one per input, that together point in the direction of fastest increase. The **chain rule** lets you chain these slope calculations through layers of nested computations, which is exactly what neural networks do when they learn from mistakes (backpropagation is just the chain rule applied in reverse).
 
 ## Foundational Intuition & Formal Theory
 
@@ -118,7 +118,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $f$ is the function being differentiated, $x$ is the point of evaluation, and $h$ is an infinitesimally small perturbation approaching zero.*
+    <!-- eli5-skip: explained in prose above -->
 
     Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
@@ -129,7 +131,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_i, \ldots, x_n)}{h}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $f : \mathbb{R}^n \to \mathbb{R}$ is the function, $x_i$ is the $i$-th input variable being varied, $h$ is a small step approaching zero, and all other inputs $x_j$ ($j \neq i$) are held constant.*
+    <!-- eli5-skip: explained in prose above -->
 
     Each partial derivative captures how $f$ changes when you wiggle exactly one input.
 
@@ -140,7 +144,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \nabla f(\mathbf{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \dfrac{\partial f}{\partial x_2} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $\nabla f(\mathbf{x})$ is the gradient vector, $\mathbf{x} = (x_1, \ldots, x_n) \in \mathbb{R}^n$ is the input, and each $\frac{\partial f}{\partial x_i}$ is the partial derivative of $f$ with respect to the $i$-th coordinate.*
+    <!-- eli5-skip: explained in prose above -->
 
     Key properties:
 
@@ -155,7 +161,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     D_{\mathbf{u}} f(\mathbf{x}) = \nabla f(\mathbf{x}) \cdot \mathbf{u} = \|\nabla f(\mathbf{x})\| \cos \theta
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $D_{\mathbf{u}} f(\mathbf{x})$ is the directional derivative, $\mathbf{u}$ is a unit vector specifying the direction ($\|\mathbf{u}\| = 1$), $\nabla f(\mathbf{x})$ is the gradient at $\mathbf{x}$, $\|\nabla f(\mathbf{x})\|$ is its magnitude, and $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$.*
+    <!-- eli5-skip: explained in prose above -->
 
     where $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$. This is maximized when $\mathbf{u}$ aligns with $\nabla f$ (steepest ascent) and minimized when $\mathbf{u} = -\nabla f / \|\nabla f\|$ (steepest descent — the direction gradient descent uses).
 
@@ -166,14 +174,18 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{dy}{dx} = \frac{dy}{dg} \cdot \frac{dg}{dx} = f'(g(x)) \cdot g'(x)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $y = f(g(x))$ is the composite function, $g(x)$ is the inner function, $f$ is the outer function, $\frac{dy}{dg}$ is the derivative of $f$ with respect to its input, and $\frac{dg}{dx}$ is the derivative of $g$ with respect to $x$.*
+    <!-- eli5-skip: explained in prose above -->
 
     For a composition of $L$ functions $y = f_L \circ f_{L-1} \circ \cdots \circ f_1(x)$:
 
     $$
     \frac{dy}{dx} = \prod_{l=1}^{L} f_l'(\cdot)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $L$ is the total number of composed functions, $f_l$ is the $l$-th function in the chain, $f_l'(\cdot)$ is its derivative evaluated at its own input, and $\prod$ denotes the product over all layers.*
+    <!-- eli5-skip: explained in prose above -->
 
     This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
 
@@ -184,7 +196,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial x_j} = \sum_{i} \frac{\partial L}{\partial z_i} \cdot \frac{\partial z_i}{\partial x_j}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $L$ is the scalar loss, $x_j$ is the $j$-th input variable, $\mathbf{z}$ is the vector of intermediate outputs (e.g., pre-activations), and the sum runs over all intermediate variables $z_i$ that depend on $x_j$.*
+    <!-- eli5-skip: explained in prose above -->
 
     In matrix form, if $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ and $L = f(\mathbf{z})$:
 
@@ -193,7 +207,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     \frac{\partial L}{\partial W} = \frac{\partial L}{\partial \mathbf{z}} \mathbf{x}^\top, \qquad
     \frac{\partial L}{\partial \mathbf{b}} = \frac{\partial L}{\partial \mathbf{z}}
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $W$ is the weight matrix, $\mathbf{x}$ is the layer input vector, $\mathbf{b}$ is the bias vector, $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ is the pre-activation output, $W^\top$ is the transpose of $W$, and $\frac{\partial L}{\partial \mathbf{z}}$ is the upstream gradient flowing back from the next layer.*
+    <!-- eli5-skip: explained in prose above -->
 
     These three identities are the workhorse equations of backpropagation.
 
@@ -204,14 +220,18 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial \hat{y}_i} = \frac{2}{n}(\hat{y}_i - y_i)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $L$ is the MSE loss, $\hat{y}_i$ is the model's predicted value for example $i$, $y_i$ is the true label, and $n$ is the total number of training examples.*
+    <!-- eli5-skip: explained in prose above -->
 
     Averaging across all samples and applying the chain rule through the linear predictor gives the full gradient:
 
     $$
     \frac{\partial L}{\partial \mathbf{w}} = \frac{2}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i) \mathbf{x}_i = \frac{2}{n} X^\top (\hat{\mathbf{y}} - \mathbf{y})
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $\mathbf{w}$ is the weight vector, $\mathbf{x}_i$ is the feature vector for example $i$, $X \in \mathbb{R}^{n \times d}$ is the design matrix (rows are examples), $\hat{\mathbf{y}} - \mathbf{y}$ is the residual vector, and $X^\top$ transposes $X$ to sum residuals weighted by features.*
+    <!-- eli5-skip: explained in prose above -->
 
     The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
@@ -222,7 +242,9 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial z_i} = \frac{1}{n}(\sigma(z_i) - y_i) = \frac{1}{n}(\hat{y}_i - y_i)
     $$
-<!-- eli5-skip: explained in prose above -->
+
+    *where $L$ is the binary cross-entropy loss, $z_i$ is the raw logit (pre-sigmoid score) for example $i$, $\sigma(z_i) = \hat{y}_i$ is the sigmoid-activated prediction, $y_i \in \{0, 1\}$ is the true label, and $n$ is the number of examples.*
+    <!-- eli5-skip: explained in prose above -->
 
     This elegant result — identical in form to MSE on the logits — arises because $\sigma'(z) = \sigma(z)(1-\sigma(z))$ cancels the denominators exactly.
 
@@ -247,6 +269,8 @@ flowchart LR
 
     style Forward fill:#e8f5e9,stroke:#43a047
     style Backward fill:#e3f2fd,stroke:#1e88e5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Key Equations
@@ -377,15 +401,19 @@ def numerical_gradient(f, params, eps=1e-5):
 ## Common Follow-Up Questions
 
 **Q: Why does gradient descent use the *negative* gradient?**
+
 A: The gradient $\nabla f$ points uphill. To minimize $f$, we step in the opposite direction: $\mathbf{x} \leftarrow \mathbf{x} - \eta \nabla f(\mathbf{x})$. The learning rate $\eta$ controls step size.
 
 **Q: What is the difference between a gradient and a Jacobian?**
+
 A: The gradient $\nabla f$ applies when $f : \mathbb{R}^n \to \mathbb{R}$ (scalar output). The Jacobian $J$ applies when $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ (vector output) — it is an $m \times n$ matrix where $J_{ij} = \frac{\partial f_i}{\partial x_j}$. The gradient is a special case of the transpose of the Jacobian for scalar-valued functions.
 
 **Q: Can the gradient be zero without being a minimum?**
+
 A: Yes. A zero gradient (critical point) can be a local minimum, local maximum, or saddle point. The second derivative (or Hessian eigenvalues) determines which: all positive eigenvalues means local minimum, all negative means maximum, mixed means saddle.
 
 **Q: Why do we often use $\frac{1}{n}$ (mean) instead of $\frac{1}{2n}$ or just summing?**
+
 A: Scaling the loss by a constant scales the gradient by the same constant. Using $\frac{1}{n}$ makes the loss and gradient invariant to dataset size (important for hyperparameter tuning). The $\frac{1}{2}$ in MSE ($\frac{1}{2n}\sum(y-\hat{y})^2$) is a convenience that cancels the 2 from the power rule.
 
 ## Common Mistakes & Misconceptions

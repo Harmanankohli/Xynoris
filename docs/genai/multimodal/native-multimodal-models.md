@@ -86,6 +86,8 @@ flowchart LR
         Decode --> OutA[Audio]
         Decode --> OutV[Video]
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Architectural Approaches

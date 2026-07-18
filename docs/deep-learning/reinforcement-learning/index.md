@@ -59,6 +59,8 @@ graph TD
     E --> E1[RecSys Exploration]
     E --> E2[Ad Bidding]
     E --> E3[RLHF for LLMs]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Page | What It Covers | Interview Frequency |

@@ -17,28 +17,46 @@ These are the questions that come up in nearly every behavioral interview loop. 
 ## Question Categories
 
 ```mermaid
-mindmap
-  root(("Behavioral Questions"))
-    Failure & Learning
-      Failed model
-      Missed deadline
-      Bad decision
-    Conflict
-      Disagreement
-      Pushback
-      Difficult stakeholder
-    Leadership
-      Initiative
-      Influence
-      Ownership
-    Pressure
-      Outage
-      Deadline
-      Ambiguity
-    Growth
-      New skill
-      Feedback
-      Adaptability
+flowchart LR
+    ROOT["Behavioral Questions"]
+
+    subgraph SG0["Failure & Learning"]
+        N0_0["Failed model"]
+        N0_1["Missed deadline"]
+        N0_2["Bad decision"]
+    end
+
+    subgraph SG1["Conflict"]
+        N1_0["Disagreement"]
+        N1_1["Pushback"]
+        N1_2["Difficult stakeholder"]
+    end
+
+    subgraph SG2["Leadership"]
+        N2_0["Initiative"]
+        N2_1["Influence"]
+        N2_2["Ownership"]
+    end
+
+    subgraph SG3["Pressure"]
+        N3_0["Outage"]
+        N3_1["Deadline"]
+        N3_2["Ambiguity"]
+    end
+
+    subgraph SG4["Growth"]
+        N4_0["New skill"]
+        N4_1["Feedback"]
+        N4_2["Adaptability"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Tell Me About a Time You Failed

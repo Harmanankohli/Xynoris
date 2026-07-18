@@ -23,6 +23,8 @@ flowchart TD
     Loop -->|Yes| Num["result ^= num"]
     Num --> Loop
     Loop -->|No| Return["Return result\nUnique Element"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## 1. Single Number (Easy)

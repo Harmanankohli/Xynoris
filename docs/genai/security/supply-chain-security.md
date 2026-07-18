@@ -71,6 +71,8 @@ graph TD
     F[Data Sources] -->|Provenance tracking| G[Training Data]
     G -->|Anomaly detection| H[Trained Model]
     H -->|Attestation| A
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 **Model signing and attestation:**

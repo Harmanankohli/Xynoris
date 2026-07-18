@@ -52,6 +52,8 @@ flowchart TD
     style DEPLOY fill:#50B86C,color:#fff
     style DEGRADE fill:#D9534F,color:#fff
     style DETECT fill:#4A90D9,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Types of Drift
@@ -124,6 +126,8 @@ flowchart LR
     style L fill:#4A90D9,color:#fff
     style A fill:#E8A838,color:#fff
     style BIZ fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Metric | What It Tells You | Alert Threshold |
@@ -172,6 +176,8 @@ flowchart TD
     style P0 fill:#D9534F,color:#fff
     style P1 fill:#E8A838,color:#fff
     style P2 fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -228,6 +234,8 @@ flowchart TD
     style TRIGGER fill:#D9534F,color:#fff
     style SCHEDULED fill:#E8A838,color:#fff
     style SHIP fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 | Strategy | When to Retrain | Pros | Cons |
@@ -370,6 +378,8 @@ flowchart TD
     style DATA fill:#50B86C,color:#fff
     style TRAIN fill:#50B86C,color:#fff
     style EVAL fill:#4A90D9,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### The Flywheel Components

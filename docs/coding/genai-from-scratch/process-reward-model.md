@@ -37,6 +37,8 @@ flowchart LR
     PRM --> Scores["Per-Step Scores"]
     Scores --> Aggregate["Aggregate<br>vs Final Only"]
     Note["Error localization<br>~85% accuracy"] -.-> PRM
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Intuition
@@ -55,6 +57,7 @@ Process Reward Models score each reasoning step individually. This gives two adv
 Train a classifier on the final answer:
 
 $$\mathcal{L}_{\text{ORM}} = \text{BCE}(R_{\text{pred}}, \text{correct})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{pred}}$ is the score for the full solution and $\text{correct}$ is 1 if the final answer is correct.
@@ -69,6 +72,7 @@ where $R_{\text{pred}}$ is the score for the full solution and $\text{correct}$ 
 Train a classifier on each reasoning step:
 
 $$\mathcal{L}_{\text{PRM}} = \frac{1}{S} \sum_{s=1}^{S} \text{BCE}(R_{\text{pred}}^{(s)}, \text{correct}^{(s)})$$
+
 <!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{pred}}^{(s)}$ is the score for step $s$ and $\text{correct}^{(s)}$ is 1 if step $s$ is correct.

@@ -80,6 +80,8 @@ graph TD
     style B fill:#50B86C,color:#fff
     style C fill:#50B86C,color:#fff
     style D fill:#50B86C,color:#fff
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 For each node in the tree, define:

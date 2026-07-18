@@ -19,23 +19,45 @@ Recommendation systems are the **single most common ML system design interview t
 - They test both ML depth (model architecture, loss functions, training) and systems depth (serving, caching, indexing).
 
 ```mermaid
-mindmap
-  ((Recommendation Systems))
-    Collaborative Filtering
-      Matrix Factorization
-      ALS
-      NCF
-    Two-Tower Models
-      Retrieval
-      ANN Search
-    Content-Based Recommendations
-    Multi-Objective Ranking
-      MMoE
-      PLE
-    Feed Ranking
-    Sequential Recommendations
-    Cold-Start Strategies
-    Generative Recommenders
+flowchart LR
+    ROOT["Recommendation Systems"]
+
+    subgraph SG0["Collaborative Filtering"]
+        N0_0["Matrix Factorization"]
+        N0_1["ALS"]
+        N0_2["NCF"]
+    end
+
+    subgraph SG1["Two-Tower Models"]
+        N1_0["Retrieval"]
+        N1_1["ANN Search"]
+    end
+
+    SG2["Content-Based Recommendations"]
+
+    subgraph SG3["Multi-Objective Ranking"]
+        N3_0["MMoE"]
+        N3_1["PLE"]
+    end
+
+    SG4["Feed Ranking"]
+
+    SG5["Sequential Recommendations"]
+
+    SG6["Cold-Start Strategies"]
+
+    SG7["Generative Recommenders"]
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+    ROOT --> SG6
+    ROOT --> SG7
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## The Standard Recommender Pipeline
@@ -69,6 +91,8 @@ graph TB
     C --> J
     C --> K
     C --> L
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Stage Breakdown

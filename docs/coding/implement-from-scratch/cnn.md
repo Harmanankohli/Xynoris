@@ -39,11 +39,13 @@ We implement Convolutional Neural Network operations from scratch in NumPy: 2D c
 A 2D convolution slides a filter (kernel) over the input, computing element-wise dot products:
 
 $$(f * g)(i, j) = sum_{m=0}^{H_f-1} sum_{n=0}^{W_f-1} f(m, n) * g(i + m, j + n)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 With multiple input/output channels:
 
 $$O[c_o, i, j] = sum_{c_i} sum_{m} sum_{n} W[c_o, c_i, m, n] * X[c_i, i + m, j + n] + b[c_o]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 ### The im2col Trick

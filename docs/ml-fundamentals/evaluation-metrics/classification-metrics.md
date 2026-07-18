@@ -18,6 +18,8 @@ flowchart LR
     Imbalanced --> No["Use AUC-ROC"]
     Yes --> F1["Also check F1"]
     No --> Threshold["Tune Threshold"]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## TL;DR
@@ -80,7 +82,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **Accuracy**
 
     $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **TP + TN** counts every prediction the model got right (caught the disease, or correctly said healthy). Dividing by the total — **TP + TN + FP + FN** — gives the fraction of all predictions that were correct. Simple, but misleading: if 99% of patients are healthy, a model that always predicts "healthy" gets **TN/(TN+FP) = 0.99 accuracy** while catching zero actual cases (**TP = 0**). Accuracy is only trustworthy when classes are balanced.
@@ -88,7 +91,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **Precision**
 
     $$\text{Precision} = \frac{TP}{TP + FP}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Of all the times the model sounded the alarm (**TP + FP** positive predictions), how many were real? **TP / (TP + FP)** — Precision — measures the alarm's credibility. A doctor who calls every headache "brain cancer" catches all real cases but has terrible Precision: most alarms are false positives (**FP** is huge relative to **TP**). High Precision means the model is selective — when it says "positive," it's usually right.
@@ -96,7 +100,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **Recall (True Positive Rate)**
 
     $$\text{Recall} = \frac{TP}{TP + FN}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Of all the actual positives (**TP + FN** real cases), how many did the model catch? **TP / (TP + FN)** — Recall — measures the model's sensitivity to real positives. Missing a case counts as a false negative (**FN**). A doctor who diagnoses everyone as sick has perfect Recall (no **FN**s) but terrible Precision. Recall is critical when the cost of missing a positive is high (cancer screening, fraud detection).
@@ -104,7 +109,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **F1 Score**
 
     $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2TP}{2TP + FP + FN}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **F1** is the harmonic mean of Precision and Recall. The equivalent form **2TP / (2TP + FP + FN)** shows all three error types directly: **TP** are the correct catches, **FP** are false alarms, and **FN** are misses. The harmonic mean collapses toward zero as soon as either Precision or Recall is poor — unlike the arithmetic mean, it can't be rescued by one metric being high while the other is terrible. You need to be decent at both to score well.
@@ -112,7 +118,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **F-beta Score (generalized)**
 
     $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **β** lets you tilt the trade-off. When **β > 1**, the denominator weights Precision by **β²**, making it harder for Precision to compensate — so the model must excel at Recall to score well (good for disease screening where missing a case is costly). When **β < 1**, Recall is discounted and Precision matters more (good for spam filtering where false alarms are annoying). At **β = 1** the weights are equal and you recover F1.
@@ -122,7 +129,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **False Positive Rate**
 
     $$\text{FPR} = \frac{FP}{FP + TN}$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **FPR** asks: of all the actual negatives (**FP + TN** truly healthy people), how many did the model incorrectly flag as positive? **FP / (FP + TN)** is the false alarm rate. FPR is the x-axis of the ROC curve — as you lower the decision threshold (flagging more people), **FP** rises and so does FPR. A perfect model has FPR = 0 (no false alarms); a random model has FPR = TPR = threshold (the diagonal).
@@ -130,7 +138,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **AUC-ROC**
 
     $$\text{AUC-ROC} = P(\hat{f}(x^+) > \hat{f}(x^-))$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **AUC-ROC** is the probability that the model ranks a random positive **x⁺** above a random negative **x⁻** — that **f̂(x⁺) > f̂(x⁻)**. A random classifier assigns scores with no knowledge of labels, so it gets this right 50% of the time (AUC = 0.5). A perfect model always ranks positives above negatives (AUC = 1.0). The area is computed by sliding a threshold from strict to lenient, recording the TPR and FPR at each step, and integrating the resulting curve.
@@ -140,7 +149,8 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
     **PR-AUC**
 
     $$\text{PR-AUC} = \int_0^1 \text{Precision}(r) \, dr$$
-<!-- eli5-skip: explained in prose above -->
+
+    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **PR-AUC** integrates Precision over all Recall values **r** from 0 to 1. At high Recall (catching most positives) Precision tends to fall as false alarms creep in; PR-AUC summarizes this trade-off in one number. Unlike AUC-ROC, the PR curve focuses entirely on the positive class — so when positives are rare (1 in 1000), a model with mediocre true-positive detection can't hide behind a large TN denominator. PR-AUC is the honest metric for imbalanced datasets.

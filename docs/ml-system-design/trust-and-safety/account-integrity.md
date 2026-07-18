@@ -73,6 +73,8 @@ graph TB
     SOCIAL --> COMPROMISED
     SYNTHETIC --> REG
     FARMS --> REG
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -161,6 +163,8 @@ graph TB
     ACTION_ENGINE --> LIMIT
     ACTION_ENGINE --> SUSPEND
     ACTION_ENGINE --> REVIEW
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -197,6 +201,8 @@ graph LR
     PASS -->|No| BLOCK[Block]
     PASS2 -->|Yes| ALLOW
     PASS2 -->|No| BLOCK
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### ML Model for Bot Detection
@@ -252,6 +258,8 @@ graph TB
     D2 --> CLUSTER
     IP1 --> DENSITY
     IP2 --> DENSITY
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Content Analysis
@@ -318,6 +326,8 @@ graph TB
     SCORE --> REVIEW
     REVIEW --> ATTRIBUTION
     ATTRIBUTION --> ENFORCEMENT
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ---
@@ -425,6 +435,8 @@ graph LR
     A3 -->|Detection improved| A4[Real Device Farms]
     A4 -->|Detection improved| A5[Aged Accounts]
     A5 -->|Detection improved| A6[Mixed Human-Bot]
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ### Defense Strategies
@@ -455,13 +467,21 @@ graph LR
 
 ### Common Follow-Up Questions
 
-1. **"How do you handle aged accounts that look legitimate?"** — Long-term behavioral baseline, graph analysis of account's network, activity pattern shifts, retrospective sweeps.
+1. **"How do you handle aged accounts that look legitimate?"**
 
-2. **"What's the trade-off between blocking bots and blocking legitimate users?"** — Graduated enforcement (challenge before block), A/B testing impact on user growth, VIP exemptions, appeal process.
+   Long-term behavioral baseline, graph analysis of account's network, activity pattern shifts, retrospective sweeps.
 
-3. **"How do you detect coordinated behavior at scale?"** — Approximate algorithms (LSH for content similarity, streaming community detection), hierarchical detection (coarse then fine), sampling strategies.
+2. **"What's the trade-off between blocking bots and blocking legitimate users?"**
 
-4. **"How do you prevent your own system from being gamed?"** — Feature obfuscation (don't reveal which signals matter), adversarial training, multiple independent models, human oversight.
+   Graduated enforcement (challenge before block), A/B testing impact on user growth, VIP exemptions, appeal process.
+
+3. **"How do you detect coordinated behavior at scale?"**
+
+   Approximate algorithms (LSH for content similarity, streaming community detection), hierarchical detection (coarse then fine), sampling strategies.
+
+4. **"How do you prevent your own system from being gamed?"**
+
+   Feature obfuscation (don't reveal which signals matter), adversarial training, multiple independent models, human oversight.
 
 ### Key Metrics
 

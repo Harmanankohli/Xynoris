@@ -20,29 +20,50 @@ Microsoft's behavioral interview is shaped by its cultural transformation under 
 ## Core Values
 
 ```mermaid
-mindmap
-  root(("Microsoft Values"))
-    Growth Mindset
-      Learning
-      Feedback
-      Adaptability
-    Customer Obsession
-      Enterprise
-      Empathy
-      Needs
-    Diversity & Inclusion
-      Belonging
-      Perspective
-    One Microsoft
-      Collaboration
-      Cross-team
-      Silos
-    Making a Difference
-      Impact
-      Purpose
-    Accountability
-      Ownership
-      Transparency
+flowchart LR
+    ROOT["Microsoft Values"]
+
+    subgraph SG0["Growth Mindset"]
+        N0_0["Learning"]
+        N0_1["Feedback"]
+        N0_2["Adaptability"]
+    end
+
+    subgraph SG1["Customer Obsession"]
+        N1_0["Enterprise"]
+        N1_1["Empathy"]
+        N1_2["Needs"]
+    end
+
+    subgraph SG2["Diversity & Inclusion"]
+        N2_0["Belonging"]
+        N2_1["Perspective"]
+    end
+
+    subgraph SG3["One Microsoft"]
+        N3_0["Collaboration"]
+        N3_1["Cross-team"]
+        N3_2["Silos"]
+    end
+
+    subgraph SG4["Making a Difference"]
+        N4_0["Impact"]
+        N4_1["Purpose"]
+    end
+
+    subgraph SG5["Accountability"]
+        N5_0["Ownership"]
+        N5_1["Transparency"]
+    end
+
+    ROOT --> SG0
+    ROOT --> SG1
+    ROOT --> SG2
+    ROOT --> SG3
+    ROOT --> SG4
+    ROOT --> SG5
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## What Microsoft Looks For

@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Actor-critic methods combine the best of both worlds from value-based and policy-based RL. The **actor** learns a parameterized policy $\pi_\theta(a \mid s)$ that selects actions, while the **critic** learns a value function $V_w(s)$ or $Q_w(s, a)$ that evaluates how good the actor's choices are. The critic's evaluation produces a lower-variance gradient estimate than raw policy gradients because it uses bootstrapping instead of full-trajectory returns. A2C (Advantage Actor-Critic) is the synchronous version; A3C (Asynchronous Advantage Actor-Critic) uses parallel workers to decorrelate training data. The advantage function $A(s, a) = Q(s, a) - V(s)$ — measuring how much better an action is than average — is the critical variance-reduction technique that makes actor-critic methods practical.
+**Actor-critic methods** use two cooperating networks: an **actor** that decides what action to take, and a **critic** that judges how good that action was compared to average. The actor is the performer; the critic is the coach. After each action, the critic tells the actor not just "good" or "bad" but more precisely: "that was better than your usual average by X" or "that was worse by Y." This more precise feedback makes learning much faster than pure policy gradients (which only know total reward at the end of an episode). **A2C** and **A3C** are the standard variants; A3C runs many parallel agents simultaneously, which keeps the training data varied and prevents the model from getting stuck in repetitive patterns.
 
 ## Intuition
 
@@ -30,6 +30,8 @@ graph LR
         H --> C
         H --> F
     end
+
+linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## How It Works
@@ -39,11 +41,13 @@ graph LR
 The policy gradient theorem gives us the gradient of the expected return with respect to policy parameters:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, Q^{\pi_\theta}(s, a) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 The REINFORCE algorithm approximates this by using the full Monte Carlo return $G_t$ as an unbiased estimate of $Q^{\pi_\theta}(s, a)$:
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{N} \sum_{i=1}^N \sum_{t} \nabla_\theta \log \pi_\theta(a_{i,t} \mid s_{i,t}) \, G_{i,t}$$
+
 <!-- eli5-skip: explained in prose above -->
 
 This is unbiased but high-variance — $G_t$ depends on the entire trajectory, accumulating all randomness along the way. Actor-critic methods replace $G_t$ with a bootstrapped estimate from the critic, trading off bias for lower variance.
@@ -65,16 +69,19 @@ This is unbiased but high-variance — $G_t$ depends on the entire trajectory, a
 The **advantage function** measures how much better an action is than the average action in that state:
 
 $$A^{\pi}(s, a) = Q^{\pi}(s, a) - V^{\pi}(s)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 Using the advantage in the policy gradient reduces variance without introducing bias (the baseline doesn't change the expected gradient):
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, A^{\pi_\theta}(s, a) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 In practice, you estimate the advantage using the TD error:
 
 $$\hat{A}_t = \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
+
 <!-- eli5-skip: explained in prose above -->
 
 For longer horizons, Generalized Advantage Estimation (GAE) provides a smoother, lower-variance estimate by exponentially weighting multiple TD errors.
@@ -132,6 +139,7 @@ For each iteration:
 The total loss with entropy regularization:
 
 $$L(\theta, w) = \mathbb{E}\left[ -\log \pi_\theta(a \mid s) \hat{A}_t + \frac{1}{2} \left(V_w(s) - V_{\text{target}}\right)^2 - \beta H(\pi_\theta(\cdot \mid s)) \right]$$
+
 <!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
