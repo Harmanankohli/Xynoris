@@ -258,6 +258,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$z = \mathbf{w}^T\mathbf{x} + b = 0 \quad\Rightarrow\quad \hat{p} = \sigma(0) = 0.5$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After initialization, every prediction is $\hat{p} = 0.5$ — maximally uncertain.
     Cross-entropy loss: $J = -\frac{1}{2000}\sum\left[y\log\hat{p} + (1-y)\log(1-\hat{p})\right]$
@@ -275,9 +278,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\mathbf{w} := \mathbf{w} - \alpha \cdot \nabla_w J = \mathbf{0} - 0.1 \cdot [-0.31, -0.18, -0.22, -0.09, -0.14]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After update:
-    ```
+    ```text
     w = [0.031, 0.018, 0.022, 0.009, 0.014]
     b = 0.010
     Loss: 0.693 → 0.652
@@ -314,6 +320,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$z = \mathbf{w}^T\mathbf{x} + b = 0 \quad\Rightarrow\quad \hat{p} = \sigma(0) = 0.5$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After initialization, every prediction is $\hat{p} = 0.5$ — maximally uncertain.
     Cross-entropy loss: $J = -\frac{1}{2000}\sum\left[y\log\hat{p} + (1-y)\log(1-\hat{p})\right]$
@@ -331,9 +340,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\mathbf{w} := \mathbf{w} - \alpha \cdot \nabla_w J = \mathbf{0} - 0.1 \cdot [-0.31, -0.18, -0.22, -0.09, -0.14]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After update:
-    ```
+    ```text
     w = [0.031, 0.018, 0.022, 0.009, 0.014]
     b = 0.010
     Loss: 0.693 → 0.652

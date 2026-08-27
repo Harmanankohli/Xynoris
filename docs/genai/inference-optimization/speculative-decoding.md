@@ -21,7 +21,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-**Speculative decoding** is a clever trick to make large language models generate text faster. LLMs generate tokens one at a time, and the big model (which produces the best quality) is slow. The trick: use a small, fast model to draft several tokens at once, then have the big model verify them all in a single pass (which is fast because checking is parallelizable, unlike generating). If the small model's drafts agree with what the big model would have generated, accept them — you've generated multiple tokens for the cost of one. If they disagree, reject them and fall back to the big model. Crucially, the math works out so that the final output is statistically identical to having the big model generate every token — no quality loss. This typically gives 2–3x speedup when the small and large models agree frequently.
+
+**Speculative decoding** is a clever trick to make large language models generate text faster. LLMs generate tokens one at a time, and the big model (which produces the best quality) is slow. The trick: use a small, fast model to draft several tokens at once, then have the big model verify them all in a single pass (which is fast because checking is parallelizable, unlike generating). If the small model's drafts agree with what the big model would have generated, accept them — you've generated multiple tokens for the cost of one. If they disagree, reject them and fall back to the big model. Crucially, the math works out so that the final output is statistically identical to having the big model generate every token — no quality loss.
 
 ## Intuition
 

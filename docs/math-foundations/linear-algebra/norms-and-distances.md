@@ -71,6 +71,9 @@ Read this as: raise each component to power $p$, sum them, take the $p$-th root.
 
 ### L1 Norm (Manhattan)
 
+
+This equation gives the formal version of the idea in L1 Norm Manhattan.
+
 $$\|x\|_1 = \sum_{i=1}^n |x_i|$$
 
 Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO regression to drive feature weights to exactly zero — the L1 penalty has a "corner" at zero that encourages sparsity.
@@ -78,6 +81,9 @@ Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO 
 **Mini-example:** $x = [2, -3, 1]$. L1 = $2 + 3 + 1 = 6$.
 
 ### L2 Norm (Euclidean)
+
+
+This equation gives the formal version of the idea in L2 Norm Euclidean.
 
 $$\|x\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$$
 
@@ -96,6 +102,9 @@ The standard Euclidean length. Squaring emphasizes large components — a compon
 **Mini-example:** $x = [2, -3, 1]$. L2 = $\sqrt{4 + 9 + 1} = \sqrt{14} \approx 3.74$.
 
 ### Cosine Distance
+
+
+This equation gives the formal version of the idea in Cosine Distance.
 
 $$\text{cosine distance}(x, y) = 1 - \frac{x \cdot y}{\|x\|_2 \|y\|_2}$$
 

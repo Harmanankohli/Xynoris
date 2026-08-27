@@ -75,8 +75,7 @@ The $\max$ over next actions means the target assumes optimal behavior in the ne
 **Mini-example:** Cliff walking: state = (row=1, col=0), action = RIGHT. Reward $=-1$, next state = (1, 1). $\max_a Q((1,1), a) = -5$ (close to cliff). $\gamma=1.0$, $\alpha=0.1$. Target $= -1 + 1.0 \times (-5) = -6$. Current $Q = -4$. New $Q = -4 + 0.1 \times (-6 - (-4)) = -4.2$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Q-learning is the optimist chef. Each bite of food, you write down "when I was at step X and used ingredient Y, the result was $10 worth of flavor." But for the NEXT step, you assume you'll pick the absolute best ingredient — even though you might actually grab a random spice. So your notes always reflect the best possible future, not your clumsy real future. Over many meals, your recipe book describes the optimal path, even though you kept accidentally adding cinnamon.
-
+    Q-learning is the optimist chef. Each bite of food, you write down "when I was at step X and used ingredient Y, the result was 10 dollars worth of flavor." But for the NEXT step, you assume you'll pick the absolute best ingredient — even though you might actually grab a random spice. So your notes always reflect the best possible future, not your clumsy real future. Over many meals, your recipe book describes the optimal path, even though you kept accidentally adding cinnamon.
 ### SARSA (On-Policy)
 
 SARSA (State-Action-Reward-State-Action) replaces $\max_{a'}$ with the actual next action:

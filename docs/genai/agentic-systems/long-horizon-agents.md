@@ -11,14 +11,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Long-horizon agents operate over thousands of steps — hours or days of autonomous execution — where each decision compounds on the last. METR (Model Evaluation and Threat Research) evaluations measure task completion rate, efficiency, and recovery over extended trajectories. STaR (Self-Taught Reasoner) bootstraps reasoning by having the model generate rationales for correct answers and fine-tuning on them; V-STaR adds a value function to filter low-quality rationales. The hard problems are credit assignment over long sequences, maintaining goal coherence across context-window limits, and recovering from intermediate failures without human intervention.
 
-**Interview key**: Design a long-horizon agent that can debug a misconfigured server — it'll need planning, self-correction, and checkpointing across 50+ steps.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're baking a complicated cake with 50 steps. You don't run all 50 steps at once — you check after each one. Is the batter lumpy? Fix it. Is the oven preheated? Wait. Long-horizon agents do the same thing: they plan the whole recipe, then execute step by step, checking and fixing as they go. The hard part is remembering what you already did and not adding the eggs twice.
-
----
+Long-horizon agents operate over thousands of steps — hours or days of autonomous execution — where each decision compounds on the last. METR (Model Evaluation and Threat Research) evaluations measure task completion rate, efficiency, and recovery over extended trajectories. STaR (Self-Taught Reasoner) bootstraps reasoning by having the model generate rationales for correct answers and fine-tuning on them; V-STaR adds a value function to filter low-quality rationales. The hard problems are credit assignment over long sequences, maintaining goal coherence across context-window limits, and recovering from intermediate failures without human intervention. **Interview key**: Design a long-horizon agent that can debug a misconfigured server — it'll need planning, self-correction, and checkpointing across 50+ steps. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're baking a complicated cake with 50 steps.
 
 ## Intuition — The Marathon Analogy
 

@@ -19,16 +19,18 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement Gaussian and Multinomial Naive Bayes classifiers from scratch. Naive Bayes applies Bayes' theorem with the "naive" assumption that features are conditionally independent given the class. Despite this strong assumption, it works surprisingly well for text classification, spam filtering, and other high-dimensional sparse problems. Training is a single pass over the data — just counting and parameter estimation — making it one of the fastest classifiers available.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're a detective trying to guess if a message is "spam" or "not spam." You look at each word: "free" appears a lot in spam, "meeting" appears in non-spam. Naive Bayes pretends each word is independent — "free" and "money" together don't tell you anything more than each word separately. This is obviously wrong (spam uses both together on purpose!), but it makes the math really simple. And it turns out this "naive" trick still works incredibly well for sorting spam from real email.
+We implement Gaussian and Multinomial Naive Bayes classifiers from scratch. Naive Bayes applies Bayes' theorem with the "naive" assumption that features are conditionally independent given the class. Despite this strong assumption, it works surprisingly well for text classification, spam filtering, and other high-dimensional sparse problems. Training is a single pass over the data — just counting and parameter estimation — making it one of the fastest classifiers available. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're a detective trying to guess if a message is "spam" or "not spam." You look at each word: "free" appears a lot in spam, "meeting" appears in non-spam. Naive Bayes pretends each word is independent — "free" and "money" together don't tell you anything more than each word separately.
 
 ## Bayes' Theorem and the Naive Assumption
 
 Bayes' theorem gives us the posterior probability of class $C_k$ given features $x_1, \ldots, x_n$:
 
 $$P(C_k \mid x_1, \ldots, x_n) = \frac{P(C_k) \cdot P(x_1, \ldots, x_n \mid C_k)}{P(x_1, \ldots, x_n)}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Bayes' Theorem and the Naive Assumption, the formula updates a probability from the quantities around it. It shows which cases count, how much each case contributes, and what probability remains after the evidence is included.
 
 
 The **naive** assumption: features are conditionally independent given the class:

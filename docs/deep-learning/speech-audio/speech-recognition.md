@@ -65,6 +65,9 @@ Read this as: sum over all possible alignment paths $\pi$ that collapse to the t
 
 ### CTC Training Loss
 
+
+This equation gives the formal version of the idea in CTC Training Loss.
+
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"

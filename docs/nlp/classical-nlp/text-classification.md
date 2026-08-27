@@ -70,6 +70,9 @@ $$P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \
 
 $$c_i = \text{ReLU}(W \cdot x_{i:i+k-1} + b)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Deep Learning Pipeline, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 Max-pooling over time selects the most salient feature from each filter.
 
 $$\hat{c} = \max(c_1, c_2, \dots, c_{n-k+1})$$

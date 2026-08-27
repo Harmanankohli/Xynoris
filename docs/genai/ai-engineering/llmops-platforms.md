@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Start with structured JSON logs and git before reaching for an LLMOps platform. The landscape spans five categories — tracing & observability, evaluation, prompt management, gateway/router, and fine-tuning platforms — but most teams adopt too early. Buy when you need distributed tracing or team collaboration; build when you're still figuring out your stack. The metrics that matter: eval pass rate, P50/P95 latency, cost per query, and error rate.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    LLMOps platforms are the toolbox for running AI apps in production: they log every request, score output quality, version your prompts, and alert you when things degrade. Think of them as the DevOps tools (logging, monitoring, deployment) but designed for the weird properties of language models — responses are non-deterministic, quality is subjective, and costs can spike without warning. Start simple (logs + git), add platforms only when your team needs them.
-
----
+Start with structured JSON logs and git before reaching for an LLMOps platform. The landscape spans five categories — tracing & observability, evaluation, prompt management, gateway/router, and fine-tuning platforms — but most teams adopt too early. Buy when you need distributed tracing or team collaboration; build when you're still figuring out your stack. The metrics that matter: eval pass rate, P50/P95 latency, cost per query, and error rate. ???+ eli5 "🧸 Explain Like I'm 5"
+    LLMOps platforms are the toolbox for running AI apps in production: they log every request, score output quality, version your prompts, and alert you when things degrade. Think of them as the DevOps tools (logging, monitoring, deployment) but designed for the weird properties of language models — responses are non-deterministic, quality is subjective, and costs can spike without warning.
 
 ## Intuition
 

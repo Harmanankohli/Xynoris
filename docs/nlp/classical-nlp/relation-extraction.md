@@ -89,6 +89,9 @@ The `[E1]` and `[E2]` special tokens mark entity boundaries. The model uses the 
 
 $$h_{\text{relation}} = [h_{\text{[CLS]}}; h_{e_1}; h_{e_2}]$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$P(r) = \text{softmax}(W \cdot h_{\text{relation}} + b)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -21,10 +21,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We train a miniature GPT-style language model from scratch: a 12.5M-parameter decoder-only transformer with learned token embeddings, rotary positional encoding (RoPE), multi-head causal attention, a feed-forward network, and an autoregressive language modeling head. We cover the full pipeline — architecture definition, training loop with gradient accumulation, sampling strategies, and perplexity evaluation — on a tiny Shakespeare character-level dataset in under 5 minutes on a laptop CPU.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're teaching a robot to write stories by showing it thousands of pages of text. The robot doesn't understand words — it just sees patterns. It learns that after "The cat sat on the" usually comes "mat". Our mini GPT does the same thing: it predicts what word comes next, one at a time. After enough practice, it can generate entire paragraphs that look like they were written by a person. The trick is a special architecture called a transformer that lets it look at ALL the previous words at once, not just the last few.
+We train a miniature GPT-style language model from scratch: a 12.5M-parameter decoder-only transformer with learned token embeddings, rotary positional encoding (RoPE), multi-head causal attention, a feed-forward network, and an autoregressive language modeling head. We cover the full pipeline — architecture definition, training loop with gradient accumulation, sampling strategies, and perplexity evaluation — on a tiny Shakespeare character-level dataset in under 5 minutes on a laptop CPU. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're teaching a robot to write stories by showing it thousands of pages of text. The robot doesn't understand words — it just sees patterns. It learns that after "The cat sat on the" usually comes "mat". Our mini GPT does the same thing: it predicts what word comes next, one at a time.
 
 ## Architecture
 

@@ -83,6 +83,9 @@ ROUGE-L uses the longest common subsequence (LCS) between system and reference s
 
 $$ R_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{ref}|}, \quad P_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{sys}|}, \quad F_{\text{lcs}} = \frac{(1 + \beta^2) R_{\text{lcs}} P_{\text{lcs}}}{R_{\text{lcs}} + \beta^2 P_{\text{lcs}}} $$
 
+In plain terms, this gives the quantity the next section builds on.
+
+
 
 ### Handling Hallucination
 

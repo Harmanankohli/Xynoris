@@ -46,14 +46,7 @@ The fundamental equation for LLM unit economics:
 $$C_{\text{query}} = C_{\text{input}} + C_{\text{output}} = (n_{\text{input}} \times p_{\text{input}}) + (n_{\text{output}} \times p_{\text{output}})$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Every LLM API call has a two-line bill: one for the words you sent in (input tokens × price
-    per input token) and one for the words the model wrote back (output tokens × price per output
-    token). Output costs 3–5× more than input because generating each token requires a full forward
-    pass, while reading input uses the faster prefill phase. Multiply each count by the per-token
-    rate and add them up. A 500-token prompt and 200-token response at GPT-4o rates costs
-    (500 × $2.50/1M) + (200 × $10/1M) = $0.00325 per call. At a million calls per day, that's
-    $3,250/day — knowing the formula is how you catch surprises before they hit the bill.
-
+    Every LLM API call has a two-line bill: one for the words you sent in (input tokens × price per input token) and one for the words the model wrote back (output tokens × price per output token). Output costs 3–5× more than input because generating each token requires a full forward pass, while reading input uses the faster prefill phase. Multiply each count by the per-token rate and add them up. A 500-token prompt and 200-token response at GPT-4o rates costs (500 × 2.50 dollars per 1M tokens) + (200 × 10 dollars per 1M tokens) = 0.00325 dollars per call. At a million calls per day, that's 3,250 dollars per day — knowing the formula is how you catch surprises before they hit the bill.
 | Symbol | Meaning |
 |---|---|
 | $C_{\text{query}}$ | total cost for one query |
@@ -77,8 +70,7 @@ $$\text{GPU hours per query} = \frac{n_{\text{input}} + n_{\text{output}}}{\text
 **Mini-example:** Self-hosted Llama-70B on 2×H100 ($8/hr total), 2000 tok/s total throughput. A 1000-token query takes 0.5 seconds. Cost = $8/hr × (0.5 / 3600) = $0.0011 per query.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're running a lemonade stand. Each cup of lemonade costs you money for the lemon, sugar, water, and the cup. You need to know those costs to decide how much to charge. For LLMs, each "cup of lemonade" (API response) costs money for the GPU time, the electricity, and the model itself. If you don't know the cost per cup, you might charge $1 for something that costs you $2 to make — and you'll go out of business without knowing why.
-
+    Imagine you're running a lemonade stand. Each cup of lemonade costs you money for the lemon, sugar, water, and the cup. You need to know those costs to decide how much to charge. For LLMs, each "cup of lemonade" (API response) costs money for the GPU time, the electricity, and the model itself. If you don't know the cost per cup, you might charge 1 dollar for something that costs you 2 dollars to make — and you'll go out of business without knowing why.
 ### Cost Optimization Levers
 
 | Lever | Typical Savings | Effort | Risk |

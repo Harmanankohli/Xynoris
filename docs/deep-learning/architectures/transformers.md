@@ -459,6 +459,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
 
@@ -466,10 +469,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
     
     $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 3: Softmax attention weights"
@@ -482,6 +491,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Full attention matrix:
 
     $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Token 1 attends mostly to itself and token 3 (weights 0.402 each).
@@ -523,6 +535,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
 
@@ -530,10 +545,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
     
     $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 3: Softmax attention weights"
@@ -546,6 +567,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Full attention matrix:
 
     $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Token 1 attends mostly to itself and token 3 (weights 0.402 each).

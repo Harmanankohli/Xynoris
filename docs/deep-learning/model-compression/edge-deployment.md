@@ -12,10 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Edge deployment brings ML models from cloud servers to devices with strict constraints on memory, compute, power, and latency. Each target — **mobile** (phones, tablets), **IoT/embedded** (microcontrollers, sensors), **automotive** (ADAS, autonomous driving), and **robotics** (real-time control) — has distinct requirements shaping the optimization strategy. The deployment pipeline converts trained models through **ONNX** to target-specific runtimes: **TensorRT** (NVIDIA), **Core ML** (Apple), **TFLite/MediaPipe** (Google), **ExecuTorch** (Meta). On-device LLMs are now practical via **llama.cpp**, **MLX**, and **MediaPipe LLM Inference API**. Benchmarking must measure latency (cold/warm), memory peak, power consumption, and thermal behavior — not just accuracy.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Training a model on a cloud server is like cooking in a huge industrial kitchen — unlimited gas burners, giant ovens, as many assistants as you want. Edge deployment is repacking that recipe to work on a tiny camp stove. You can't bring the industrial oven, so you simplify the recipe: fewer ingredients (quantization), smaller portions (pruning), and faster prep steps (operator fusion). The goal is the same delicious dish, but using only what fits in a backpack.
+Edge deployment brings ML models from cloud servers to devices with strict constraints on memory, compute, power, and latency. Each target — **mobile** (phones, tablets), **IoT/embedded** (microcontrollers, sensors), **automotive** (ADAS, autonomous driving), and **robotics** (real-time control) — has distinct requirements shaping the optimization strategy. The deployment pipeline converts trained models through **ONNX** to target-specific runtimes: **TensorRT** (NVIDIA), **Core ML** (Apple), **TFLite/MediaPipe** (Google), **ExecuTorch** (Meta). On-device LLMs are now practical via **llama.cpp**, **MLX**, and **MediaPipe LLM Inference API**. Benchmarking must measure latency (cold/warm), memory peak, power consumption, and thermal behavior — not just accuracy. ???+ eli5 "🧸 Explain Like I'm 5"
+    Training a model on a cloud server is like cooking in a huge industrial kitchen — unlimited gas burners, giant ovens, as many assistants as you want.
 
 ## Intuition
 

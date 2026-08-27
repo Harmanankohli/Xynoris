@@ -297,7 +297,7 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
     $W^{(l)} \sim \mathcal{N}(0, 0.01^2)$:
     
     Forward pass statistics (64 samples):
-    ```
+    ```text
     Layer 1 output: mean ≈ 0.0,  std ≈ 0.28
     Layer 2 output: mean ≈ 0.0,  std ≈ 0.04
     Layer 3 output: mean ≈ 0.0,  std ≈ 0.006
@@ -329,7 +329,7 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
     Layer 3: $\sigma = \sqrt{\frac{2}{256}} = 0.088$
     
     Forward pass with He init (batch of 64):
-    ```
+    ```text
     Layer 1 output: mean ≈ 0.0, std ≈ 1.03
     Layer 2 output: mean ≈ 0.0, std ≈ 0.99
     Layer 3 output: mean ≈ 0.0, std ≈ 1.01
@@ -368,7 +368,7 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
     $W^{(l)} \sim \mathcal{N}(0, 0.01^2)$:
     
     Forward pass statistics (64 samples):
-    ```
+    ```text
     Layer 1 output: mean ≈ 0.0,  std ≈ 0.28
     Layer 2 output: mean ≈ 0.0,  std ≈ 0.04
     Layer 3 output: mean ≈ 0.0,  std ≈ 0.006
@@ -400,7 +400,7 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
     Layer 3: $\sigma = \sqrt{\frac{2}{256}} = 0.088$
     
     Forward pass with He init (batch of 64):
-    ```
+    ```text
     Layer 1 output: mean ≈ 0.0, std ≈ 1.03
     Layer 2 output: mean ≈ 0.0, std ≈ 0.99
     Layer 3 output: mean ≈ 0.0, std ≈ 1.01

@@ -11,7 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Speaker recognition determines *who* is speaking, not *what* they said. Three tasks exist: **verification** (is this the claimed speaker? 1:1), **identification** (which speaker from a set? 1:N), and **diarization** (who spoke when?). The standard approach extracts a fixed-dimensional **speaker embedding** (x-vector, d-vector) from variable-length speech, then compares embeddings via cosine similarity or a PLDA scoring backend. Modern systems use end-to-end neural architectures with margin-based losses (AM-Softmax, ArcFace) that learn speaker-discriminative embeddings. The frontier is **text-independent, noise-robust, short-utterance** speaker recognition — verifying identity from <1 second of speech in a noisy environment.
+
+Speaker recognition determines *who* is speaking, not *what* they said. Three tasks exist: **verification** (is this the claimed speaker? 1:1), **identification** (which speaker from a set? 1:N), and **diarization** (who spoke when?). The standard approach extracts a fixed-dimensional **speaker embedding** (x-vector, d-vector) from variable-length speech, then compares embeddings via cosine similarity or a PLDA scoring backend. Modern systems use end-to-end neural architectures with margin-based losses (AM-Softmax, ArcFace) that learn speaker-discriminative embeddings.
 
 ## Intuition
 

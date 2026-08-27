@@ -99,6 +99,9 @@ The MADDPG critic update:
 
 $$\mathcal{L}(\phi_i) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[ \left( Q_i^{\phi_i}(s, a_1, \ldots, a_N) - y_i \right)^2 \right]$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$y_i = r_i + \gamma \, Q_i^{\phi_i'}\left(s', \mu_1'(o_1'), \ldots, \mu_N'(o_N') \right)$$
 
 The actor update uses the deterministic policy gradient:
@@ -166,7 +169,13 @@ Agents can improve coordination by communicating. The **commNet** architecture a
 
 $$h_i^{(0)} = f_{\text{enc}}(o_i)$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$h_i^{(1)} = f_{\text{comm}}\left(h_i^{(0)}, \frac{1}{N} \sum_j h_j^{(0)}\right)$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$a_i = f_{\text{dec}}(h_i^{(1)})$$
 

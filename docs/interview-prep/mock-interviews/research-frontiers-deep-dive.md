@@ -13,12 +13,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-60-minute research frontiers deep-dive simulation for Anthropic, DeepMind, and OpenAI research roles. Two complete sessions: Session A (Architecture & Training Frontiers, 6 questions, ~35 minutes) and Session B (Serving & Evaluation Frontiers, 5 questions, ~25 minutes). Each question includes expected time, model answer, depth calibration, and follow-ups. Designed for candidates targeting research scientist and research engineer roles at frontier AI labs.
 
-???+ eli5 "🧸 Explain Like I'm 5"
+60-minute research frontiers deep-dive simulation for Anthropic, DeepMind, and OpenAI research roles. Two complete sessions: Session A (Architecture & Training Frontiers, 6 questions, ~35 minutes) and Session B (Serving & Evaluation Frontiers, 5 questions, ~25 minutes). Each question includes expected time, model answer, depth calibration, and follow-ups. Designed for candidates targeting research scientist and research engineer roles at frontier AI labs. ???+ eli5 "🧸 Explain Like I'm 5"
     Research roles at frontier labs aren't testing whether you memorized textbooks — they want to see if you can think at the edge of what's known. This mock simulates that conversation: "here's an open problem, what do you think?" Practicing with model answers teaches you the vocabulary and the level of uncertainty that researchers actually express, rather than the overconfident textbook voice that fools nobody at a top lab.
-
----
 
 ## Format Description
 

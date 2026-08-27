@@ -90,6 +90,9 @@ Before deploying a new exploration policy, you want to estimate its performance 
 
 $$\hat{V}_{\text{DM}} = \frac{1}{N} \sum_{i=1}^{N} \hat{r}(x_i, \pi_{\text{new}}(x_i))$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Off-Policy Evaluation OPE, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 Pros: Low variance. Cons: High bias if the reward model is wrong.
 

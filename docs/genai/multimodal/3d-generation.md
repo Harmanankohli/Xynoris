@@ -55,6 +55,9 @@ NeRF represents a scene as a continuous 5D function:
 
 $$ F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma) $$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$ \mathbf{x} = (x, y, z) \text{ (a 3D point)}, \quad \mathbf{d} = (\theta, \phi) \text{ (viewing direction on the unit sphere)} $$
 
 | Symbol | Meaning |
@@ -82,6 +85,9 @@ $$ \gamma(p) = \left( \sin(2^0 \pi p), \cos(2^0 \pi p), \ldots, \sin(2^{L-1} \pi
 To render a pixel, cast a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ and compute the expected color via volume rendering:
 
 $$ C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \, \sigma(\mathbf{r}(t)) \, \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt $$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
 $$ T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right) $$

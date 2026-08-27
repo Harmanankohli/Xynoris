@@ -12,19 +12,14 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Without memory, every agent interaction starts from zero. Three layers matter — **short-term** (conversation context), **long-term** (vector stores), and **structured state** (task progress, knowledge graphs) — and the hard trade-off pits context window limits against retrieval accuracy against cost. Every agent system must solve the memory problem.
 
-**Interview key**: Every agent system must solve the memory problem.
-
-!!! info "See Also"
+Without memory, every agent interaction starts from zero. Three layers matter — **short-term** (conversation context), **long-term** (vector stores), and **structured state** (task progress, knowledge graphs) — and the hard trade-off pits context window limits against retrieval accuracy against cost. Every agent system must solve the memory problem. **Interview key**: Every agent system must solve the memory problem. !!! info "See Also"
     For deeper coverage of memory architectures and frameworks, see the companion pages:
     - [Memory Architectures](memory-architectures.md) — Memory taxonomy (working/episodic/semantic/procedural) and architecture patterns
     - [Memory Frameworks](memory-frameworks.md) — The 2025–2026 framework landscape and implementation patterns
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Without memory, an AI agent starts fresh every time you talk to it — like a goldfish that forgets you the moment you leave. Memory gives agents a way to remember: short-term memory holds the current conversation (like working notes on a whiteboard), long-term memory saves important facts in a database (like a filing cabinet), and structured state tracks task progress (like a checklist). Getting the right information back out at the right time is the hard part.
-
----
+    Without memory, an AI agent starts fresh every time you talk to it — like a goldfish that forgets you the moment you leave.
 
 ## Intuition — The Whiteboard Analogy
 

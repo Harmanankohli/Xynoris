@@ -139,6 +139,9 @@ For a sequence $s = [\text{instruction}; \text{input}; \text{output}]$ with leng
 
 $$\mathcal{L} = -\frac{1}{l_y} \sum_{t=l_i + l_x + 1}^{l_i + l_x + l_y} \log P_\theta(s_t | s_{<t})$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Loss Masking Detail, this formula defines the score the system tries to improve. Better behavior lowers the penalty or raises the reward, while worse behavior pushes the score in the wrong direction. The extra pieces tell the model which tradeoff matters most.
+
 
 The instruction and input tokens contribute to the forward pass (providing context) but do not contribute to the loss (we are not training the model to generate the instruction) — the summation index starts after both instruction and input.
 

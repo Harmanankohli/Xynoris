@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-LangGraph turns agent systems from linear chains into stateful graphs with cycles, conditional branching, and persistent state. Three patterns define most LangGraph agents: **state machines** (explicit states with legal transitions), **agent loops** (ReAct-style cycles with tool calls), and **multi-agent orchestration** (supervisor routing between sub-agents). The key primitive is the `StateGraph` — a directed graph where nodes are LLM calls or tool executions, edges define the control flow, and state is a typed dictionary that persists across nodes. LangGraph's killer feature is built-in cycle support: agents can loop, backtrack, and branch without external orchestration. The framework handles the hard parts — serialization, checkpointing, streaming, and human-in-the-loop interrupts — that you'd otherwise build yourself.
 
-**Interview key**: Design a LangGraph state machine, explain when to use cycles vs. DAGs, and discuss state management strategies.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Most agent code is like a to-do list — you do step 1, then step 2, then you're done. But real agents need to go in circles: maybe step 2 tells you to go back to step 1 because the answer wasn't good enough. LangGraph is a magic whiteboard where you draw circles and arrows. The agent follows the arrows: if the answer is bad, follow the arrow back to the "fix it" circle. If it's good, follow the arrow to "done." The whiteboard remembers everything.
-
----
+LangGraph turns agent systems from linear chains into stateful graphs with cycles, conditional branching, and persistent state. Three patterns define most LangGraph agents: **state machines** (explicit states with legal transitions), **agent loops** (ReAct-style cycles with tool calls), and **multi-agent orchestration** (supervisor routing between sub-agents). The key primitive is the `StateGraph` — a directed graph where nodes are LLM calls or tool executions, edges define the control flow, and state is a typed dictionary that persists across nodes. LangGraph's killer feature is built-in cycle support: agents can loop, backtrack, and branch without external orchestration. The framework handles the hard parts — serialization, checkpointing, streaming, and human-in-the-loop interrupts — that you'd otherwise build yourself. **Interview key**: Design a LangGraph state machine, explain when to use cycles vs.
 
 ## Intuition — The Assembly Line Analogy
 

@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agents that never check their own work make mistakes they could have caught. Reflection patterns give the agent a second pass — generate output, evaluate it against criteria, and revise before finalizing. The critical design choice is whether the evaluator is the same model reflecting on its own output (simple reflection) or a separate agent with its own rubric (Evaluator-Optimizer). Self-reflection is cheap but prone to rubber-stamping; a separate critic catches more errors but costs more. Use reflection when quality matters more than speed, and skip it when the model lacks the knowledge to self-correct — the self-correction paradox is real.
 
-**Interview key**: Know the pattern taxonomy, when each variant helps, and the self-correction paradox.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Reflection is like proofreading your own essay before turning it in. The agent generates an answer, then re-reads it with a critical eye and improves it. A stronger version uses a separate "critic" agent — like having a friend review your work instead of reviewing it yourself. The catch: if the agent doesn't know enough to spot its own mistake, asking it to reflect just makes it more confidently wrong.
-
----
+Agents that never check their own work make mistakes they could have caught. Reflection patterns give the agent a second pass — generate output, evaluate it against criteria, and revise before finalizing. The critical design choice is whether the evaluator is the same model reflecting on its own output (simple reflection) or a separate agent with its own rubric (Evaluator-Optimizer). Self-reflection is cheap but prone to rubber-stamping; a separate critic catches more errors but costs more. Use reflection when quality matters more than speed, and skip it when the model lacks the knowledge to self-correct — the self-correction paradox is real. **Interview key**: Know the pattern taxonomy, when each variant helps, and the self-correction paradox.
 
 ## Intuition — The Peer Review Analogy
 

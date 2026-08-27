@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Text-to-SQL translates natural language questions into SQL queries, enabling non-technical users to query relational databases. The core pipeline is: **user question → schema retrieval → SQL generation → execution → result interpretation → natural language answer**. Key challenges include large schemas (1000+ tables), complex query decomposition, hallucinated schema elements, and self-correction on execution errors.
 
-**Interview key**: "Design a natural language interface to an analytics database with 500 tables" is a standard system design question. The answer lives here — schema representation, retrieval, generation, and self-correction.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Text-to-SQL lets someone ask "show me all orders over $500 last month" and get the answer — without knowing SQL. The AI translates the English question into a database query, runs it, and explains the result in plain English. The hard part: databases have hundreds of tables with technical names, queries can get complex, and the AI might hallucinate a table that doesn't exist. The fix is self-correction: if the query fails, try again with a better one.
-
----
+Text-to-SQL translates natural language questions into SQL queries, enabling non-technical users to query relational databases. The core pipeline is: **user question → schema retrieval → SQL generation → execution → result interpretation → natural language answer**. Key challenges include large schemas (1000+ tables), complex query decomposition, hallucinated schema elements, and self-correction on execution errors. **Interview key**: "Design a natural language interface to an analytics database with 500 tables" is a standard system design question. The answer lives here — schema representation, retrieval, generation, and self-correction. ???+ eli5 "🧸 Explain Like I'm 5"
+    Text-to-SQL lets someone ask "show me all orders over 500 dollars last month" and get the answer — without knowing SQL.
 
 ## Intuition — The Translator at a Foreign Hospital
 

@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimization (SMO) solver. SVM finds the hyperplane that maximizes the margin between two classes, with support vectors being the training points closest to the decision boundary. The SMO algorithm solves the SVM dual optimization problem by iteratively selecting and updating pairs of Lagrange multipliers, making training efficient even for large datasets.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine drawing a line between two piles of colored marbles — blue on one side, red on the other. SVM doesn't just draw any line — it draws the line that's as far as possible from both piles. The marbles closest to the line are the "support vectors" — they're the only ones that really matter. A few blue marbles that snuck close to the red side? SVM can handle that by being "soft" — it allows some mistakes but counts them. If the piles are tangled in a circle, SVM can project the marbles into the air (kernel trick) and find a flat plane up there that separates them perfectly.
+We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimization (SMO) solver. SVM finds the hyperplane that maximizes the margin between two classes, with support vectors being the training points closest to the decision boundary. The SMO algorithm solves the SVM dual optimization problem by iteratively selecting and updating pairs of Lagrange multipliers, making training efficient even for large datasets. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine drawing a line between two piles of colored marbles — blue on one side, red on the other. SVM doesn't just draw any line — it draws the line that's as far as possible from both piles. The marbles closest to the line are the "support vectors" — they're the only ones that really matter.
 
 ## What SVM Must Do
 
@@ -40,6 +39,9 @@ We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimiz
 
 $$\min_{w, b} \frac{1}{2} ||w||^2 \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1, \forall i$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For The SVM Optimization Problem, the formula updates a probability from the quantities around it. It shows which cases count, how much each case contributes, and what probability remains after the evidence is included.
+
 
 **Primal (soft-margin with slack):**
 
@@ -49,6 +51,9 @@ $$\min_{w, b, \xi} \frac{1}{2} ||w||^2 + C \sum_i \xi_i \quad \text{s.t.} \quad 
 **Dual (soft-margin):**
 
 $$\max_{\alpha} \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j x_i \cdot x_j$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
@@ -605,8 +610,14 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
     $$\alpha_i = 0 \implies y_i f(x_i) \geq 1 \quad \text{(correctly classified, not support vector)}$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$0 < \alpha_i < C \implies y_i f(x_i) = 1 \quad \text{(on margin boundary)}$$
+
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
     $$\alpha_i = C \implies y_i f(x_i) \leq 1 \quad \text{(margin violation or error)}$$

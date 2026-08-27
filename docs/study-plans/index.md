@@ -7,36 +7,7 @@ last_reviewed: 2026-07
 ---
 # Study Plans
 
-Structured preparation schedules for ML/AI/GenAI interviews at top tech companies. Each plan covers the same core material — theory, coding, system design, and behavioral prep — but at different intensities.
-
-```mermaid
-flowchart LR
-    ROOT["Study Plans"]
-
-    subgraph SG0["4-Week Intensive"]
-        N0_0["Fast Pace"]
-        N0_1["Prior ML Required"]
-        N0_2["Day-by-Day"]
-    end
-
-    subgraph SG1["8-Week Standard"]
-        N1_0["Balanced Pace"]
-        N1_1["Most Candidates"]
-        N1_2["Weekly Structure"]
-    end
-
-    subgraph SG2["12-Week Relaxed"]
-        N2_0["Deep Learning"]
-        N2_1["Paper Reading"]
-        N2_2["Projects"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
+Structured preparation schedules for ML, AI, and GenAI interviews. Each plan covers the same core surfaces: theory, coding, system design, GenAI, and behavioral prep. The difference is pacing, depth, and how much review time you can afford.
 
 ```mermaid
 graph TD
@@ -68,13 +39,21 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 | **Practice Problems** | ~60 | ~100 | ~130 |
 | **Papers to Read** | 5 essential | 10 key papers | 15+ papers |
 
+## Decision Rules
+
+- Choose **4 weeks** only if you already have solid ML fundamentals and need interview-mode sharpening.
+- Choose **8 weeks** if you can study consistently and want enough time for spaced repetition and mocks.
+- Choose **12 weeks** if math, deep learning, or GenAI fundamentals are still shaky.
+- Use **role-based tracks** when your target role is clear but company timing is not.
+- Use **company-specific paths** after you know the loop format and want targeted final-mile prep.
+
 ## How to Use These Plans
 
-1. **Assess your starting point.** Take the self-assessment at the beginning of each plan to identify gaps.
-2. **Follow the schedule, but adapt.** If you already know a topic well, skim it and spend the saved time on weaker areas.
-3. **Don't skip behavioral prep.** It matters at every company and is often the differentiator at the final round.
-4. **Track your progress.** Each plan includes self-assessment checkpoints — use them honestly.
-5. **Practice out loud.** For system design and behavioral questions, rehearse explaining your answers verbally.
+1. **Assess your starting point.** Use self-assessment questions to identify gaps before choosing a pace.
+2. **Follow the schedule, but adapt.** Test out of strong areas and reinvest the time in weak rounds.
+3. **Keep all interview surfaces alive.** Coding, ML theory, system design, GenAI, and behavioral prep should appear every week.
+4. **Track progress honestly.** Mark a topic complete only when you can answer without notes.
+5. **Practice out loud.** System design and behavioral answers must be spoken, not just understood.
 
 ## Plan Overview
 
@@ -88,7 +67,7 @@ A high-intensity, day-by-day schedule for candidates with interviews coming up s
 
 ### [8-Week Standard Plan](8-week-plan.md)
 
-The recommended plan for most candidates. Week-by-week structure with daily breakdowns. Allows time for deeper study, more practice problems, and spaced repetition.
+The recommended plan for most candidates. Week-by-week structure with daily breakdowns, enough space for deeper study, and enough repetition for concepts to survive interview pressure.
 
 **Time commitment:** 3-4 hours/day, 6 days/week (1 rest day)
 

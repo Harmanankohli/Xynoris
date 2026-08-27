@@ -246,11 +246,17 @@ where $\rho_k$ is the autocorrelation at lag $k$. A well-tuned chain has $N_{\te
 
 $$\mathbb{E}_p[f] \approx \frac{1}{N} \sum_{i=1}^N \frac{\tilde{p}(z_i)}{q(z_i)} f(z_i), \quad z_i \sim q(z)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
    Each sample is reweighted by the density ratio. Works when $q(z) > 0$ wherever $\tilde{p}(z) > 0$.
 
 2. **Metropolis-Hastings Acceptance Probability** — ensures detailed balance:
 
 $$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
    If the proposal is symmetric ($q(z^* \mid z) = q(z \mid z^*)$), this simplifies to $\min(1, \tilde{p}(z^*)/\tilde{p}(z^{(t)}))$.
 
@@ -258,9 +264,15 @@ $$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tild
 
 $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 4. **HMC Hamiltonian** — energy function that guides proposals:
 
 $$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
    The gradient of $-\log \tilde{p}(z)$ provides the force that moves the proposal toward high-probability regions.
 

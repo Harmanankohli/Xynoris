@@ -8,6 +8,8 @@ last_reviewed: 2026-07
 
 # Natural Language Processing
 
+NLP is the bridge between classic ML and modern GenAI. Strong candidates understand both sides: sparse baselines and sequence labeling still matter, but so do transformer architectures, tokenization, fine-tuning, and evaluation of open-ended outputs.
+
 ## Section Map
 
 ```mermaid
@@ -57,14 +59,24 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## TL;DR
 
-Text processing, language models, fine-tuning techniques, and NLP evaluation — from classical approaches (TF-IDF, NER) to modern LLMs (BERT, GPT, T5) to alignment methods (RLHF, DPO). This section bridges traditional NLP and the GenAI era.
+This section covers text preprocessing, classical NLP, language models, fine-tuning, and evaluation. It helps you reason from raw text to tokens, from tokens to representations, from representations to tasks, and from model outputs to reliable measurement.
 
 ## Why This Section Matters
 
-NLP is the backbone of GenAI. Understanding how tokenization works, why BERT uses masked language modeling while GPT uses causal language modeling, and how LoRA enables efficient fine-tuning — these are the questions that separate candidates who use LLMs from candidates who understand them.
+NLP is the backbone of GenAI. Understanding tokenization, embeddings, sequence labeling, masked language modeling, causal language modeling, fine-tuning, and evaluation separates candidates who can use language models from candidates who can reason about them.
 
 !!! tip "The Bridge to GenAI"
     This section covers the *modeling* side of language models. For LLM internals (KV-cache, decoding strategies, MoE), see [GenAI: LLM Internals](../genai/llm-internals/index.md). For RAG, agents, and production patterns, see [GenAI](../genai/index.md).
+
+## What Interviewers Listen For
+
+| Topic | Strong Signal |
+|-------|---------------|
+| Tokenization | You can explain vocabulary size, subwords, Unicode, numbers, sequence length, and cost implications |
+| Classical baselines | You know when TF-IDF plus logistic regression is a better first model than a transformer |
+| Language models | You can compare encoder-only, decoder-only, and encoder-decoder architectures by objective and use case |
+| Fine-tuning | You can explain full fine-tuning, LoRA, instruction tuning, preference optimization, and data quality tradeoffs |
+| Evaluation | You separate exact-match tasks from open-ended generation and choose metrics accordingly |
 
 ## Self-Assessment
 
@@ -82,46 +94,6 @@ NLP is the backbone of GenAI. Understanding how tokenization works, why BERT use
 
 5. **How do you evaluate LLM outputs when there's no single correct answer?**
    → [LLM as Judge](evaluation/llm-as-judge.md)
-
-```mermaid
-flowchart LR
-    ROOT["Natural Language Processing"]
-
-    subgraph SG0["Text Preprocessing"]
-        N0_0["Tokenization"]
-        N0_1["Embeddings"]
-    end
-
-    subgraph SG1["Classical NLP"]
-        N1_0["TF-IDF"]
-        N1_1["NER"]
-    end
-
-    subgraph SG2["Language Models"]
-        N2_0["BERT"]
-        N2_1["GPT"]
-        N2_2["T5"]
-    end
-
-    subgraph SG3["Fine-Tuning"]
-        N3_0["Full Fine-Tuning"]
-        N3_1["LoRA"]
-        N3_2["RLHF"]
-    end
-
-    subgraph SG4["Evaluation"]
-        N4_0["Perplexity"]
-        N4_1["BLEU"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-    ROOT --> SG3
-    ROOT --> SG4
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
 
 ## Subsections
 
@@ -143,7 +115,7 @@ The pipeline from raw text to model-ready inputs. Tokenization converts text to 
 
 The foundational NLP techniques that still matter. TF-IDF remains a strong baseline. NER is used in production everywhere. Text classification is the bread and butter of applied NLP.
 
-**Key takeaway:** Always start with a simple baseline (TF-IDF + logistic regression) before reaching for BERT. You'd be surprised how often it's good enough.
+**Key takeaway:** Always start with a simple baseline before reaching for a transformer. Sparse baselines are fast, interpretable, cheap to debug, and often strong enough for well-scoped classification or retrieval tasks.
 
 **Pages:**
 
@@ -157,7 +129,7 @@ The foundational NLP techniques that still matter. TF-IDF remains a strong basel
 
 The transformer-based models that revolutionized NLP. BERT introduced bidirectional context. GPT scaled autoregressive generation. T5 unified tasks into text-to-text. Scaling laws predicted that bigger models would get smarter.
 
-**Key takeaway:** BERT = encoder-only (bidirectional, good for understanding). GPT = decoder-only (autoregressive, good for generation). T5 = encoder-decoder (good for sequence-to-sequence tasks). Know the architecture differences and when to use each.
+**Key takeaway:** BERT is encoder-only and bidirectional, GPT-style models are decoder-only and autoregressive, and T5-style models are encoder-decoder. Know the training objective, attention mask, and serving implications for each.
 
 **Pages:**
 
@@ -172,7 +144,7 @@ The transformer-based models that revolutionized NLP. BERT introduced bidirectio
 
 Adapting pre-trained models to specific tasks. Full fine-tuning updates all parameters. LoRA and PEFT update a tiny fraction. Instruction tuning teaches models to follow instructions. RLHF and DPO align models with human preferences.
 
-**Key takeaway:** LoRA (Low-Rank Adaptation) is the most important fine-tuning technique for 2025+. It reduces trainable parameters by 10,000x while matching full fine-tuning performance. Every GenAI engineer should understand how it works.
+**Key takeaway:** Parameter-efficient fine-tuning matters because full fine-tuning is expensive and operationally heavy. LoRA works by learning low-rank updates instead of modifying every base-model weight.
 
 **Pages:**
 
@@ -187,7 +159,7 @@ Adapting pre-trained models to specific tasks. Full fine-tuning updates all para
 
 Measuring NLP model quality. Perplexity for language models, BLEU/ROUGE for generation tasks, LLM-as-Judge for open-ended evaluation.
 
-**Key takeaway:** BLEU and ROUGE are correlation metrics — they measure n-gram overlap, not semantic quality. For LLM evaluation, LLM-as-Judge (using a stronger model to evaluate a weaker one) is becoming the standard.
+**Key takeaway:** BLEU and ROUGE measure overlap, not full semantic quality. Modern NLP evaluation often combines automatic metrics, model-graded rubrics, human review, and task-specific regression tests.
 
 **Pages:**
 
@@ -203,10 +175,20 @@ Measuring NLP model quality. Perplexity for language models, BLEU/ROUGE for gene
 4. **Fine-Tuning** — adapting models to your task
 5. **Evaluation** — measuring what matters
 
+## Practice Standard
+
+You are ready for NLP interviews when you can:
+
+- Explain how a tokenizer changes sequence length, model behavior, and serving cost.
+- Build a TF-IDF baseline and explain why it is still useful.
+- Compare BERT, GPT-style, and T5-style models without relying on brand names.
+- Choose between prompting, retrieval, LoRA, full fine-tuning, and preference tuning for a task.
+- Design an evaluation plan for both classification and open-ended generation.
+
 ## Connections to Other Sections
 
 <div class="topic-nav" data-graph='{"current":{"id":"nlp","label":"NLP","url":"./"},"related":[{"id":"tokenization","label":"Tokenization","url":"../genai/llm-internals/tokenization-deep-dive.md","desc":"Tokenization Deep Dive"},{"id":"bert-gpt","label":"BERT/GPT Architecture","url":"../deep-learning/architectures/transformers.md","desc":"Transformers, LLM Internals"},{"id":"lora-peft","label":"LoRA &amp; PEFT","url":"../coding/genai-from-scratch/lora-layer.md","desc":"LoRA from Scratch"},{"id":"rlhf-dpo","label":"RLHF &amp; DPO","url":"../genai/guardrails-safety/alignment-techniques.md","desc":"Alignment Techniques, KL Divergence"},{"id":"scaling-laws","label":"Scaling Laws","url":"../genai/pretraining/training-dynamics.md","desc":"Pre-training Dynamics"},{"id":"fine-tuning","label":"Fine-Tuning","url":"../ml-system-design/genai-production-systems/fine-tuning-platform.md","desc":"Fine-Tuning Platform Design"}]}'></div>
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What is the key architectural difference between BERT, GPT, and T5?", "options": ["They use different optimizers", "BERT is encoder-only (bidirectional), GPT is decoder-only (autoregressive), T5 is encoder-decoder (sequence-to-sequence)", "BERT is smaller than GPT which is smaller than T5", "They all have the same architecture but different training data"], "correct": 1, "explanation": "BERT = encoder-only (bidirectional, good for understanding tasks like classification). GPT = decoder-only (autoregressive, good for generation). T5 = encoder-decoder (good for sequence-to-sequence tasks like translation). Knowing these architecture differences and when to use each is fundamental for NLP interviews."}, {"question": "Why is tokenization described as fundamentally affecting model behavior and not just preprocessing?", "options": ["Because it determines the training time", "Because tokenization affects model behavior (how models struggle with numbers and non-Latin scripts), cost (tokens = billing units), and capability", "Because different tokenizers produce different embeddings", "Because tokenization determines model size"], "correct": 1, "explanation": "Tokenization is not just preprocessing — it fundamentally affects: (1) model behavior (why GPT struggles with arithmetic and non-Latin scripts depends on how BPE tokenizes numbers and Unicode), (2) cost (tokens are billing units in LLM APIs), and (3) capability (vocabulary determines what the model can natively represent). This makes tokenization a critical design choice, not just a preprocessing step."}, {"question": "What makes LoRA the most important fine-tuning technique for 2025+ according to this guide?", "options": ["LoRA is the fastest fine-tuning method", "LoRA reduces trainable parameters by 10,000x while matching full fine-tuning performance", "LoRA works on all models", "LoRA requires no GPU"], "correct": 1, "explanation": "LoRA (Low-Rank Adaptation) reduces trainable parameters by 10,000x (e.g., from 175B parameters to ~10M trainable parameters) while matching full fine-tuning performance. This dramatic reduction makes fine-tuning large models practical on consumer hardware. Every GenAI engineer should understand how low-rank matrix decomposition enables this efficiency."}, {"question": "Why are BLEU and ROUGE described as inadequate for modern LLM evaluation?", "options": ["They are too slow to compute", "They are correlation metrics that measure n-gram overlap, not semantic quality - LLM-as-Judge is becoming the standard", "They cannot handle long texts", "They require reference translations"], "correct": 1, "explanation": "BLEU and ROUGE are correlation metrics — they measure n-gram overlap between generated and reference text, not semantic quality or correctness. Two responses with very different BLEU scores can be equally good semantically. For LLM evaluation of open-ended tasks, LLM-as-Judge (using a stronger model like GPT-4 to evaluate outputs from a weaker model) is becoming the standard because it can assess semantic quality, instruction following, and nuanced criteria that n-gram metrics miss."}]'></div>
+<div class="quiz" data-questions='[{"question": "What is the key architectural difference between BERT, GPT, and T5?", "options": ["They use different optimizers", "BERT is encoder-only (bidirectional), GPT is decoder-only (autoregressive), T5 is encoder-decoder (sequence-to-sequence)", "BERT is smaller than GPT which is smaller than T5", "They all have the same architecture but different training data"], "correct": 1, "explanation": "BERT = encoder-only (bidirectional, good for understanding tasks like classification). GPT = decoder-only (autoregressive, good for generation). T5 = encoder-decoder (good for sequence-to-sequence tasks like translation). Knowing these architecture differences and when to use each is fundamental for NLP interviews."}, {"question": "Why is tokenization described as fundamentally affecting model behavior and not just preprocessing?", "options": ["Because it determines the training time", "Because tokenization affects model behavior (how models struggle with numbers and non-Latin scripts), cost (tokens = billing units), and capability", "Because different tokenizers produce different embeddings", "Because tokenization determines model size"], "correct": 1, "explanation": "Tokenization is not just preprocessing — it fundamentally affects: (1) model behavior (why GPT struggles with arithmetic and non-Latin scripts depends on how BPE tokenizes numbers and Unicode), (2) cost (tokens are billing units in LLM APIs), and (3) capability (vocabulary determines what the model can natively represent). This makes tokenization a critical design choice, not just a preprocessing step."}, {"question": "Why is LoRA a high-leverage fine-tuning technique for large language models?", "options": ["LoRA is the fastest fine-tuning method", "LoRA reduces trainable parameters by 10,000x while matching full fine-tuning performance", "LoRA works on all models", "LoRA requires no GPU"], "correct": 1, "explanation": "LoRA (Low-Rank Adaptation) reduces trainable parameters by 10,000x (e.g., from 175B parameters to ~10M trainable parameters) while matching full fine-tuning performance. This dramatic reduction makes fine-tuning large models more practical. GenAI engineers should understand how low-rank matrix decomposition enables this efficiency."}, {"question": "Why are BLEU and ROUGE described as inadequate for modern LLM evaluation?", "options": ["They are too slow to compute", "They measure n-gram overlap, not semantic quality, so they need to be paired with rubric-based or human evaluation", "They cannot handle long texts", "They require reference translations"], "correct": 1, "explanation": "BLEU and ROUGE are correlation metrics — they measure n-gram overlap between generated and reference text, not semantic quality or correctness. Two responses with very different BLEU scores can be equally good semantically. For open-ended generation, rubric-based model grading and human review can assess semantic quality, instruction following, and nuanced criteria that n-gram metrics miss."}]'></div>

@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-This section covers the mathematical prerequisites for ML: linear algebra, calculus, probability & statistics, and information theory. Whether you're learning these topics for the first time or brushing up for interviews, this section gives you the intuition, formalism, and interview-ready understanding you need.
+This section covers the mathematical prerequisites for ML: linear algebra, calculus, probability and statistics, and information theory. The emphasis is interview-relevant understanding: intuition first, formalism second, and derivations where they unlock model behavior.
 
 ## How Much Math Do You Actually Need?
 
@@ -76,48 +76,13 @@ graph TD
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
-```mermaid
-flowchart LR
-    ROOT["Math Foundations"]
-
-    subgraph SG0["Linear Algebra"]
-        N0_0["Vectors"]
-        N0_1["Matrices"]
-        N0_2["Eigenvalues"]
-    end
-
-    subgraph SG1["Calculus"]
-        N1_0["Derivatives"]
-        N1_1["Gradients"]
-        N1_2["Chain Rule"]
-    end
-
-    subgraph SG2["Probability"]
-        N2_0["Bayes Theorem"]
-        N2_1["Distributions"]
-        N2_2["Estimation"]
-    end
-
-    subgraph SG3["Information Theory"]
-        N3_0["Entropy"]
-        N3_1["KL Divergence"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-    ROOT --> SG3
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
-
 ## Subsections
 
 ### [:material-vector-line: Linear Algebra](linear-algebra/vectors-matrices.md)
 
 The language of data. Vectors, matrices, eigenvalues, SVD, and matrix calculus. Every neural network forward pass is a sequence of matrix multiplications. Every PCA projection is an eigendecomposition.
 
-**Key takeaway:** If you understand eigendecomposition and SVD, you understand dimensionality reduction, PCA, and the geometry of high-dimensional data.
+**Key takeaway:** Linear algebra is how ML represents data, parameters, and transformations. If you understand eigendecomposition and SVD, PCA and low-rank approximation stop feeling like separate tricks.
 
 **Pages:**
 
@@ -132,7 +97,7 @@ The language of data. Vectors, matrices, eigenvalues, SVD, and matrix calculus. 
 
 The engine of optimization. Gradients tell us which direction to move. The chain rule lets us propagate errors backward through deep networks. Convexity tells us whether we can find global optima.
 
-**Key takeaway:** The chain rule is the mathematical foundation of backpropagation. If you understand computational graphs, you understand how PyTorch and TensorFlow compute gradients.
+**Key takeaway:** The chain rule is the mathematical foundation of backpropagation. If you understand computational graphs, you can reason about autodiff, memory, and gradient flow.
 
 **Pages:**
 
@@ -146,7 +111,7 @@ The engine of optimization. Gradients tell us which direction to move. The chain
 
 The mathematics of uncertainty. Probability gives us the language to reason about noisy data. Statistics gives us tools to make decisions under uncertainty. Bayesian inference gives us a framework for updating beliefs.
 
-**Key takeaway:** MLE with L2 regularization is identical to MAP estimation with a Gaussian prior. This single insight connects optimization, probability, and regularization.
+**Key takeaway:** Probability lets you reason about noise, uncertainty, labels, and experiments. The MLE/MAP connection also explains why regularization has a probabilistic interpretation.
 
 **Pages:**
 
@@ -162,7 +127,7 @@ The mathematics of uncertainty. Probability gives us the language to reason abou
 
 The mathematics of information. Entropy measures uncertainty. KL divergence measures how one distribution differs from another. Cross-entropy is the most common loss function in deep learning — and now you'll know *why*.
 
-**Key takeaway:** Cross-entropy loss is KL divergence between the true distribution and your model's predictions, plus a constant. Minimizing cross-entropy = minimizing KL divergence.
+**Key takeaway:** Information theory explains why cross-entropy, KL divergence, entropy, mutual information, and ELBOs keep reappearing across deep learning and GenAI.
 
 **Pages:**
 

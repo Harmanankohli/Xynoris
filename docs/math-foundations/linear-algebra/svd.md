@@ -341,16 +341,28 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Eigendecomposition of $A A^T$:
 
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
@@ -370,13 +382,22 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
@@ -411,16 +432,28 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Eigendecomposition of $A A^T$:
 
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
@@ -440,13 +473,22 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
@@ -456,6 +498,9 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
     
     $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$

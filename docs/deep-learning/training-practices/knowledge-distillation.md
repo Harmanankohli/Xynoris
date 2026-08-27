@@ -367,7 +367,7 @@ for epoch in range(5):
 ??? example "Step 2: Forward pass with temperature"
     
     For a single image of a golden retriever, teacher outputs logits $\mathbf{z}_t$:
-    ```
+    ```text
     golden retriever: 8.2,  labrador: 5.3,  poodle: 4.1,
     car tire: -1.2,  tennis ball: 0.5, ... (1000 classes)
     ```
@@ -375,6 +375,9 @@ for epoch in range(5):
     Softened probabilities at $T=4$:
 
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
@@ -425,7 +428,7 @@ for epoch in range(5):
 ??? example "Step 2: Forward pass with temperature"
     
     For a single image of a golden retriever, teacher outputs logits $\mathbf{z}_t$:
-    ```
+    ```text
     golden retriever: 8.2,  labrador: 5.3,  poodle: 4.1,
     car tire: -1.2,  tennis ball: 0.5, ... (1000 classes)
     ```
@@ -433,6 +436,9 @@ for epoch in range(5):
     Softened probabilities at $T=4$:
 
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$

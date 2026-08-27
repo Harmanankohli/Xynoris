@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Tree search agents don't commit to a single reasoning path — they explore multiple paths in parallel, evaluate partial solutions, and backtrack when a branch looks unpromising. Three canonical approaches exist: **Tree of Thoughts** (ToT — breadth-first search over reasoning steps), **Monte Carlo Tree Search** (MCTS — bandit-guided exploration with reward estimates), and **Language Agent Tree Search** (LATS — combines MCTS with LLM self-evaluation). The key insight is that a single forward pass through an LLM is a greedy decoder; tree search trades extra tokens for higher reliability on tasks that require exploration — math proofs, code generation, and strategic planning. Expect 5–50x more token usage than greedy decoding, with a corresponding improvement in pass@k accuracy.
 
-**Interview key**: Compare tree search variants, explain when breadth beats depth, and design a search-based reasoning agent.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    You're finding your way out of a maze. The greedy way is to just run forward and turn at the first opening you see — fast, but you might hit a dead end. Tree search is like sending little robots down every path at the same time. When a robot hits a dead end, it comes back and says "don't go that way." You keep the robots that are making progress and stop sending new ones down bad paths. It costs more robots, but you're much more likely to find the exit.
-
----
+Tree search agents don't commit to a single reasoning path — they explore multiple paths in parallel, evaluate partial solutions, and backtrack when a branch looks unpromising. Three canonical approaches exist: **Tree of Thoughts** (ToT — breadth-first search over reasoning steps), **Monte Carlo Tree Search** (MCTS — bandit-guided exploration with reward estimates), and **Language Agent Tree Search** (LATS — combines MCTS with LLM self-evaluation). The key insight is that a single forward pass through an LLM is a greedy decoder; tree search trades extra tokens for higher reliability on tasks that require exploration — math proofs, code generation, and strategic planning. Expect 5–50x more token usage than greedy decoding, with a corresponding improvement in pass@k accuracy. **Interview key**: Compare tree search variants, explain when breadth beats depth, and design a search-based reasoning agent. ???+ eli5 "🧸 Explain Like I'm 5"
+    You're finding your way out of a maze.
 
 ## Intuition — The Chess Player Analogy
 

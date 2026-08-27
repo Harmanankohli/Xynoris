@@ -222,15 +222,15 @@ linkStyle default stroke:#888,stroke-width:1.5px;
         "explanation": "Meta takes responsible AI seriously and frequently asks about fairness, bias, and integrity in behavioral and system design rounds."
       },
       {
-        "question": "What is the recommended daily time allocation for Week1?",
+        "question": "What is the recommended daily time allocation for Week 1?",
         "options": [
-          "ML fundamentals only,8 hours",
-          "3 hours ML fundamentals,2 hours DSA,1 hour ML from scratch",
-          "4 hours DSA,4 hours ML",
+          "ML fundamentals only, 8 hours",
+          "3 hours ML fundamentals, 2 hours DSA, 1 hour ML from scratch",
+          "4 hours DSA, 4 hours ML",
           "No specific allocation — study what you want"
         ],
         "correct": 1,
-        "explanation": "The Week1 plan allocates3 hours for ML fundamentals,2 hours for DSA patterns (Meta&#39;s coding focus), and1 hour for implementing ML algorithms from scratch."
+        "explanation": "The Week 1 plan allocates 3 hours for ML fundamentals, 2 hours for DSA patterns (Meta&#39;s coding focus), and 1 hour for implementing ML algorithms from scratch."
       }
     ]'></div>
 
@@ -432,15 +432,15 @@ Read all framework pages in order:
     "explanation": "Meta takes responsible AI seriously and frequently asks about fairness, bias, and integrity in behavioral and system design rounds."
   },
   {
-    "question": "What is the recommended daily time allocation for Week1?",
+    "question": "What is the recommended daily time allocation for Week 1?",
     "options": [
-      "ML fundamentals only,8 hours",
-      "3 hours ML fundamentals,2 hours DSA,1 hour ML from scratch",
-      "4 hours DSA,4 hours ML",
+      "ML fundamentals only, 8 hours",
+      "3 hours ML fundamentals, 2 hours DSA, 1 hour ML from scratch",
+      "4 hours DSA, 4 hours ML",
       "No specific allocation — study what you want"
     ],
     "correct": 1,
-    "explanation": "The Week1 plan allocates3 hours for ML fundamentals,2 hours for DSA patterns (Meta&#39;s coding focus), and1 hour for implementing ML algorithms from scratch."
+    "explanation": "The Week 1 plan allocates 3 hours for ML fundamentals, 2 hours for DSA patterns (Meta&#39;s coding focus), and 1 hour for implementing ML algorithms from scratch."
   }
 ]'></div>
 

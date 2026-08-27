@@ -63,6 +63,9 @@ During training, the loss is the sum of cross-entropy for start and end position
 
 $$ \mathcal{L} = -\log P_{\text{start}}(s^*) - \log P_{\text{end}}(e^*) $$
 
+In plain terms, this gives the quantity the next section builds on.
+
+
 
 ### Abstractive QA
 
@@ -122,12 +125,21 @@ $$ \mathcal{L} = -\log \frac{\exp(s_{s^*})}{\sum_j \exp(s_j)} - \log \frac{\exp(
 
 $$ P = \frac{|\text{pred} \cap \text{gold}|}{|\text{pred}|}, \quad R = \frac{|\text{pred} \cap \text{gold}|}{|\text{gold}|}, \quad F_1 = \frac{2PR}{P+R} $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Exact Match EM and F1 SQuAD Metrics, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 SQuAD reports both EM and F1 scores, averaged across all questions.
 
 ### Retrieval Score (DPR)
 
+
+This equation gives the formal version of the idea in Retrieval Score DPR.
+
 $$ P(D_i | Q) = \frac{\exp(\cos(E_Q(Q), E_P(D_i)))}{\sum_{j=1}^{N} \exp(\cos(E_Q(Q), E_P(D_j)))} $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Retrieval Score DPR, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ## Code Implementation

@@ -216,6 +216,9 @@ where $P$ is prompt length in tokens. Chunked prefill reduces the first term by 
 
 $$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num layers}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 For a 70B model on A100-80GB:
 - Bytes per token per layer ≈ $2 \times d \times \text{bytes} \approx 16$ KB

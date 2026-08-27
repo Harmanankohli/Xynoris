@@ -328,6 +328,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Representation: each email is a count vector $\mathbf{x}$ of length 10,000 — one entry per word in the vocabulary.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -338,10 +341,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
+
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
@@ -359,18 +368,30 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Spam score:
 
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Not-spam score:
 
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
@@ -383,6 +404,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     With $\alpha = 1$:
 
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
+
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
@@ -418,6 +442,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Representation: each email is a count vector $\mathbf{x}$ of length 10,000 — one entry per word in the vocabulary.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -428,10 +455,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
+
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
@@ -449,18 +482,30 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Spam score:
 
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Not-spam score:
 
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
@@ -474,8 +519,14 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.

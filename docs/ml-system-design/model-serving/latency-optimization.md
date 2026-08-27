@@ -11,10 +11,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Latency optimization reduces the time from request to response. The four core techniques — **quantization**, **distillation**, **caching**, and **dynamic batching** — attack different parts of the latency budget. A production system typically combines all four.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Latency optimization makes model predictions faster without sacrificing too much accuracy. Quantization uses 8-bit numbers instead of 32-bit (less precise, but 4× smaller and faster). Distillation trains a tiny student model to mimic a large teacher (smaller model, similar quality). Caching stores common predictions so the model doesn't run at all. Batching groups multiple requests together so the GPU processes them in one pass. Real systems combine all four to hit sub-50ms budgets.
+Latency optimization reduces the time from request to response. The four core techniques — **quantization**, **distillation**, **caching**, and **dynamic batching** — attack different parts of the latency budget. A production system typically combines all four. ???+ eli5 "🧸 Explain Like I'm 5"
+    Latency optimization makes model predictions faster without sacrificing too much accuracy. Quantization uses 8-bit numbers instead of 32-bit (less precise, but 4× smaller and faster). Distillation trains a tiny student model to mimic a large teacher (smaller model, similar quality).
 
 ## Intuition
 

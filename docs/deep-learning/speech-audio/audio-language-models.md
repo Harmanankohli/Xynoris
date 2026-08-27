@@ -163,6 +163,9 @@ Not all audio generation is autoregressive. **AudioLDM** applies latent diffusio
 
 $$\mathbf{z}_0 \approx \text{Audio}[\text{VAE encoder}(\text{Mel})], \quad \mathbf{z}_t = \sqrt{\bar{\alpha}_t} \mathbf{z}_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \|\epsilon_\theta(\mathbf{z}_t, t, \text{text}) - \epsilon\|_2^2 \right]$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"

@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Voice agents add real-time bidirectional audio to the agent stack — a fundamentally more complex architecture than text-only agents. Four components must operate concurrently with sub-second latency: **speech-to-text** (STT), **LLM inference**, **text-to-speech** (TTS), and **voice activity detection** (VAD). The critical design challenge is the **interruption model** — a user can speak at any time, including while the agent is responding, which forces real-time state management. Two frameworks dominate: **Pipecat** (Daily's open-source framework, abstracts STT/TTS/LLM into pipelines) and **LiveKit Agents** (WebRTC-based, provides turn detection and voice pipeline). The hard problems are echo cancellation, barge-in handling, emotion-aware TTS, and maintaining conversation state across interruptions.
 
-**Interview key**: Design a real-time voice agent architecture, explain the interruption handling strategy, and compare Pipecat vs. LiveKit.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A voice agent is like talking to someone on the phone who can also look things up for you. You talk, they listen (STT), think about what to say (LLM), and then talk back (TTS). The tricky part is that you might interrupt them while they're talking, and they have to stop, listen to your interruption, and then answer the new thing you said. This is much harder than typing messages because timing matters.
-
----
+Voice agents add real-time bidirectional audio to the agent stack — a fundamentally more complex architecture than text-only agents. Four components must operate concurrently with sub-second latency: **speech-to-text** (STT), **LLM inference**, **text-to-speech** (TTS), and **voice activity detection** (VAD). The critical design challenge is the **interruption model** — a user can speak at any time, including while the agent is responding, which forces real-time state management. Two frameworks dominate: **Pipecat** (Daily's open-source framework, abstracts STT/TTS/LLM into pipelines) and **LiveKit Agents** (WebRTC-based, provides turn detection and voice pipeline). The hard problems are echo cancellation, barge-in handling, emotion-aware TTS, and maintaining conversation state across interruptions. **Interview key**: Design a real-time voice agent architecture, explain the interruption handling strategy, and compare Pipecat vs.
 
 ## Intuition — The Walkie-Talkie vs. Phone Analogy
 

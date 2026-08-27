@@ -130,6 +130,9 @@ Add isotropic Gaussian noise to the embedding vector before indexing. The privac
 
 $$\text{Recall@k}(\epsilon) = \text{Recall@k}(\infty) - \alpha \cdot \frac{1}{\epsilon}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 As the privacy budget $\epsilon$ decreases (more privacy), recall drops by a factor proportional to $1/\epsilon$. The constant $\alpha$ depends on the embedding dimension and data distribution. For most practical systems $\epsilon$ between 1 and 10 balances privacy and utility.
 

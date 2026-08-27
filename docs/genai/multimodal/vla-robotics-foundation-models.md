@@ -193,6 +193,9 @@ where $\mathbf{a}_t$ is the noisy action chunk, and the model is conditioned on 
 
 $$\mathbf{a}_{\text{aligned}} = T_{\text{emb}}(\mathbf{a}_{\text{raw}})$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 where $T_{\text{emb}}$ maps robot-specific actions to a shared representation (e.g., end-effector delta pose in a common frame).
 

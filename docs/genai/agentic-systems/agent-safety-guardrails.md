@@ -13,14 +13,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agent safety is harder than LLM safety because agents *act* in the world — they call APIs, write files, send emails, execute code. A prompt injection that leaks a chat history is bad; one that makes your agent delete a production database is catastrophic. Guardrails must constrain not just what the model *says* but what the agent *does*: token and cost budgets, tool-level permissions, action journaling, sandboxed execution, and human escalation for dangerous operations. Layered defense — multiple independent guardrails that catch different failure modes — beats any single safety measure.
 
-**Interview key**: Show you understand that agent safety is about constraining actions, not just outputs. Name the layers and how they interact.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A chatbot that says something wrong can be corrected; an agent that deletes your files cannot. Agent guardrails are like the locks, cameras, and vault doors in a bank — not one big lock, but many layers that each catch different kinds of problems. One layer limits what tools the agent can use, another logs every action, another asks a human before anything irreversible happens. If one layer fails, the others still protect you.
-
----
+Agent safety is harder than LLM safety because agents *act* in the world — they call APIs, write files, send emails, execute code. A prompt injection that leaks a chat history is bad; one that makes your agent delete a production database is catastrophic. Guardrails must constrain not just what the model *says* but what the agent *does*: token and cost budgets, tool-level permissions, action journaling, sandboxed execution, and human escalation for dangerous operations. Layered defense — multiple independent guardrails that catch different failure modes — beats any single safety measure. **Interview key**: Show you understand that agent safety is about constraining actions, not just outputs. Name the layers and how they interact.
 
 ## Intuition — The Bank Vault Analogy
 

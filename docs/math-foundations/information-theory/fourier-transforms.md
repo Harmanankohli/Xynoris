@@ -93,6 +93,9 @@ The DFT is $O(N^2)$ — compute $N$ outputs, each summing $N$ terms. The FFT exp
 
 $$X[k] = \sum_{m=0}^{N/2-1} x[2m] e^{-j\frac{2\pi}{N} 2mk} + \sum_{m=0}^{N/2-1} x[2m+1] e^{-j\frac{2\pi}{N} (2m+1)k}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$= \text{DFT}_{\text{even}}[k] + e^{-j\frac{2\pi}{N}k} \cdot \text{DFT}_{\text{odd}}[k]$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -115,6 +118,9 @@ This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorit
 The Fourier transform turns convolution into multiplication:
 
 $$\mathcal{F}\{x * h\} = \mathcal{F}\{x\} \cdot \mathcal{F}\{h\}$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$x * h = \mathcal{F}^{-1}\{\mathcal{F}\{x\} \cdot \mathcal{F}\{h\}\}$$
 

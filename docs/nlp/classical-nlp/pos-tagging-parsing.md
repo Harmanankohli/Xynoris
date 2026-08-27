@@ -87,6 +87,9 @@ $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C
 
 ### Viterbi Decoding for POS Tagging
 
+
+This equation gives the formal version of the idea in Viterbi Decoding for POS Tagging.
+
 $$ v_t(j) = \max_{i} v_{t-1}(i) \cdot P(t_j | t_i) \cdot P(w_t | t_j) $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -101,6 +104,9 @@ $$ v_t(j) = \max_{i} v_{t-1}(i) \cdot P(t_j | t_i) \cdot P(w_t | t_j) $$
 The Viterbi algorithm finds the most probable tag sequence in $O(n K^2)$ time for $n$ words and $K$ tags.
 
 ### CRF Loss for POS Tagging
+
+
+This equation gives the formal version of the idea in CRF Loss for POS Tagging.
 
 $$ \mathcal{L} = -\log P(T | W) = -\left( \sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i) - \log Z(W) \right) $$
 

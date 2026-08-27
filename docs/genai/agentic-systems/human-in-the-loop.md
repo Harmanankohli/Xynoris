@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agents make mistakes that are expensive or irreversible — deleting files, authorizing payments, sending emails to the wrong person. Human-in-the-loop (HITL) patterns insert a person into the agent's decision loop at the right moments: approve before acting, escalate when uncertain, interrupt when things go wrong. The art is deciding *when* to pause for human input and *how* to present the context so the human can make a good decision quickly. Most production agents use tiered autonomy — low-risk actions execute automatically, medium-risk actions notify, high-risk actions pause for approval.
 
-**Interview key**: Know the risk-tiering framework, async state persistence, and how to design human review interfaces.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    An agent that can take real actions — send emails, book meetings, delete files — needs a human safety net. Human-in-the-loop is like a good assistant who texts you "I'm about to email the whole company — is that right?" before doing something irreversible. Low-risk actions happen automatically; medium-risk ones send a notification; high-risk ones pause completely and wait for your approval.
-
----
+Agents make mistakes that are expensive or irreversible — deleting files, authorizing payments, sending emails to the wrong person. Human-in-the-loop (HITL) patterns insert a person into the agent's decision loop at the right moments: approve before acting, escalate when uncertain, interrupt when things go wrong. The art is deciding *when* to pause for human input and *how* to present the context so the human can make a good decision quickly. Most production agents use tiered autonomy — low-risk actions execute automatically, medium-risk actions notify, high-risk actions pause for approval. **Interview key**: Know the risk-tiering framework, async state persistence, and how to design human review interfaces. ???+ eli5 "🧸 Explain Like I'm 5"
+    An agent that can take real actions — send emails, book meetings, delete files — needs a human safety net.
 
 ## Intuition — The Autopilot Analogy
 

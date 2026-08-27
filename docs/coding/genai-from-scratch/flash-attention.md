@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement Flash Attention — a memory-efficient rewrite of standard attention that produces identical outputs 2–4× faster. Standard attention writes a giant matrix (one row per token, one column per token) to slow GPU memory (HBM) and then reads it back multiple times. Flash Attention avoids writing that giant matrix at all: it processes the computation in small tiles that fit in the GPU's fast on-chip memory (SRAM), combining partial results on the fly. Same math, different memory access pattern, dramatic speedup.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Normal attention writes down every single similarity score between every pair of words on a big whiteboard (HBM). Then it goes back to read them all and compute the final weighted sum. Flash Attention uses a much smaller sticky note (SRAM) that it can reach instantly. It processes the words in small groups, computing partial results that it carefully combines at the end. It never writes the giant whiteboard. The final answer is exactly the same — it just uses less time because the small sticky note is so much faster to read and write.
+We implement Flash Attention — a memory-efficient rewrite of standard attention that produces identical outputs 2–4× faster. Standard attention writes a giant matrix (one row per token, one column per token) to slow GPU memory (HBM) and then reads it back multiple times. Flash Attention avoids writing that giant matrix at all: it processes the computation in small tiles that fit in the GPU's fast on-chip memory (SRAM), combining partial results on the fly. Same math, different memory access pattern, dramatic speedup. ???+ eli5 "🧸 Explain Like I'm 5"
+    Normal attention writes down every single similarity score between every pair of words on a big whiteboard (HBM). Then it goes back to read them all and compute the final weighted sum.
 
 ## IO-Aware Attention
 
@@ -47,6 +46,9 @@ $$m(x) = \max(x) \quad \ell(x) = \sum e^{x_i - m(x)} \quad \text{softmax}(x)_i =
 When processing tile 2, we know the max of tile 1 ($m_1$) and its sum of exponentials ($\ell_1$). After computing tile 2's max ($m_2$), the *combined* max is $m = \max(m_1, m_2)$. We then rescale tile 1's output:
 
 $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$$
 

@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Systematic model debugging through data analysis: categorize errors into a taxonomy, discover underperforming slices, identify root causes, and apply targeted interventions. The error taxonomy framework has three levels: category (e.g., "misses sarcasm"), subcategory with examples, and root cause hypothesis. Automated slice discovery (Domino, embedding clustering) finds systematic patterns. The key insight: targeted intervention on specific error categories beats blanket data collection.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Debugging a model's errors is like a doctor diagnosing a symptom. "The model is wrong a lot" is like "the patient feels bad" — too vague to fix. You sort the errors into categories: "it confuses cats and foxes," "it fails on blurry photos," "it's bad at nighttime." Each category points to a specific cause — missing training examples, wrong label, poor lighting in training data. Fixing the root cause of one category is faster than randomly collecting more data and hoping it helps.
-
----
+Systematic model debugging through data analysis: categorize errors into a taxonomy, discover underperforming slices, identify root causes, and apply targeted interventions. The error taxonomy framework has three levels: category (e.g., "misses sarcasm"), subcategory with examples, and root cause hypothesis. Automated slice discovery (Domino, embedding clustering) finds systematic patterns. The key insight: targeted intervention on specific error categories beats blanket data collection. ???+ eli5 "🧸 Explain Like I'm 5"
+    Debugging a model's errors is like a doctor diagnosing a symptom. "The model is wrong a lot" is like "the patient feels bad" — too vague to fix.
 
 ## Intuition
 

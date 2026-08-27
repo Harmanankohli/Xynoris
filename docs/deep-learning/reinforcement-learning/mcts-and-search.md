@@ -17,7 +17,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-**Monte Carlo Tree Search (MCTS)** is a planning algorithm that figures out the best move by simulating many possible futures. You can't check every possible sequence of moves in a game like Go — there are too many. Instead, MCTS builds a decision tree step by step: it repeatedly picks a promising branch, simulates the game from there, and uses the outcome to update its confidence in that branch. It balances two competing priorities: exploring branches it hasn't tried yet (maybe a move that looks mediocre has a great payoff) vs. focusing on branches that have already looked good. **AlphaGo / AlphaZero** famously used MCTS guided by a neural network to beat human world champions at Go — the neural network provides intuition about which branches are likely good, while MCTS provides systematic lookahead. In 2026, the same idea is used in reasoning models that explore multiple reasoning paths before committing to an answer.
+
+**Monte Carlo Tree Search (MCTS)** is a planning algorithm that figures out the best move by simulating many possible futures. You can't check every possible sequence of moves in a game like Go — there are too many. Instead, MCTS builds a decision tree step by step: it repeatedly picks a promising branch, simulates the game from there, and uses the outcome to update its confidence in that branch. It balances two competing priorities: exploring branches it hasn't tried yet (maybe a move that looks mediocre has a great payoff) vs. focusing on branches that have already looked good. **AlphaGo / AlphaZero** famously used MCTS guided by a neural network to beat human world champions at Go — the neural network provides intuition about which branches are likely good, while MCTS provides systematic lookahead.
 
 ## Intuition
 
@@ -86,6 +87,9 @@ In modern systems (AlphaZero), the simulation phase is replaced by a **value net
 Propagate the simulation result back up the tree, updating visit counts and average rewards for every node on the path:
 
 $$N(s, a) \leftarrow N(s, a) + 1$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$Q(s, a) \leftarrow \frac{Q(s, a) \cdot (N(s, a) - 1) + \text{result}}{N(s, a)}$$
 

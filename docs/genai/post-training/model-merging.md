@@ -102,6 +102,9 @@ where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 
 $$\theta_{\text{debiased}} = \theta_0 - \alpha \cdot \tau_{\text{bias}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Task Arithmetic, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
 

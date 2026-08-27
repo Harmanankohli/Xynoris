@@ -13,7 +13,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Proteins fold into 3D structures determined by their amino acid sequence, and structure determines function. The protein folding problem — predict 3D structure from sequence — was a 50-year grand challenge solved by DeepMind's AlphaFold. AlphaFold2 uses an Evoformer architecture that processes evolutionary information (MSAs) and pairwise distances simultaneously, achieving near-experimental accuracy. AlphaFold3 extends this to protein complexes with a diffusion module. Protein language models (ESM, ESMFold) offer a faster alternative without explicit MSAs. Beyond prediction, de novo design (RFdiffusion, ProteinMPNN) generates novel proteins with desired functions. This has transformed drug discovery — structure-based drug design now starts with accurate predicted structures instead of waiting months for X-ray crystallography.
+
+Proteins fold into 3D structures determined by their amino acid sequence, and structure determines function. The protein folding problem — predict 3D structure from sequence — was a 50-year grand challenge solved by DeepMind's AlphaFold. AlphaFold2 uses an Evoformer architecture that processes evolutionary information (MSAs) and pairwise distances simultaneously, achieving near-experimental accuracy. AlphaFold3 extends this to protein complexes with a diffusion module. Protein language models (ESM, ESMFold) offer a faster alternative without explicit MSAs. Beyond prediction, de novo design (RFdiffusion, ProteinMPNN) generates novel proteins with desired functions.
 
 ## Intuition
 
@@ -202,6 +203,9 @@ $$\text{IPA}(Q, K, V, T) = \text{Attention}(Q, K, V) + \text{Attention}(T^{-1}_i
 The second term is the "point attention" — it computes attention in a local frame that is invariant to global rotations.
 
 ### Diffusion Loss (AlphaFold3)
+
+
+This equation gives the formal version of the idea in Diffusion Loss AlphaFold3.
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 

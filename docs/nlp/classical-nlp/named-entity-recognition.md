@@ -13,7 +13,8 @@ The task of identifying and classifying named entities in text — people, organ
 
 ## TL;DR
 
-**NER (Named Entity Recognition)** identifies and classifies specific named things in text — people, companies, locations, dates, etc. Given "Apple CEO Tim Cook announced it in Cupertino," NER labels "Apple" as an organization, "Tim Cook" as a person, and "Cupertino" as a location. The main challenge: the same word can mean different things ("Apple" the company vs. "apple" the fruit), and entity names can span multiple words ("New York City" is one location, not three separate words). Classical approaches used rule-based systems and statistical models. Modern approaches fine-tune BERT or similar transformers on labeled examples, achieving near-human accuracy. Evaluation measures whether the model correctly identifies both the exact text span and the type of each entity.
+
+**NER (Named Entity Recognition)** identifies and classifies specific named things in text — people, companies, locations, dates, etc. Given "Apple CEO Tim Cook announced it in Cupertino," NER labels "Apple" as an organization, "Tim Cook" as a person, and "Cupertino" as a location. The main challenge: the same word can mean different things ("Apple" the company vs. "apple" the fruit), and entity names can span multiple words ("New York City" is one location, not three separate words). Classical approaches used rule-based systems and statistical models. Modern approaches fine-tune BERT or similar transformers on labeled examples, achieving near-human accuracy.
 
 ## Intuition
 

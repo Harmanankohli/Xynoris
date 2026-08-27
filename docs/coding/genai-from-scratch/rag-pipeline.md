@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement a full Retrieval-Augmented Generation (RAG) pipeline from scratch: document chunking, embedding generation, vector indexing, similarity search, and context-augmented generation. The entire pipeline fits in ~200 lines of Python with NumPy. No external vector databases or LLM APIs — we build everything from components.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have a huge library with millions of books. Instead of trying to memorize every book, you get really good at finding the right few pages when someone asks a question. First, you tear each book into small sections (chunking). Then you write a summary of each section on a card (embedding). You organize the cards so you can quickly find the ones most like the question (indexing). When someone asks something, you grab the most relevant cards, read those sections, and then answer using what you just read (generation). That's RAG — you're not answering from memory, you're looking it up every time.
+We implement a full Retrieval-Augmented Generation (RAG) pipeline from scratch: document chunking, embedding generation, vector indexing, similarity search, and context-augmented generation. The entire pipeline fits in ~200 lines of Python with NumPy. No external vector databases or LLM APIs — we build everything from components. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you have a huge library with millions of books. Instead of trying to memorize every book, you get really good at finding the right few pages when someone asks a question. First, you tear each book into small sections (chunking).
 
 ## Architecture
 

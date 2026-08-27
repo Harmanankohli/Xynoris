@@ -300,7 +300,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Initialize: $F_0(\mathbf{x}) = \bar{y} = 3.8$ for all samples.
     
     Residuals after $F_0$:
-    ```
+    ```text
     Sample 1: r = y − F_0 = 3.2 − 3.8 = −0.6
     Sample 2: r = 2.8 − 3.8 = −1.0
     Sample 3: r = 4.1 − 3.8 = +0.3
@@ -318,7 +318,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     3. Location score $> 7$ → final leaves
     
     Leaf outputs (residual predictions):
-    ```
+    ```text
     Leaf 1: +0.42  (25 samples)
     Leaf 2: −0.18  (20 samples)
     Leaf 3: −0.55  (18 samples)
@@ -330,6 +330,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
@@ -359,7 +362,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     - Final test $R^2$: **0.892**
     
     Feature importances (gain-based):
-    ```
+    ```text
     Square footage:  42.3%
     Bedrooms:        23.1%
     Location score:  19.7%
@@ -380,7 +383,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Initialize: $F_0(\mathbf{x}) = \bar{y} = 3.8$ for all samples.
     
     Residuals after $F_0$:
-    ```
+    ```text
     Sample 1: r = y − F_0 = 3.2 − 3.8 = −0.6
     Sample 2: r = 2.8 − 3.8 = −1.0
     Sample 3: r = 4.1 − 3.8 = +0.3
@@ -398,7 +401,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     3. Location score $> 7$ → final leaves
     
     Leaf outputs (residual predictions):
-    ```
+    ```text
     Leaf 1: +0.42  (25 samples)
     Leaf 2: −0.18  (20 samples)
     Leaf 3: −0.55  (18 samples)
@@ -410,6 +413,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
@@ -439,7 +445,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     - Final test $R^2$: **0.892**
     
     Feature importances (gain-based):
-    ```
+    ```text
     Square footage:  42.3%
     Bedrooms:        23.1%
     Location score:  19.7%

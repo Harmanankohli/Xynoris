@@ -55,7 +55,13 @@ Pix2Pix uses a U-Net generator with skip connections and a PatchGAN discriminato
 
 $$ \mathcal{L}_{\text{Pix2Pix}} = \mathcal{L}_{\text{cGAN}}(G, D) + \lambda \; \mathcal{L}_{L1}(G) $$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$ \mathcal{L}_{\text{cGAN}}(G, D) = \mathbb{E}_{x, y}[\log D(x, y)] + \mathbb{E}_{x, z}[\log(1 - D(x, G(x, z)))] $$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$ \mathcal{L}_{L1}(G) = \mathbb{E}_{x, y, z}\left[ \| y - G(x, z) \|_1 \right] $$
 

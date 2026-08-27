@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
+
 Evolutionary algorithms optimize agent architectures, prompts, and code through mutation, crossover, and selection — treating agent design as a search problem. AlphaEvolve uses evolutionary search to discover novel agent strategies. Darwin Gödel applies evolutionary pressure to improve LLM-generated code via test-based fitness. The core trade-off is exploration vs. exploitation: aggressive mutation discovers novel solutions but risks regressing performance; conservative selection converges faster but may miss better designs. Evolutionary approaches shine when the objective is hard to differentiate (prompt quality, architecture design) but cost exponentially more compute than gradient-based methods.
-
-**Interview key**: Design an evolutionary system that optimizes a prompt across a diverse task distribution — you'll need to define fitness, mutation operators, and diversity preservation.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Evolution is nature's optimization algorithm. Animals that are better at surviving have more babies, and their babies inherit their good traits. Over millions of years, this creates amazing designs like eyes and wings. Evolutionary agents do the same thing with computer programs: they test lots of variations, keep the ones that work best, mutate them a little, and repeat. After many generations, the programs get really good at their job — without anyone telling them exactly how to do it.
-
----
 
 ## Intuition — The Breeding Program Analogy
 

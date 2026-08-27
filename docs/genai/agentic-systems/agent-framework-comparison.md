@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Six major frameworks dominate the agent-building landscape in 2026, and choosing the wrong one costs weeks of refactoring. **AutoGen** (Microsoft) excels at multi-agent conversations with structured delegation. **CrewAI** simplifies role-based agents with minimal code. **LangGraph** (LangChain) provides stateful graphs with cycles — the most flexible, but steepest learning curve. **OpenAI SDK** offers the simplest path for single-agent tool use with native function calling. **Claude SDK** (Anthropic) brings computer-use and tool-use with the strongest safety defaults. **Agno** (formerly Phidata) takes a data-first approach with built-in knowledge bases. The choice depends on your primary need: multi-agent coordination (AutoGen), rapid prototyping (CrewAI), complex stateful graphs (LangGraph), simplicity (OpenAI SDK), safety (Claude SDK), or knowledge integration (Agno).
 
-**Interview key**: Compare frameworks across dimensions — multi-agent support, state management, safety, learning curve — and recommend one for a given scenario.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    There are six different toolboxes for building robot helpers. One toolbox has the best screwdrivers for multi-robot teams (AutoGen). Another has really simple instructions so you can build fast (CrewAI). One has a fancy blueprint system for complex robots that need to remember things (LangGraph). Two toolboxes come from the robot factory itself (OpenAI SDK, Claude SDK). And one toolbox comes with a library of ready-to-use robot knowledge (Agno). You pick the toolbox based on what kind of robot you're building.
-
----
+Six major frameworks dominate the agent-building landscape in 2026, and choosing the wrong one costs weeks of refactoring. **AutoGen** (Microsoft) excels at multi-agent conversations with structured delegation. **CrewAI** simplifies role-based agents with minimal code. **LangGraph** (LangChain) provides stateful graphs with cycles — the most flexible, but steepest learning curve. **OpenAI SDK** offers the simplest path for single-agent tool use with native function calling. **Claude SDK** (Anthropic) brings computer-use and tool-use with the strongest safety defaults.
 
 ## Intuition — The Framework Spectrum
 

@@ -199,6 +199,9 @@ Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB 
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 The GPTQ objective minimizes the layer-wise output error after quantization.
 

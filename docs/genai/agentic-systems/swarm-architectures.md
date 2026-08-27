@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Swarm architectures coordinate many simple agents without a central controller — intelligence emerges from local interactions and simple rules. Inspired by biological swarms (ants, bees, birds), these systems use **Particle Swarm Optimization (PSO)** for continuous optimization, **Ant Colony Optimization (ACO)** for pathfinding and routing, and **parallel swarms** for LLM-based agents that explore solution spaces collectively. The key insight: you don't need a smart leader — you need many simple agents following the right local rules. Emergent behavior — where the swarm does things no individual agent planned — is both the power and the risk. Swarms excel at exploration, diversity, and robustness but struggle with tasks requiring coordinated sequential reasoning.
 
-**Interview key**: Design a swarm of code-generation agents that explore different implementations of a feature — how do they share findings, avoid redundant work, and converge on the best solution?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think about ants finding food. No ant is in charge. Each ant just wanders around, leaves a scent trail when it finds food, and other ants follow the strongest trails. Over time, the whole colony finds the shortest path to the food. Swarm architectures work the same way — lots of simple agents, each following simple rules, figure out complex things together without anyone giving orders. It's like a flash mob: no conductor, but everyone ends up in the right place.
-
----
+Swarm architectures coordinate many simple agents without a central controller — intelligence emerges from local interactions and simple rules. Inspired by biological swarms (ants, bees, birds), these systems use **Particle Swarm Optimization (PSO)** for continuous optimization, **Ant Colony Optimization (ACO)** for pathfinding and routing, and **parallel swarms** for LLM-based agents that explore solution spaces collectively. The key insight: you don't need a smart leader — you need many simple agents following the right local rules. Emergent behavior — where the swarm does things no individual agent planned — is both the power and the risk. Swarms excel at exploration, diversity, and robustness but struggle with tasks requiring coordinated sequential reasoning. **Interview key**: Design a swarm of code-generation agents that explore different implementations of a feature — how do they share findings, avoid redundant work, and converge on the best solution?
 
 ## Intuition — The Ant Colony Analogy
 

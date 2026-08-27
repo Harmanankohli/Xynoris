@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multi-agent systems need shared state to coordinate. **Blackboard systems** provide a shared memory space where agents post and read information — a central repository with no direct agent-to-agent communication. **Consensus protocols** ensure agents agree on shared state despite failures, latency, and disagreements. **Byzantine Fault Tolerance (BFT)** extends consensus to handle arbitrary (malicious or buggy) agent behavior — critical when agents from different organizations interact. The key trade-off is consistency vs. availability: strong consensus (Paxos, Raft, BFT) guarantees agreement but adds latency; weaker coordination (vector clocks, CRDTs) allows faster operation but may expose temporary inconsistencies. For LLM agent systems, shared memory also includes the semantic layer — agents don't just agree on values; they must agree on interpretations of fuzzy, natural-language state.
 
-**Interview key**: Design a shared memory system for agents that collaboratively edit a document — how do they avoid conflicts, resolve disagreements, and recover from agent crashes?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a group of kids drawing one big picture together. If they all draw at the same time on the same paper, they'll bump elbows and mess up each other's drawings. So they use a whiteboard — each kid writes their part, and when there's a conflict (two kids want the same space), they vote or a teacher decides. Shared memory and consensus is the whiteboard and the voting rules for a group of AI agents working together.
-
----
+Multi-agent systems need shared state to coordinate. **Blackboard systems** provide a shared memory space where agents post and read information — a central repository with no direct agent-to-agent communication. **Consensus protocols** ensure agents agree on shared state despite failures, latency, and disagreements. **Byzantine Fault Tolerance (BFT)** extends consensus to handle arbitrary (malicious or buggy) agent behavior — critical when agents from different organizations interact. The key trade-off is consistency vs. availability: strong consensus (Paxos, Raft, BFT) guarantees agreement but adds latency; weaker coordination (vector clocks, CRDTs) allows faster operation but may expose temporary inconsistencies.
 
 ## Intuition — The Whiteboard Analogy
 

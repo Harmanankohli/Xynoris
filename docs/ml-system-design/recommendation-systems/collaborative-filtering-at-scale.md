@@ -129,6 +129,9 @@ FMs generalize matrix factorization to arbitrary feature vectors:
 
 $$\hat{y}(x) = w_0 + \sum_{i} w_i x_i + \sum_{i=1}^{n} \sum_{j=i+1}^{n} \langle v_i, v_j \rangle x_i x_j$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Factorization Machines FM, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 **Why FMs matter**: They can incorporate side information (user demographics, item metadata, context) that pure MF cannot. The pairwise interaction term $\langle v_i, v_j \rangle$ is equivalent to MF when the features are just user/item IDs, but extends naturally to rich feature vectors.
 

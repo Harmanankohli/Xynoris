@@ -12,10 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Context rot describes the degradation of context quality across multi-turn interactions. Long-context models suffer from position bias (lost-in-the-middle), accumulated irrelevant history, contradictory instructions, and poisoned state. Needle-in-a-haystack benchmarks dramatically overstate real capability because they test retrieval from passive text, not active maintenance across agentic turns. Detection requires per-turn evaluation of context health. Mitigation requires compaction, eviction, and selective refresh — not just a bigger window.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Context rot is like a meeting that's been going on too long: the original goal gets buried under detours, someone's instructions contradict someone else's from earlier, and the group has lost track of what they decided an hour ago. In AI agents, this happens when conversation history gets too long — old, irrelevant, or contradictory messages pile up and the model starts making worse decisions. The fix isn't a bigger context window; it's regularly cleaning up what's in it.
+Context rot describes the degradation of context quality across multi-turn interactions. Long-context models suffer from position bias (lost-in-the-middle), accumulated irrelevant history, contradictory instructions, and poisoned state. Needle-in-a-haystack benchmarks dramatically overstate real capability because they test retrieval from passive text, not active maintenance across agentic turns. Detection requires per-turn evaluation of context health. Mitigation requires compaction, eviction, and selective refresh — not just a bigger window. ???+ eli5 "🧸 Explain Like I'm 5"
+    Context rot is like a meeting that's been going on too long: the original goal gets buried under detours, someone's instructions contradict someone else's from earlier, and the group has lost track of what they decided an hour ago.
 
 ## Intuition
 

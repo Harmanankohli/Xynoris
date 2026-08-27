@@ -61,6 +61,9 @@ Combine sparse and dense results. Two common fusion methods:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Hybrid Retrieval, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
 where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d)$ is the rank of document $d$ in method $r$, and $k = 60$ (standard constant).
 
@@ -70,6 +73,9 @@ where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d
 **Weighted linear combination**:
 
 $$\text{score}(d) = \alpha \cdot \text{dense score}(d) + (1 - \alpha) \cdot \text{BM25 score}(d)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Hybrid Retrieval, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 where $\alpha \in [0, 1]$ controls the weight (typically 0.5-0.7 for dense).
@@ -85,6 +91,9 @@ Instead of separate retrieval + fusion, train a model that produces both sparse 
 **BM25** (full formula): Scores a document by summing over query terms — each term contributes its inverse document frequency (IDF) weight times a frequency-saturating term-frequency score normalized for document length:
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \log \frac{N - n(t) + 0.5}{n(t) + 0.5} \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 **Reciprocal Rank Fusion**: Combines rankings from multiple retrieval systems by summing inverse ranks — documents appearing in the top of several lists score highest:

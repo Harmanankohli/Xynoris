@@ -251,6 +251,9 @@ Some capabilities appear only at sufficient scale — they're absent in smaller 
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 The cosine schedule starts with a high learning rate, decays smoothly, and provides a natural annealing effect during training.
 

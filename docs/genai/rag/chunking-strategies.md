@@ -86,15 +86,20 @@ where $L$ is the document length in tokens.
 
 $$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Chunk size tradeoffs with real numbers. 1000-token doc. **(1) Fixed 200-token chunks**: 5 chunks, 50-token overlap. Chunk 1: tokens 1-200, Chunk 2: 151-350 (overlaps 151-200). Retriever pulls Chunk 2, but answer spans tokens 195-210 → 15 tokens in Chunk 1, 15 in Chunk 2 → split answer! Overlap saves it. **(2) Single-sentence chunks**: 40 sentences, avg 25 tokens each. Retriever gets sentence 14: "The rate was 3.2%." Missing context from sentence 13: "In Q4 2023, unemployment..." → incomplete. **(3) Semantic chunking**: Compute embeddings e(s₁), e(s₂), ..., e(s₄₀). Boundary score: 1 - cos(e(s₁₃), e(s₁₄)) = 0.15 (topic shift from unemployment to inflation). Threshold τ=0.4 → no cut. But 1 - cos(e(s₂₀), e(s₂₁)) = 0.68 (macro → micro economics) → CUT here. Result: variable chunks (3-8 sentences each) that respect topic boundaries. Retrieval: pulls entire topic-coherent chunk, answer never split.
-
+    Chunk size tradeoffs with real numbers. 1000-token doc. **(1) Fixed 200-token chunks**: 5 chunks, 50-token overlap. Chunk 1: tokens 1-200, Chunk 2: 151-350 (overlaps 151-200). Retriever pulls Chunk 2, but answer spans tokens 195-210 → 15 tokens in Chunk 1, 15 in Chunk 2 → split answer! Overlap saves it. **(2) Single-sentence chunks**: 40 sentences, avg 25 tokens each. Retriever gets sentence 14: "The rate was 3.2%." Missing context from sentence 13: "In Q4 2023, unemployment..." → incomplete. **(3) Semantic chunking**: Compute embeddings e(s₁), e(s₂), ..., e(s₄₀). Boundary score: 1 - cos(e(s₁₃), e(s₁₄)) = 0.15 (topic shift from unemployment to inflation).
 **Context preservation metric** (for evaluating chunk quality):
 
 $$\text{CP} = \frac{|\{\text{chunks where the answer is fully contained}\}|}{|\{\text{chunks containing part of the answer}\}|}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 The context preservation metric measures how well chunks capture complete answers.

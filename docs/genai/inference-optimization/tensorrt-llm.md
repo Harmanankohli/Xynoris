@@ -93,12 +93,18 @@ $$\text{Speedup}_{\text{FP8}} = \frac{\text{bytes}_{\text{FP16}}}{\text{bytes}_{
 
 $$T_{\text{build}} = \sum_{l=1}^{L} \left( T_{\text{profile}}(l) + \max_{k \in \text{kernels}(l)} T_{\text{bench}}(k) \right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
    Each layer is profiled, and its slowest kernel benchmark determines the total build time. For Llama-70B (80 layers), build times range from 20-60 minutes depending on optimization level.
 
 3. **Transformer Engine FP8 scaling**:
 
 $$x_{\text{FP8}} = \text{clamp}\left(\frac{x}{\text{SF}}, \text{FP8 MAX}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
    The scale factor SF is computed as $\text{SF} = \frac{\max(|x|)}{\text{FP8 MAX}}$, dynamically per tensor. Blackwell's Transformer Engine computes SF in hardware without host round-trips.

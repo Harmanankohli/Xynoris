@@ -276,16 +276,28 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$w_1 := 3.0 - 0.1 \times 3.0 = 2.7$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$w_2 := 1.0 - 0.1 \times 10.0 = 0.0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     At next step from (2.7, 0.0): $\nabla J = [2.7, 0]$
 
     $$w_1 := 2.7 - 0.27 = 2.43$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$w_2 := 0.0 - 0.0 = 0.0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     After **50** iterations with $\alpha = 0.1$:
@@ -310,10 +322,16 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\mathbf{w}_1 = (3.0, 1.0) - 0.1 \cdot [3, 10] = (2.7, 0.0)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Iteration 2: $\mathbf{v}_2 = 0.9 \cdot [3, 10] + [2.7, 0] = [5.4, 9.0]$
 
     $$\mathbf{w}_2 = (2.7, 0.0) - 0.1 \cdot [5.4, 9.0] = (2.16, -0.90)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Momentum accumulates velocity in $w_1$ direction while damping $w_2$ oscillations.
@@ -330,6 +348,9 @@ The noise in this estimate acts as implicit regularization but also means the le
     After bias correction at iteration 1:
 
     $$\hat{m}_1 = \frac{[3, 10]}{1 - 0.9} = [3, 10], \quad \hat{v}_1 = \frac{[9, 100]}{1 - 0.999} = [9000, 100000]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Update: $\mathbf{w}_1 = (3, 1) - 0.01 \cdot \frac{[3, 10]}{\sqrt{[9000, 100000]} + 10^{-8}} \approx (2.997, 0.997)$
@@ -367,16 +388,28 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$w_1 := 3.0 - 0.1 \times 3.0 = 2.7$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$w_2 := 1.0 - 0.1 \times 10.0 = 0.0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     At next step from (2.7, 0.0): $\nabla J = [2.7, 0]$
 
     $$w_1 := 2.7 - 0.27 = 2.43$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$w_2 := 0.0 - 0.0 = 0.0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     After **50** iterations with $\alpha = 0.1$:
@@ -401,10 +434,16 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\mathbf{w}_1 = (3.0, 1.0) - 0.1 \cdot [3, 10] = (2.7, 0.0)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Iteration 2: $\mathbf{v}_2 = 0.9 \cdot [3, 10] + [2.7, 0] = [5.4, 9.0]$
 
     $$\mathbf{w}_2 = (2.7, 0.0) - 0.1 \cdot [5.4, 9.0] = (2.16, -0.90)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Momentum accumulates velocity in $w_1$ direction while damping $w_2$ oscillations.
@@ -421,6 +460,9 @@ The noise in this estimate acts as implicit regularization but also means the le
     After bias correction at iteration 1:
 
     $$\hat{m}_1 = \frac{[3, 10]}{1 - 0.9} = [3, 10], \quad \hat{v}_1 = \frac{[9, 100]}{1 - 0.999} = [9000, 100000]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Update: $\mathbf{w}_1 = (3, 1) - 0.01 \cdot \frac{[3, 10]}{\sqrt{[9000, 100000]} + 10^{-8}} \approx (2.997, 0.997)$

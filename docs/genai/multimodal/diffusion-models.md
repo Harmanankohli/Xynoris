@@ -130,6 +130,9 @@ DDPM requires $T = 1000$ sequential steps. DDIM (Denoising Diffusion Implicit Mo
 
 $$\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \underbrace{\left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right)}_{\text{"predicted } \mathbf{x}_0\text{"}} + \sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}_t$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For DDIM: Faster Sampling, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
+
 
 Setting $\sigma_t = 0$ makes the process deterministic — the same noise always produces the same image. DDIM with 50 steps often matches DDPM with 1000 steps.
 

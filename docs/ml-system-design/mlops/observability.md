@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-"Is the service up?" is not enough for ML systems. Observability answers harder questions: Is the model still accurate? Has the input distribution shifted? Are predictions biased? It combines metrics, logs, traces, and ML-specific signals — data drift, prediction drift, feature importance shifts — into a unified view of production model health.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Traditional software observability checks "is the server responding?" ML observability goes deeper: "is the model still making good predictions?" A server can be perfectly up while the model silently degrades because users started behaving differently. You need dashboards that watch for signs of trouble — unusual prediction distributions, features that look different from training, accuracy drops on slices of users — before customers start complaining.
-
----
+"Is the service up?" is not enough for ML systems. Observability answers harder questions: Is the model still accurate? Has the input distribution shifted? Are predictions biased? It combines metrics, logs, traces, and ML-specific signals — data drift, prediction drift, feature importance shifts — into a unified view of production model health. ???+ eli5 "🧸 Explain Like I'm 5"
+    Traditional software observability checks "is the server responding?" ML observability goes deeper: "is the model still making good predictions?" A server can be perfectly up while the model silently degrades because users started behaving differently.
 
 ## Intuition
 

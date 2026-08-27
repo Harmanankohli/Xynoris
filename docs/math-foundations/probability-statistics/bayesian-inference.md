@@ -349,6 +349,9 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Metropolis-Hastings, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
        The ratio compares posterior (likelihood × prior) of the proposal and current point. The $q$ term corrects for any asymmetry in the proposal distribution.
        - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$. If the proposed point is more plausible, the chain always moves there. If less plausible, it sometimes still moves — this random exploration is what gives the chain its ability to explore the full posterior.
 
@@ -359,6 +362,9 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
     Gibbs sampling is a special case of MH that updates one parameter at a time. At each step, it picks parameter $j$ and draws a new value from its **conditional distribution** — the distribution of $\theta_j$ given the current values of every other parameter and the data:
 
     $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Gibbs Sampling, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     In plain English: fix everything else, update just $\theta_j$ from its exact conditional, then move to the next parameter. Since every sample comes from the exact conditional (not a proposal), every sample is accepted — no tuning needed.
 
@@ -404,6 +410,9 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
     The Variational Autoencoder (VAE) applies variational inference to latent variable models. The key twist: the variational distribution is conditioned on the input through an encoder network. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
 
     $$\text{ELBO}(\phi, \theta) = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x};\phi)}[\log p(\mathbf{x} \mid \mathbf{z}; \theta)] - \text{KL}(q(\mathbf{z}\mid\mathbf{x};\phi) \| p(\mathbf{z}))$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Connection to VAEs ELBO, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     - **First term**: Reconstruction accuracy (decoder quality)
     - **Second term**: Regularization (encoder stays close to prior)
@@ -841,6 +850,9 @@ if __name__ == "__main__":
 
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
 
@@ -891,6 +903,9 @@ if __name__ == "__main__":
     Precision-weighted update:
 
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.

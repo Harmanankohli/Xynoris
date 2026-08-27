@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-OpenTelemetry (OTel) is the industry standard for observability, and the GenAI semantic conventions extend it with GenAI-specific span attributes, metrics, and trace semantics. Instead of generic HTTP spans, a GenAI trace captures model parameters (temperature, top-p, max_tokens), token counts (prompt, completion, total), latency breakdowns (TTFT, generation time), and error modes (content filtering, rate limiting, hallucination detection). The architecture uses a three-span pattern: a **root GenAI span** for the full request, a **model call span** for the LLM interaction, and optional **tool execution spans** for each function call. Implement the OTel GenAI SDK or manual instrumentation, export to any OTel-compatible backend (Datadog, Grafana, Honeycomb), and you get dashboards for cost per user, latency percentiles, and error rates by model — without vendor lock-in.
 
-**Interview key**: GenAI observability is about understanding cost-quality-latency trade-offs per model per user. OTel gives you the instrumentation layer that makes this possible without vendor lock-in. Know the three-span trace pattern and what each span captures.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    OpenTelemetry for GenAI is like a flight recorder for your AI app. It logs every step: when the request arrived (takeoff), what model was used (airline), how long it took to generate each token (flight time), what tools were called (layovers), and when the response finished (landing). If something goes wrong, you can replay the whole flight to find the problem. And since it's a standard format, any airport control tower (observability tool) can read the logs.
-
----
+OpenTelemetry (OTel) is the industry standard for observability, and the GenAI semantic conventions extend it with GenAI-specific span attributes, metrics, and trace semantics. Instead of generic HTTP spans, a GenAI trace captures model parameters (temperature, top-p, max_tokens), token counts (prompt, completion, total), latency breakdowns (TTFT, generation time), and error modes (content filtering, rate limiting, hallucination detection). The architecture uses a three-span pattern: a **root GenAI span** for the full request, a **model call span** for the LLM interaction, and optional **tool execution spans** for each function call. Implement the OTel GenAI SDK or manual instrumentation, export to any OTel-compatible backend (Datadog, Grafana, Honeycomb), and you get dashboards for cost per user, latency percentiles, and error rates by model — without vendor lock-in. **Interview key**: GenAI observability is about understanding cost-quality-latency trade-offs per model per user. OTel gives you the instrumentation layer that makes this possible without vendor lock-in.
 
 ## Intuition — The Flight Recorder Analogy
 

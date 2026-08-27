@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Evaluating multi-agent systems is fundamentally harder than evaluating single agents because you must measure not just individual capability but also **coordination quality** — how well agents work together. Coordination benchmarks test task completion with interdependent subtasks, communication efficiency, and conflict resolution. Evaluation frameworks must track trajectory-level metrics (did the agents take an efficient path?), communication metrics (were messages informative and concise?), and emergent metrics (did unplanned coordination occur?). The hard problems are credit assignment (which agent caused a failure?), sparse rewards (the joint task succeeds or fails as a whole), and reproducibility (same prompt, different agent interactions produce different results). Standard agent benchmarks (GAIA, SWE-bench, WebArena) test single agents; multi-agent benchmarks add the coordination dimension.
 
-**Interview key**: Design an evaluation for a multi-agent system that writes, reviews, and deploys code — how do you measure the quality of the collaboration, not just the final output?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Grading a team project is harder than grading an individual test. You can't just look at the final grade — you need to know: did they share the work fairly? Did one kid do everything? Did they communicate well or argue the whole time? Multi-agent evaluation is the same: you measure not just whether the job got done, but how well the agents worked together, how efficiently they communicated, and whether the team was more than the sum of its parts.
-
----
+Evaluating multi-agent systems is fundamentally harder than evaluating single agents because you must measure not just individual capability but also **coordination quality** — how well agents work together. Coordination benchmarks test task completion with interdependent subtasks, communication efficiency, and conflict resolution. Evaluation frameworks must track trajectory-level metrics (did the agents take an efficient path?), communication metrics (were messages informative and concise?), and emergent metrics (did unplanned coordination occur?). The hard problems are credit assignment (which agent caused a failure?), sparse rewards (the joint task succeeds or fails as a whole), and reproducibility (same prompt, different agent interactions produce different results). Standard agent benchmarks (GAIA, SWE-bench, WebArena) test single agents; multi-agent benchmarks add the coordination dimension. **Interview key**: Design an evaluation for a multi-agent system that writes, reviews, and deploys code — how do you measure the quality of the collaboration, not just the final output?
 
 ## Intuition — The Team Project Analogy
 

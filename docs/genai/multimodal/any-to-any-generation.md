@@ -90,6 +90,9 @@ Images are encoded via a VQ-VAE into a grid of discrete tokens (e.g., 16×16 tok
 
 $$x_{\text{image}} = \text{VQVAE}_{\text{encode}}(\text{pixels}) \in \{0, \ldots, V-1\}^{H \times W}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_{<i}, \text{input})$$
 

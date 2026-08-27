@@ -15,7 +15,8 @@ Generative Adversarial Networks (GANs) pit two neural networks against each othe
 
 ## TL;DR
 
-**GANs** work like a forger vs. a detective. The **generator** (forger) starts with random noise and tries to create fake images that look real. The **discriminator** (detective) tries to tell real images from fakes. Both get better over time through competition. When it works, the generator produces incredibly realistic images. When it doesn't work — which is often — training collapses, gets stuck, or the generator learns to produce only a few types of outputs (called **mode collapse**). Diffusion models have mostly replaced GANs for generating images, but GANs are still used for fast image editing tasks like super-resolution.
+
+**GANs** work like a forger vs. a detective. The **generator** (forger) starts with random noise and tries to create fake images that look real. The **discriminator** (detective) tries to tell real images from fakes. Both get better over time through competition. When it works, the generator produces incredibly realistic images.
 
 ## Intuition
 

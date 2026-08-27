@@ -16,7 +16,8 @@ Self-supervised learning (SSL) trains models on data-derived supervisory signals
 
 ## TL;DR
 
-**Self-supervised learning (SSL)** is how modern foundation models get their general knowledge before any fine-tuning. The key idea: create training labels automatically from the data itself, without any human annotation. For example, take a sentence, hide some words, and train the model to predict the hidden words — the "labels" are the original hidden words, no human needed. Or take an image, crop it two different ways, and train the model to recognize that both crops came from the same image. These self-generated tasks force the model to understand the structure of data deeply. BERT, GPT, CLIP, and almost every large pretrained model today uses some form of this. The result: a model with rich, general representations that can then be quickly adapted to many specific tasks with very little labeled data.
+
+**Self-supervised learning (SSL)** is how modern foundation models get their general knowledge before any fine-tuning. The key idea: create training labels automatically from the data itself, without any human annotation. For example, take a sentence, hide some words, and train the model to predict the hidden words — the "labels" are the original hidden words, no human needed. Or take an image, crop it two different ways, and train the model to recognize that both crops came from the same image. These self-generated tasks force the model to understand the structure of data deeply. BERT, GPT, CLIP, and almost every large pretrained model today uses some form of this.
 
 ## Intuition
 

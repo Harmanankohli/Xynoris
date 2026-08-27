@@ -10,7 +10,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Tensors are just grids of numbers with different numbers of dimensions. A single number is 0D. A list of numbers is 1D (a vector). A table of numbers is 2D (a matrix). A stack of tables is 3D. Deep learning frameworks work with all of these, and three operations come up constantly: **einsum** (a compact way to write any "multiply and sum" operation between arrays), **broadcasting** (automatically stretching a smaller array to fit the shape of a bigger one before adding or multiplying), and **contraction** (collapsing a dimension by adding up numbers along it). Understanding these means you can read PyTorch code without being confused by shape errors.
+
+Tensors are just grids of numbers with different numbers of dimensions. A single number is 0D. A list of numbers is 1D (a vector). A table of numbers is 2D (a matrix). A stack of tables is 3D. Deep learning frameworks work with all of these, and three operations come up constantly: **einsum** (a compact way to write any "multiply and sum" operation between arrays), **broadcasting** (automatically stretching a smaller array to fit the shape of a bigger one before adding or multiplying), and **contraction** (collapsing a dimension by adding up numbers along it).
 
 ## Intuition
 

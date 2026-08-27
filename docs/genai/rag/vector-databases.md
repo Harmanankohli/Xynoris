@@ -125,6 +125,9 @@ $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 
 $$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 Product quantization compresses vectors by encoding sub-vector residuals into compact codes.
 

@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agents fail in ways LLMs alone don't — they take actions, not just produce text, and each action has real-world cost and risk. Five failure categories dominate production incidents: **planning failures** (bad decomposition, infinite loops, dead ends), **tool failures** (wrong tool chosen, correct tool with wrong parameters, tool timeout), **state failures** (memory corruption, context overflow, state desync across agents), **safety failures** (jailbreaks through tool use, privilege escalation, data exfiltration), and **evaluation failures** (the agent thinks it succeeded but didn't, or the evaluator is wrong). Debugging agents requires three levels of observability: action traces (what did the agent do?), decision traces (why did the agent choose that?), and state traces (what did the agent believe?). Most failures are caused by brittle prompts and insufficient state validation — not the LLM itself.
 
-**Interview key**: Diagnose agent failures from traces, design fault-tolerance mechanisms, and build observability into agent systems.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Robots make mistakes, but their mistakes are scarier than a text bot's mistakes. A text bot might give you a wrong answer. A robot might delete your files, order 1000 pizzas, or get stuck in an infinite loop telling itself to try harder. There are five ways robots break: (1) bad planning, (2) using the wrong tool, (3) forgetting things, (4) doing dangerous things, and (5) thinking they succeeded when they didn't. To fix them, you need to watch what the robot does (action trace), understand why it did it (decision trace), and check what it believes (state trace).
-
----
+Agents fail in ways LLMs alone don't — they take actions, not just produce text, and each action has real-world cost and risk. Five failure categories dominate production incidents: **planning failures** (bad decomposition, infinite loops, dead ends), **tool failures** (wrong tool chosen, correct tool with wrong parameters, tool timeout), **state failures** (memory corruption, context overflow, state desync across agents), **safety failures** (jailbreaks through tool use, privilege escalation, data exfiltration), and **evaluation failures** (the agent thinks it succeeded but didn't, or the evaluator is wrong). Debugging agents requires three levels of observability: action traces (what did the agent do?), decision traces (why did the agent choose that?), and state traces (what did the agent believe?). Most failures are caused by brittle prompts and insufficient state validation — not the LLM itself. **Interview key**: Diagnose agent failures from traces, design fault-tolerance mechanisms, and build observability into agent systems. ???+ eli5 "🧸 Explain Like I'm 5"
+    Robots make mistakes, but their mistakes are scarier than a text bot's mistakes.
 
 ## Intuition — The Intern Analogy
 

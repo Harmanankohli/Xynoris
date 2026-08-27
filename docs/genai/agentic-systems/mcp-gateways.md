@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-An MCP gateway is a reverse proxy that sits between MCP hosts and servers, centralizing authentication, rate limiting, logging, load balancing, and health checking. Without a gateway, every host manages these concerns independently — duplicated effort, inconsistent policies, and no unified observability. Gateways also host MCP registries (server directories) that enable dynamic discovery: hosts ask the registry for available servers instead of hardcoding connection strings. Production deployments should use a gateway for auth (single OAuth 2.1 provider), routing (multi-tenant server selection), and observability (every tool call logged once). The gateway is transparent to the protocol — hosts and servers still speak standard MCP over Streamable HTTP.
 
-**Interview key**: Gateways are the operational layer of MCP. They solve the problems you hit when you run more than a handful of servers — consistent auth, unified monitoring, and server discovery.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    An MCP gateway is like a security desk at a office building. Instead of every visitor calling each employee directly, they check in at the desk. The desk verifies their ID (authentication), checks the visitor log (audit), tells them which floor to go to (routing), and makes sure not too many people enter at once (rate limiting). The employees don't need their own security — the desk handles it for everyone.
-
----
+An MCP gateway is a reverse proxy that sits between MCP hosts and servers, centralizing authentication, rate limiting, logging, load balancing, and health checking. Without a gateway, every host manages these concerns independently — duplicated effort, inconsistent policies, and no unified observability. Gateways also host MCP registries (server directories) that enable dynamic discovery: hosts ask the registry for available servers instead of hardcoding connection strings. Production deployments should use a gateway for auth (single OAuth 2.1 provider), routing (multi-tenant server selection), and observability (every tool call logged once). The gateway is transparent to the protocol — hosts and servers still speak standard MCP over Streamable HTTP. **Interview key**: Gateways are the operational layer of MCP.
 
 ## Intuition — The Office Building Analogy
 

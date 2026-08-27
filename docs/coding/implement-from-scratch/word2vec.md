@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement the Skip-gram Word2Vec model with Negative Sampling (SGNS) from scratch. Word2Vec learns dense vector representations of words by predicting a word's context (CBOW) or using a word to predict its context (Skip-gram). Negative sampling turns the multi-class softmax into a binary classification task: discriminate true (word, context) pairs from random (word, noise) pairs. The result is a set of word embeddings where semantically similar words have similar vectors and analogies like "king - man + woman ≈ queen" emerge naturally.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    You're learning what words mean by looking at what other words they hang out with. The word "dog" appears near "bark," "bone," "walk." The word "cat" appears near "meow," "mouse," "nap." Word2Vec reads billions of sentences and gives each word a list of 100 numbers. The trick: words that appear in similar places get similar lists of numbers. So "king" and "queen" have similar numbers because both appear near "crown," "palace," "royal." And the difference between "king" and "queen" is roughly the same as "man" and "woman."
+We implement the Skip-gram Word2Vec model with Negative Sampling (SGNS) from scratch. Word2Vec learns dense vector representations of words by predicting a word's context (CBOW) or using a word to predict its context (Skip-gram). Negative sampling turns the multi-class softmax into a binary classification task: discriminate true (word, context) pairs from random (word, noise) pairs. The result is a set of word embeddings where semantically similar words have similar vectors and analogies like "king - man + woman ≈ queen" emerge naturally. ???+ eli5 "🧸 Explain Like I'm 5"
+    You're learning what words mean by looking at what other words they hang out with. The word "dog" appears near "bark," "bone," "walk." The word "cat" appears near "meow," "mouse," "nap." Word2Vec reads billions of sentences and gives each word a list of 100 numbers.
 
 ## What Skip-gram Does
 
@@ -40,6 +39,9 @@ The full Skip-gram objective (with softmax) is:
 
 $$\max_{\theta} \sum_{w \in \text{corpus}} \sum_{c \in \text{context}(w)} \log P(c \mid w)$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$P(c \mid w) = \frac{\exp(e_c \cdot e_w)}{\sum_{v \in V} \exp(e_v \cdot e_w)}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -52,6 +54,9 @@ This requires summing over the entire vocabulary for each training example — $
 Negative sampling replaces the softmax denominator with a binary classification objective:
 
 $$P(D=1 \mid w, c) = \sigma(e_c \cdot e_w)$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$P(D=0 \mid w, c_{\text{noise}}) = \sigma(-e_{c_{\text{noise}}} \cdot e_w)$$
 

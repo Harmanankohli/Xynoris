@@ -128,6 +128,9 @@ CDVAE handles this by encoding the unit cell representation with periodic bounda
 
 ### Formation Energy from GNN Surrogate
 
+
+This equation gives the formal version of the idea in Formation Energy from GNN Surrogate.
+
 $$\hat{E}_f(\mathcal{C}) = \text{GNN}_\theta(\mathcal{C})$$
 
 

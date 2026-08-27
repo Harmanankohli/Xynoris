@@ -96,6 +96,9 @@ subject to box constraints and a linear equality constraint on the dual variable
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Dual Formulation, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 Only support vectors have $\alpha_i > 0$, making predictions sparse.
 
@@ -370,6 +373,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
     - Margin shrinks to $2 / 1.80 = 1.11$
@@ -428,6 +434,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Data is no longer perfectly separable. Use soft margin with $C = 10$:
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$

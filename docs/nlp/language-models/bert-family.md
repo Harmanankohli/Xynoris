@@ -137,6 +137,9 @@ where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to
 
 $$A_{ij} = \mathbf{H}_i \mathbf{H}_j^T + \mathbf{H}_i \mathbf{P}_{i|j}^T + \mathbf{P}_{j|i} \mathbf{H}_j^T$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
    The content-to-content, content-to-position, and position-to-content terms let the model independently reason about word identity and word position, which matters for tasks like negation scope detection.
 
 ## Code Implementation

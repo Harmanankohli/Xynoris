@@ -171,7 +171,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
           "No coding rounds"
         ],
         "correct": 1,
-        "explanation": "A typical Microsoft onsite includes1 coding round,1 ML design round, and1 &#39;as appropriate&#39; behavioral round with the hiring manager."
+        "explanation": "A typical Microsoft onsite includes 1 coding round, 1 ML design round, and 1 &#39;as appropriate&#39; behavioral round with the hiring manager."
       },
       {
         "question": "What should you emphasize in Microsoft behavioral answers?",
@@ -336,7 +336,7 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
       "No coding rounds"
     ],
     "correct": 1,
-    "explanation": "A typical Microsoft onsite includes1 coding round,1 ML design round, and1 &#39;as appropriate&#39; behavioral round with the hiring manager."
+    "explanation": "A typical Microsoft onsite includes 1 coding round, 1 ML design round, and 1 &#39;as appropriate&#39; behavioral round with the hiring manager."
   },
   {
     "question": "What should you emphasize in Microsoft behavioral answers?",

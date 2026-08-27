@@ -155,8 +155,7 @@ $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\tex
 
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Soft-thresholding operator (Lasso's signature). Weight j=2: OLS estimate ŵ₂^OLS = 3.5 (unregularized). Lasso λ=1.5. Soft-threshold formula: w₂ = sign(3.5) × max(|3.5| - 1.5, 0) = (+1) × max(2.0, 0) = +2.0. Shrunk from 3.5 to 2.0 (penalty subtracted). Weight j=4: ŵ₄^OLS = 0.8. Soft-threshold: w₄ = sign(0.8) × max(0.8 - 1.5, 0) = (+1) × max(-0.7, 0) = (+1) × 0 = 0.0. Below threshold → zeroed out. Weight j=5: ŵ₅^OLS = -2.3. Soft-threshold: w₅ = sign(-2.3) × max(2.3 - 1.5, 0) = (-1) × max(0.8, 0) = -0.8. Shrunk from -2.3 to -0.8. Summary: strong weights (|ŵ^OLS| > λ) shrink but survive; weak weights (|ŵ^OLS| ≤ λ) zero out. This is coordinate descent update rule for Lasso. Compare Ridge (no zeros): w_j = ŵ_j^OLS / (1 + λ) (continuous shrinkage, no thresholding).
-
+    Soft-thresholding operator (Lasso's signature). Weight j=2: OLS estimate ŵ₂^OLS = 3.5 (unregularized). Lasso λ=1.5. Soft-threshold formula: w₂ = sign(3.5) × max(|3.5| - 1.5, 0) = (+1) × max(2.0, 0) = +2.0. Shrunk from 3.5 to 2.0 (penalty subtracted). Weight j=4: ŵ₄^OLS = 0.8. Soft-threshold: w₄ = sign(0.8) × max(0.8 - 1.5, 0) = (+1) × max(-0.7, 0) = (+1) × 0 = 0.0. Below threshold → zeroed out. Weight j=5: ŵ₅^OLS = -2.3. Soft-threshold: w₅ = sign(-2.3) × max(2.3 - 1.5, 0) = (-1) × max(0.8, 0) = -0.8.
 This is the soft-thresholding operator — weights below $\lambda$ in magnitude are shrunk to exactly zero.
 
 <div class="equation-explorer" data-fn="(x-1)*(x-1) + l*x*x" data-label="Regularized Loss = (w-1)² + λw² (target weight at w=1)" data-xmin="-1" data-xmax="2" data-ymin="0" data-ymax="5" data-params='[{"name":"l","min":0,"max":5,"default":1,"step":0.05,"label":"λ (regularization)"}]'></div>

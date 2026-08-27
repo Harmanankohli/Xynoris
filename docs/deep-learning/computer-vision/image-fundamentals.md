@@ -68,8 +68,14 @@ Given $R, G, B \in [0, 1]$, let $C_{\text{max}} = \max(R, G, B)$, $C_{\text{min}
 
 $$H = 60^\circ \times \begin{cases} 0 & \text{if } \Delta = 0 \\ \left(\frac{G - B}{\Delta} \bmod 6\right) & \text{if } C_{\text{max}} = R \\ \left(\frac{B - R}{\Delta} + 2\right) & \text{if } C_{\text{max}} = G \\ \left(\frac{R - G}{\Delta} + 4\right) & \text{if } C_{\text{max}} = B \end{cases}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$S = \begin{cases} 0 & \text{if } C_{\text{max}} = 0 \\ \frac{\Delta}{C_{\text{max}}} & \text{otherwise} \end{cases}$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
 $$V = C_{\text{max}}$$

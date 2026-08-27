@@ -49,8 +49,7 @@ This holds for squared error loss. The three components are:
 - **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Dartboard with bullseye at (0,0). 100 throws from Player A: all land at (−3, 0) ± 0.5 inches. Bias = −3 inches (systematic left shift). Variance = 0.5² = 0.25 (tight cluster). Mean squared error from bullseye: (−3)² + 0.25 = 9.25. Player B: throws average to (0, 0) but scatter wildly — hits range from (−8, −6) to (+7, +9). Bias = 0 (centered on average). Variance = 8² = 64 (huge spread). MSE = 0 + 64 = 64. Player A has low variance (consistent) but high bias (wrong target). Player B has no bias (correct on average) but high variance (unreliable each throw). Add noise: 1 mph wind gust shifts all throws ±1 inch randomly — neither player can fix this (irreducible σ² = 1). Tradeoff: coaching Player A to aim right (↓ bias) makes them think harder about stance, which increases scatter (↑ variance). Sweet spot: small bias + small variance, accepting you can't beat the wind.
-
+    Dartboard with bullseye at (0,0). 100 throws from Player A: all land at (−3, 0) ± 0.5 inches. Bias = −3 inches (systematic left shift). Variance = 0.5² = 0.25 (tight cluster). Mean squared error from bullseye: (−3)² + 0.25 = 9.25. Player B: throws average to (0, 0) but scatter wildly — hits range from (−8, −6) to (+7, +9). Bias = 0 (centered on average). Variance = 8² = 64 (huge spread). MSE = 0 + 64 = 64. Player A has low variance (consistent) but high bias (wrong target).
 ### Model Complexity Spectrum
 
 As model complexity increases:

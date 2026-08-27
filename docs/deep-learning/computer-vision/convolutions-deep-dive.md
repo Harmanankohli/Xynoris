@@ -27,6 +27,9 @@ The output height and width depend on input dimensions $H, W$, kernel size $k$, 
 
 $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$W' = \left\lfloor \frac{W + 2p - k}{s} \right\rfloor + 1$$
 

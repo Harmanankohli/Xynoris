@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Traditional monitoring breaks on LLM apps — non-deterministic outputs mean no single "correct" answer, degradation is slow instead of sudden, and costs can explode without warning. Three observability layers catch the failures traditional tools miss: trace-level (full request path), eval-level (continuous quality evaluation), and aggregate-level (dashboards and alerting). Drift detection must cover semantic drift, retrieval drift, and user behavior drift — not just input stats.
 
-???+ eli5 "🧸 Explain Like I'm 5"
+Traditional monitoring breaks on LLM apps — non-deterministic outputs mean no single "correct" answer, degradation is slow instead of sudden, and costs can explode without warning. Three observability layers catch the failures traditional tools miss: trace-level (full request path), eval-level (continuous quality evaluation), and aggregate-level (dashboards and alerting). Drift detection must cover semantic drift, retrieval drift, and user behavior drift — not just input stats. ???+ eli5 "🧸 Explain Like I'm 5"
     Normal software monitoring checks "did the server crash?" — but LLM apps can silently get worse over time without crashing. Monitoring an LLM app is like watching the quality of a customer service team: you need to sample calls, score responses, track costs, and notice when the answers drift from good to mediocre. The three layers are: trace every request end-to-end, continuously score output quality, and watch aggregates on a dashboard.
-
----
 
 ## Intuition
 

@@ -162,25 +162,40 @@ Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output 
 
 $$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The hidden neuron's activation applies the sigmoid to this pre-activation.
 
 $$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 The output pre-activation combines the hidden activation with the output weights.
 
 $$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The output activation gives the network's prediction.
 
 $$\hat{y} = \sigma(0.1112) = 0.5278$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The MSE loss measures the squared difference from the target.
 
 $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 **Backward pass:**
@@ -189,48 +204,78 @@ The sigmoid derivative is $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
 
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The sigmoid derivative at the output is needed to compute the error signal.
 
 $$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 The output error signal combines the loss gradient and sigmoid derivative.
 
 $$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The weight gradient is the error signal times the hidden activation.
 
 $$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 The bias gradient equals the error signal directly.
 
 $$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 Now propagate to hidden layer.
 
 $$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 Simplifying the computation gives the hidden error signal.
 
 $$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 The hidden weight gradient uses this error signal and the original input.
 
 $$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 The hidden bias gradient equals the hidden error signal.
 
 $$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 **Update with $\alpha = 0.5$:**
 
 $$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Step-by-Step Numerical Example, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 The hidden bias is updated with the same learning rate.
@@ -438,6 +483,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$W^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix}, \quad \mathbf{b}^{(1)} = [0.1, -0.1]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$W^{(2)} = [0.5, -0.3], \quad b^{(2)} = 0.2$$
 
@@ -450,6 +498,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\mathbf{z}^{(1)} = W^{(1)} \mathbf{x} + \mathbf{b}^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.3 \\ -0.1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
     $$\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{z}^{(1)}) = [0.3, 0.0]$$
 
@@ -458,8 +509,14 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$z^{(2)} = W^{(2)} \mathbf{a}^{(1)} + b^{(2)} = 0.5 \cdot 0.3 + (-0.3) \cdot 0.0 + 0.2 = 0.35$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$\hat{y} = a^{(2)} = z^{(2)} = 0.35$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Loss: $\mathcal{L} = \frac{1}{2}(0.35 - 0.8)^2 = 0.10125$
@@ -472,13 +529,22 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\delta^{(2)} = \frac{\partial \mathcal{L}}{\partial z^{(2)}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot 1 = -0.45$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Parameter gradients:
 
     $$\frac{\partial \mathcal{L}}{\partial W^{(2)}} = \delta^{(2)} \cdot \mathbf{a}^{(1)} = [-0.45 \cdot 0.3, -0.45 \cdot 0.0] = [-0.135, 0.0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\frac{\partial \mathcal{L}}{\partial b^{(2)}} = \delta^{(2)} = -0.45$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ??? example "Step 4: Backward pass — hidden layer"
@@ -487,18 +553,30 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\sigma'(\mathbf{z}^{(1)}) = [\text{ReLU}'(0.3), \text{ReLU}'(-0.1)] = [1, 0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Error signal:
 
     $$\boldsymbol{\delta}^{(1)} = (W^{(2)})^T \delta^{(2)} \odot \sigma'(\mathbf{z}^{(1)}) = \begin{bmatrix} 0.5 \\ -0.3 \end{bmatrix} \cdot (-0.45) \odot \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Parameter gradients:
 
     $$\frac{\partial \mathcal{L}}{\partial W^{(1)}} = \boldsymbol{\delta}^{(1)} \mathbf{x}^T = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix} [1.0, -0.5] = \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
     $$\frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = [-0.225, 0]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ??? example "Step 5: Parameter update and result"
@@ -507,11 +585,20 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     $$W^{(2)} := [0.5, -0.3] - 0.1 \cdot [-0.135, 0.0] = [0.5135, -0.3]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$b^{(2)} := 0.2 - 0.1 \cdot (-0.45) = 0.245$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$W^{(1)} := \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.3225 & -0.21125 \\ 0.1 & 0.4 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     After update, new forward pass: $\hat{y} = 0.378$, Loss = $0.089$ — loss decreased by 12.1% in one step.
@@ -531,6 +618,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$W^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix}, \quad \mathbf{b}^{(1)} = [0.1, -0.1]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$W^{(2)} = [0.5, -0.3], \quad b^{(2)} = 0.2$$
 
@@ -543,6 +633,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\mathbf{z}^{(1)} = W^{(1)} \mathbf{x} + \mathbf{b}^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.3 \\ -0.1 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
     $$\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{z}^{(1)}) = [0.3, 0.0]$$
 
@@ -551,8 +644,14 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$z^{(2)} = W^{(2)} \mathbf{a}^{(1)} + b^{(2)} = 0.5 \cdot 0.3 + (-0.3) \cdot 0.0 + 0.2 = 0.35$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$\hat{y} = a^{(2)} = z^{(2)} = 0.35$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Loss: $\mathcal{L} = \frac{1}{2}(0.35 - 0.8)^2 = 0.10125$
@@ -565,13 +664,22 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\delta^{(2)} = \frac{\partial \mathcal{L}}{\partial z^{(2)}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot 1 = -0.45$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Parameter gradients:
 
     $$\frac{\partial \mathcal{L}}{\partial W^{(2)}} = \delta^{(2)} \cdot \mathbf{a}^{(1)} = [-0.45 \cdot 0.3, -0.45 \cdot 0.0] = [-0.135, 0.0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\frac{\partial \mathcal{L}}{\partial b^{(2)}} = \delta^{(2)} = -0.45$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ??? example "Step 4: Backward pass — hidden layer"
@@ -580,18 +688,30 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
 
     $$\sigma'(\mathbf{z}^{(1)}) = [\text{ReLU}'(0.3), \text{ReLU}'(-0.1)] = [1, 0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Error signal:
 
     $$\boldsymbol{\delta}^{(1)} = (W^{(2)})^T \delta^{(2)} \odot \sigma'(\mathbf{z}^{(1)}) = \begin{bmatrix} 0.5 \\ -0.3 \end{bmatrix} \cdot (-0.45) \odot \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Parameter gradients:
 
     $$\frac{\partial \mathcal{L}}{\partial W^{(1)}} = \boldsymbol{\delta}^{(1)} \mathbf{x}^T = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix} [1.0, -0.5] = \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
     $$\frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = [-0.225, 0]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ??? example "Step 5: Parameter update and result"
@@ -600,11 +720,20 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     $$W^{(2)} := [0.5, -0.3] - 0.1 \cdot [-0.135, 0.0] = [0.5135, -0.3]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$b^{(2)} := 0.2 - 0.1 \cdot (-0.45) = 0.245$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$W^{(1)} := \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.3225 & -0.21125 \\ 0.1 & 0.4 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     After update, new forward pass: $\hat{y} = 0.378$, Loss = $0.089$ — loss decreased by 12.1% in one step.

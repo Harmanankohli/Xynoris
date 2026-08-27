@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement the reward model used in RLHF (Reinforcement Learning from Human Feedback). A reward model is trained to predict human preferences: given two responses to the same prompt, it assigns each a score and predicts which one a human would prefer. Training uses pairs of responses where a human has indicated a preference ("response A is better"). The model learns to assign higher scores to responses humans like. Once trained, this reward model acts as a stand-in for human judgment — the language model can be optimized to produce responses that score highly, without needing a human in the loop at every step.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're a teacher grading two answers to the same question. You don't give numeric scores — you just say "Answer A is better than Answer B." A reward model learns to predict your preference. It assigns a hidden score to each answer, and the probability that A is better than B is determined by the difference in their scores. Over many comparisons, the model learns what makes a good answer. In RLHF, this learned reward replaces the human, allowing the LLM to be optimized via reinforcement learning without needing a person in the loop.
+We implement the reward model used in RLHF (Reinforcement Learning from Human Feedback). A reward model is trained to predict human preferences: given two responses to the same prompt, it assigns each a score and predicts which one a human would prefer. Training uses pairs of responses where a human has indicated a preference ("response A is better"). The model learns to assign higher scores to responses humans like. Once trained, this reward model acts as a stand-in for human judgment — the language model can be optimized to produce responses that score highly, without needing a human in the loop at every step. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're a teacher grading two answers to the same question.
 
 ## The Bradley-Terry Model
 
@@ -519,7 +518,7 @@ The loss pushes the model to assign higher rewards to preferred responses and lo
 
     The reward model is typically a pretrained language model with a **linear head** that maps the final hidden state to a scalar. In our simplified implementation, we use an MLP:
 
-    ```
+    ```text
     Response Embedding (input_dim)
         → Dense + Tanh → Dense + Tanh → Dense (scalar reward)
     ```

@@ -8,13 +8,27 @@ last_reviewed: 2026-07
 
 # Xynoris
 
-**Your structured path to AI/ML/GenAI roles at top tech companies.**
+**A structured interview-prep curriculum for AI, ML, and GenAI roles.**
 
-A comprehensive, open-source study platform covering everything you need to ace ML interviews — from fundamentals to system design, from coding to behavioral prep.
+Xynoris is built for candidates who need more than a list of topics. It connects the math, models, coding patterns, system design tradeoffs, and behavioral stories that show up together in real ML interviews.
+
+Use it as a curriculum when you are ramping up, a reference when you are reviewing weak spots, and a practice bank when you are close to interview loops.
 
 ---
 
-## What's Inside
+## Pick Your Entry Point
+
+| Situation | Start Here | Why |
+|-----------|------------|-----|
+| You have interviews in the next month | [4-Week Intensive Plan](study-plans/4-week-plan.md) | Prioritizes high-frequency filters and timed practice |
+| You want a complete prep cycle | [8-Week Standard Plan](study-plans/8-week-plan.md) | Balances fundamentals, coding, design, GenAI, and behavioral |
+| You are building from first principles | [12-Week Plan](study-plans/12-week-plan.md) | Gives math and ML foundations enough room to stick |
+| You know your target role | [Role-Based Tracks](study-plans/role-based-tracks.md) | Maps prep to MLE, research, AI engineer, and platform roles |
+| You know your target company | [Company Guides](company-guides/index.md) | Aligns study time with company-specific interview shape |
+
+---
+
+## Curriculum Map
 
 <div class="grid cards" markdown>
 
@@ -22,7 +36,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Linear algebra, calculus, probability, statistics, and information theory — the math behind every ML algorithm.
+    Linear algebra, calculus, probability, statistics, and information theory, with emphasis on the parts interviewers actually probe.
 
     [:octicons-arrow-right-24: Math Foundations](math-foundations/index.md)
 
@@ -30,7 +44,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Supervised & unsupervised learning, evaluation metrics, feature engineering, and probabilistic foundations.
+    Core algorithms, evaluation choices, feature engineering, uncertainty, fairness, and the tradeoffs behind model selection.
 
     [:octicons-arrow-right-24: ML Fundamentals](ml-fundamentals/index.md)
 
@@ -38,7 +52,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Neural networks, transformers, attention mechanisms, optimization, and training practices.
+    Neural networks, attention, transformers, optimization, training stability, and debugging under realistic failure modes.
 
     [:octicons-arrow-right-24: Deep Learning](deep-learning/index.md)
 
@@ -46,7 +60,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Tokenization, embeddings, BERT, GPT, T5, fine-tuning, and alignment techniques.
+    Classical NLP, language models, embeddings, fine-tuning, evaluation, and production NLP patterns.
 
     [:octicons-arrow-right-24: NLP](nlp/index.md)
 
@@ -54,7 +68,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    RAG, prompt engineering, agentic systems, guardrails, and evaluation frameworks.
+    LLM internals, RAG, agents, inference optimization, evaluation, security, multimodal systems, and production patterns.
 
     [:octicons-arrow-right-24: GenAI](genai/index.md)
 
@@ -62,7 +76,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Design framework, 8 case studies, data engineering, model serving, and MLOps.
+    A reusable design framework plus domain case studies for recommendations, search, ads, safety, GenAI, and ML platforms.
 
     [:octicons-arrow-right-24: System Design](ml-system-design/index.md)
 
@@ -70,7 +84,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Python for ML, implement-from-scratch challenges, DSA, and SQL for ML interviews.
+    NumPy/PyTorch fluency, implement-from-scratch ML, GenAI coding exercises, DSA patterns, and SQL for data work.
 
     [:octicons-arrow-right-24: Coding](coding/index.md)
 
@@ -78,7 +92,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    STAR method, leadership principles, ML-specific behavioral, and company-specific prep.
+    STAR stories, technical judgment, conflict, failure, leadership, and ML-specific decision-making scenarios.
 
     [:octicons-arrow-right-24: Behavioral](behavioral/index.md)
 
@@ -86,7 +100,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
     ---
 
-    Interview processes, round-by-round breakdowns, and prep checklists for top companies.
+    Round shapes, technical emphasis, culture signals, and preparation checklists by company.
 
     [:octicons-arrow-right-24: Company Guides](company-guides/index.md)
 
@@ -94,54 +108,39 @@ A comprehensive, open-source study platform covering everything you need to ace 
 
 ---
 
-## Quick Start
+## How to Study Here
 
-**New here?** Start with the study plan that fits your timeline:
-
-| Timeline | Plan | Best For |
-|----------|------|----------|
-| :material-clock-fast: **4 weeks** | [Intensive Plan](study-plans/4-week-plan.md) | Already have strong fundamentals, need targeted prep |
-| :material-calendar-check: **8 weeks** | [Standard Plan](study-plans/8-week-plan.md) | Solid foundation, want thorough preparation |
-| :material-calendar-month: **12 weeks** | [Relaxed Plan](study-plans/12-week-plan.md) | Starting from scratch or want deeper study |
-
----
-
-## By the Numbers
-
-- **9** topic areas covering the full ML interview spectrum
-- **120+** concepts explained with intuition, math, and code
-- **200+** interview questions with detailed answers
-- **8** ML system design case studies with architecture diagrams
-- **28** company-specific interview guides
-- **Interactive** quizzes and flashcards for self-assessment
-
----
-
-## How to Use This Site
-
-1. **Pick a study plan** based on your timeline
-2. **Work through topics** section by section
-3. **Test yourself** with quizzes on each concept page
-4. **Practice system design** with the case studies
-5. **Prepare for behavioral** rounds with the STAR framework
+1. **Choose a path.** Use a timeline plan, role track, or company guide so you are not optimizing the wrong material.
+2. **Read for decisions, not definitions.** For each topic, be able to answer when it works, when it fails, and what you would monitor in production.
+3. **Practice active recall.** Close the page and explain the idea, derive the key equation, or implement the core loop from memory.
+4. **Convert knowledge into interview output.** Use quizzes, mock interviews, case studies, and behavioral prompts to practice saying the answer clearly.
+5. **Track gaps.** Revisit weak sections before adding new material; interview readiness is limited by your weakest round.
 
 See the full [How to Use](how-to-use.md) guide for more details.
 
 ---
 
-## Key Features
+## What Good Prep Looks Like
 
-:material-magnify: **Smart Search** — Full-text search across all concepts, questions, and case studies
+Strong candidates do not merely know isolated concepts. They can connect them:
 
-:material-chart-line: **Progress Tracking** — Monitor completion, identify weak areas, and track time invested
+- Explain the math intuition behind a model and implement its training loop.
+- Choose metrics that match product goals and failure costs.
+- Design data, training, serving, monitoring, and iteration as one system.
+- Debug bad offline or online results with a clear hypothesis tree.
+- Tell project stories with technical depth, tradeoffs, and measured impact.
 
-:material-cards: **Spaced Repetition** — Built-in flashcard system with intelligent review scheduling
-
-:material-devices: **Mobile-Friendly** — Study anywhere with responsive design optimized for all devices
-
-:material-lighthouse: **Interactive Quizzes** — Test yourself with 200+ interview questions and instant feedback
+Use Xynoris to build those connections deliberately.
 
 ---
+
+## Features
+
+- **Search:** Find concepts, algorithms, case studies, and interview questions quickly.
+- **Progress tracking:** Monitor completion and weak areas as you move through a plan.
+- **Quizzes and flashcards:** Turn reading into retrieval practice.
+- **ELI5 math explanations:** Expand the collapsible explanations when an equation needs intuition.
+- **System design practice:** Use case studies and mock interviews to rehearse the 45-minute design loop.
 
 ## Stay Updated
 

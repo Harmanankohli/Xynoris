@@ -14,10 +14,9 @@ Models that generate their own training data and critique their own outputs — 
 
 ## TL;DR
 
-Self-improvement lets LLMs get better without external human feedback — but only up to a point. Constitutional AI, RLAIF, self-play, and STaR each take different approaches to bootstrapping capability. Without fresh signal from the real world, self-improvement converges to narrow, degenerate outputs — this is model collapse, and it's the defining risk of the entire approach.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Self-improvement is when an AI grades its own homework and uses those grades to get better. It can work — like a chess player who replays their own games to find mistakes. But without ever playing a stronger opponent, the player's mistakes become habits and they plateau. When an AI only trains on its own outputs, it amplifies whatever biases and errors it already had. That's model collapse: the model gets worse over generations of self-training.
+Self-improvement lets LLMs get better without external human feedback — but only up to a point. Constitutional AI, RLAIF, self-play, and STaR each take different approaches to bootstrapping capability. Without fresh signal from the real world, self-improvement converges to narrow, degenerate outputs — this is model collapse, and it's the defining risk of the entire approach. ???+ eli5 "🧸 Explain Like I'm 5"
+    Self-improvement is when an AI grades its own homework and uses those grades to get better. It can work — like a chess player who replays their own games to find mistakes. But without ever playing a stronger opponent, the player's mistakes become habits and they plateau.
 
 ## Intuition
 

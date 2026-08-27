@@ -67,14 +67,14 @@ Every **question page** must include:
 
     ```python
     from sklearn.linear_model import LinearRegression
-    ```
+    ```text
 
 === "From Scratch"
 
     ```python
     import numpy as np
     # Implementation here
-    ```
+    ```text
 ```
 
 ### Math
@@ -93,6 +93,9 @@ $$
 This is the ordinary least squares solution for linear regression.
 
 ### ELI5 Math Explainers
+
+
+This equation gives the formal version of the idea in ELI5 Math Explainers.
 
 Every display equation (`$$`) on the site must be followed by a collapsible ELI5 (Explain
 Like I'm 5) admonition block or a reasoned skip comment. The block translates the equation

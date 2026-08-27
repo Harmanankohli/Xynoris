@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A2A is the HTTP of the agent world — an open standard that lets independently deployed agents discover each other, negotiate capabilities, delegate tasks, and exchange results across frameworks and organizations. It builds on JSON-RPC 2.0 over HTTP, defining a task lifecycle, Agent Cards for capability discovery, streaming via SSE, and push notifications. Where MCP connects LLMs to tools, A2A connects agents to agents.
 
-**Interview key**: A2A solves interoperability between autonomous agents built on different frameworks. Understand the Agent Card, the task state machine, and the streaming model, and you understand the protocol's core.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A2A is like a common language that lets robot helpers from different companies talk to each other. Imagine every robot speaks its own dialect — one speaks French, one Spanish — and they can't work together. A2A is like English: every agent publishes a "business card" (Agent Card) saying what it can do, another agent reads the card and sends it a task, and it gets status updates as the work progresses. Suddenly robots built by different teams can collaborate.
-
----
+A2A is the HTTP of the agent world — an open standard that lets independently deployed agents discover each other, negotiate capabilities, delegate tasks, and exchange results across frameworks and organizations. It builds on JSON-RPC 2.0 over HTTP, defining a task lifecycle, Agent Cards for capability discovery, streaming via SSE, and push notifications. Where MCP connects LLMs to tools, A2A connects agents to agents. **Interview key**: A2A solves interoperability between autonomous agents built on different frameworks. Understand the Agent Card, the task state machine, and the streaming model, and you understand the protocol's core. ???+ eli5 "🧸 Explain Like I'm 5"
+    A2A is like a common language that lets robot helpers from different companies talk to each other.
 
 ## Intuition — The International Shipping Analogy
 

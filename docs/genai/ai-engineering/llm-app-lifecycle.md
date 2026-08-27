@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Don't ship an LLM app without evals. The six phases of LLM application development — discovery, structured evaluation, hardening, deployment, monitoring, and iteration — each have critical decisions (build vs buy, model selection, fine-tune vs prompt vs RAG) and anti-patterns to avoid. The most common failure: shipping without evals, treating prompting as prayer, and relying on manual testing alone.
 
-???+ eli5 "🧸 Explain Like I'm 5"
+Don't ship an LLM app without evals. The six phases of LLM application development — discovery, structured evaluation, hardening, deployment, monitoring, and iteration — each have critical decisions (build vs buy, model selection, fine-tune vs prompt vs RAG) and anti-patterns to avoid. The most common failure: shipping without evals, treating prompting as prayer, and relying on manual testing alone. ???+ eli5 "🧸 Explain Like I'm 5"
     Building an LLM app has a lifecycle just like any software project — but the traps are different. The biggest one: most teams skip evaluation, ship something that "feels good" in demo, and then get surprised when real users expose failures. The lifecycle forces you to define what success looks like early, harden the app against edge cases before launch, and keep measuring quality after you ship.
-
----
 
 ## Intuition
 

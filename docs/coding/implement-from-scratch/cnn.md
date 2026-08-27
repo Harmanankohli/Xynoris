@@ -19,10 +19,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-We implement Convolutional Neural Network operations from scratch in NumPy: 2D convolution (im2col-based for efficiency), average/max pooling, and a full LeNet-5 architecture for MNIST digit classification. The im2col trick converts convolution into a matrix multiplication, enabling us to leverage fast BLAS routines. Our LeNet-5 achieves >98% accuracy on MNIST with nothing but NumPy.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're looking at a picture of a cat. Instead of looking at every single pixel, you slide a small magnifying glass across the image. Each time you look through it, you write down what pattern you see -- edges, curves, colors. Your brain combines these patterns: edges to shapes to ears to cat. That's a CNN. The magnifying glass is the "filter," the sliding is "convolution," and combining patterns layer-by-layer is how CNNs recognize objects. Unlike a regular neural network that looks at all pixels at once, a CNN looks at small chunks -- so it doesn't care if the cat is on the left or right side of the picture.
+We implement Convolutional Neural Network operations from scratch in NumPy: 2D convolution (im2col-based for efficiency), average/max pooling, and a full LeNet-5 architecture for MNIST digit classification. The im2col trick converts convolution into a matrix multiplication, enabling us to leverage fast BLAS routines. Our LeNet-5 achieves >98% accuracy on MNIST with nothing but NumPy. ???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're looking at a picture of a cat. Instead of looking at every single pixel, you slide a small magnifying glass across the image. Each time you look through it, you write down what pattern you see -- edges, curves, colors.
 
 ## What CNN Must Do
 
@@ -577,7 +576,7 @@ This trades memory for speed: the im2col matrix is ~9x larger than the input for
 
     The naive way to implement convolution is nested loops over batch, output channels, input channels, spatial positions, and filter positions -- 7 nested loops. Instead, we use **im2col**: extract every filter-sized patch and flatten it into a row of a matrix. Then convolution is a single matrix multiply:
 
-    ```
+    ```text
     X_col = im2col(X)  # (N*H_out*W_out, C*H_f*W_f)
     W_flat = W.reshape(C_out, -1)
     O = X_col @ W_flat.T

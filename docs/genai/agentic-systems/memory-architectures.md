@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agent memory borrows its taxonomy from cognitive science: **working** (current context window), **episodic** (past events), **semantic** (extracted facts), and **procedural** (learned behaviors). Five architecture patterns implement these tiers — OS-inspired hierarchical management, vector-store retrieval, knowledge-graph-backed temporal reasoning, progressive summarization, and hybrid tiered designs. The hard problems are the operations: deciding what to **write** (importance scoring), how to **read** (relevance × recency ranking), when to **update** (contradiction resolution), and what to **forget** (capacity management). Memory safety — preventing adversarial contamination of stored memories — is the emerging concern most teams discover too late.
 
-**Interview key**: Design a memory system from scratch — pick the right architecture pattern for the use case, explain the read/write/update/forget lifecycle, and discuss what can go wrong.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think of agent memory like a human brain: working memory is your desk (small, fast, only for the task right now); episodic memory is your diary (what happened in past conversations); semantic memory is your knowledge (facts you've learned over time); procedural memory is your habits (things you do automatically). The hard engineering problems are choosing what to remember, how to find it later, how to update it when facts change, and what to safely forget.
-
----
+Agent memory borrows its taxonomy from cognitive science: **working** (current context window), **episodic** (past events), **semantic** (extracted facts), and **procedural** (learned behaviors). Five architecture patterns implement these tiers — OS-inspired hierarchical management, vector-store retrieval, knowledge-graph-backed temporal reasoning, progressive summarization, and hybrid tiered designs. The hard problems are the operations: deciding what to **write** (importance scoring), how to **read** (relevance × recency ranking), when to **update** (contradiction resolution), and what to **forget** (capacity management). Memory safety — preventing adversarial contamination of stored memories — is the emerging concern most teams discover too late. **Interview key**: Design a memory system from scratch — pick the right architecture pattern for the use case, explain the read/write/update/forget lifecycle, and discuss what can go wrong. ???+ eli5 "🧸 Explain Like I'm 5"
+    Think of agent memory like a human brain: working memory is your desk (small, fast, only for the task right now); episodic memory is your diary (what happened in past conversations); semantic memory is your knowledge (facts you've learned over time); procedural memory is your habits (things you do automatically).
 
 ## Intuition — The Library Analogy
 

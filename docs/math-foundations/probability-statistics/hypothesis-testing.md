@@ -685,6 +685,9 @@ if __name__ == "__main__":
 
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     The interval does NOT contain 0, consistent with the significant p-value.
     
@@ -699,7 +702,7 @@ if __name__ == "__main__":
     Only conversion ($p = 0.021$) and click-through ($p = 0.008$) are significant after Bonferroni.
     
     Benjamini-Hochberg (FDR = 0.05):
-    ```
+    ```text
     Sorted p-values: 0.008, 0.021, 0.310, 0.450, 0.720
     BH thresholds:    0.010, 0.020, 0.030, 0.040, 0.050
     Reject:          ✓      ✓      ✗      ✗      ✗
@@ -751,6 +754,9 @@ if __name__ == "__main__":
 
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     The interval does NOT contain 0, consistent with the significant p-value.
     
@@ -765,7 +771,7 @@ if __name__ == "__main__":
     Only conversion ($p = 0.021$) and click-through ($p = 0.008$) are significant after Bonferroni.
     
     Benjamini-Hochberg (FDR = 0.05):
-    ```
+    ```text
     Sorted p-values: 0.008, 0.021, 0.310, 0.450, 0.720
     BH thresholds:    0.010, 0.020, 0.030, 0.040, 0.050
     Reject:          ✓      ✓      ✗      ✗      ✗

@@ -7,7 +7,7 @@ last_reviewed: 2026-07
 ---
 # Resources
 
-A curated collection of reference material, reading lists, and tools to accelerate your ML interview preparation. Each page is designed to be practical — skip the noise, focus on what actually moves the needle.
+A curated collection of reference material, reading lists, and tools for ML interview preparation. Use this section for review, gap-filling, and deeper reading after you know what you are trying to improve.
 
 ## Resource Selection
 
@@ -50,11 +50,22 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 **If you're targeting a specific company:** Check the [Company Guides](../company-guides/index.md) section. These resource pages give you general preparation; company guides tell you what to prioritize.
 
+## Resource Discipline
+
+Use resources to answer a specific question:
+
+- "What paper should I read before a transformer-heavy interview?"
+- "Which practice platform helps with timed coding?"
+- "What terms should I review before an ML fundamentals screen?"
+- "Which cheat sheet should I use before a system design mock?"
+
+Avoid open-ended browsing. A resource is useful only if it changes what you can recall, implement, explain, or design.
+
 ## A Note on Resource Overload
 
-The biggest mistake in interview prep is collecting resources instead of using them. You don't need to read every paper or watch every video. Pick the resources that match your gaps, work through them actively (take notes, implement things, solve problems), and move on.
+The biggest mistake in interview prep is collecting resources instead of using them. You do not need to read every paper or watch every video. Pick resources that match your gaps, use them actively, and move on.
 
-The cheat sheets are your daily reference. Everything else is depth for when you need it.
+The cheat sheets are daily reference material. Papers, books, and videos are depth tools for when a topic needs more than a quick refresher.
 
 ## Knowledge Check
 

@@ -101,6 +101,9 @@ $$\text{ramp}(i) = \begin{cases}
 1 & i > d/2
 \end{cases}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For YaRN Yet another RoPE extensioN, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 $$\text{freq}_i' = (1 - \text{ramp}(i)) \cdot \text{freq}_i + \text{ramp}(i) \cdot \frac{\text{freq}_i}{\alpha}$$
 
 

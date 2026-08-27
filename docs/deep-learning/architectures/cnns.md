@@ -292,10 +292,16 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     
     $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
 
     $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 2: Convolution operation"
@@ -306,10 +312,16 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
 
     $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Full feature map:
 
     $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Positive values indicate left-to-right edge transitions.
@@ -330,6 +342,9 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
     
     $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).
@@ -348,10 +363,16 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     
     $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
 
     $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 2: Convolution operation"
@@ -362,10 +383,16 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
 
     $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Full feature map:
 
     $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Positive values indicate left-to-right edge transitions.
@@ -386,6 +413,9 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
     Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
     
     $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).

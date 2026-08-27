@@ -61,6 +61,9 @@ But inside the model, a learned search process $g_\phi$ may optimize a different
 
 $$\phi^* = \arg\min_\phi \mathbb{E}_{x \sim D} [\mathcal{L}_{\text{mesa}}(g_\phi(x))]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Mesa-Optimization, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 The mesa-objective may be proxy to the training objective — correlated on the training distribution but not identical.
 
 | Symbol | Meaning |

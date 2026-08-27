@@ -87,6 +87,9 @@ Momentum accumulates past gradients to smooth the update trajectory:
 
 $$v_{t+1} = \beta v_t + (1 - \beta)\nabla L(\theta_t)$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$\theta_{t+1} = \theta_t - \alpha v_{t+1}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -116,7 +119,13 @@ Adam combines momentum with per-parameter adaptive learning rates:
 
 $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)\nabla L(\theta_t)$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$v_{t+1} = \beta_2 v_t + (1 - \beta_2)(\nabla L(\theta_t))^2$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$\hat{m} = \frac{m_{t+1}}{1 - \beta_1^t}, \quad \hat{v} = \frac{v_{t+1}}{1 - \beta_2^t}$$
 
@@ -210,6 +219,9 @@ For non-convex, GD with appropriate schedule converges to a stationary point ($\
 
 $$\theta \leftarrow \theta - \alpha \nabla L(\theta)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 2. **SGD with Momentum** — smoothing updates with velocity:
 
 $$v \leftarrow \beta v + (1 - \beta)\nabla L(\theta), \quad \theta \leftarrow \theta - \alpha v$$
@@ -217,6 +229,9 @@ $$v \leftarrow \beta v + (1 - \beta)\nabla L(\theta), \quad \theta \leftarrow \t
 3. **Adam Update** — per-parameter adaptive learning rate with momentum:
 
 $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)g_t, \quad v_{t+1} = \beta_2 v_t + (1 - \beta_2)g_t^2$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$\theta_{t+1} = \theta_t - \alpha \frac{m_{t+1}/(1 - \beta_1^{t+1})}{\sqrt{v_{t+1}/(1 - \beta_2^{t+1})} + \epsilon}$$
 

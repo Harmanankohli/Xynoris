@@ -24,10 +24,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\text{no match}) = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{343}{365} = \frac{365!}{343! \cdot 365^{23}} \approx 0.4927$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the birthday problem, multiply the chance that each new person avoids all earlier birthdays. The product shrinks quickly, so a shared birthday becomes likely with a surprisingly small group.
+
 
     The complement gives the probability of at least one match:
 
     $$P(\text{at least one match}) = 1 - 0.4927 \approx 0.5073$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the birthday problem, multiply the chance that each new person avoids all earlier birthdays. The product shrinks quickly, so a shared birthday becomes likely with a surprisingly small group.
 
 
     The probability exceeds 50% with just 23 people — surprisingly low because we are counting *any* pair, not a specific birthday. With 70 people, the probability is 99.9%.
@@ -35,6 +41,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
     **Generalization:** For $n$ people and $d$ possible birthdays:
 
     $$P(\text{no match}) = \prod_{i=0}^{n-1} \frac{d - i}{d} = \frac{d!}{(d-n)! \cdot d^n}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the birthday problem, multiply the chance that each new person avoids all earlier birthdays. The product shrinks quickly, so a shared birthday becomes likely with a surprisingly small group.
 
 
     For $n \approx 1.2\sqrt{d}$, the probability of a match is roughly 50%.
@@ -56,6 +65,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(C_1) = P(C_2) = P(C_3) = \frac{1}{3}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Monty Hall, the host opening a goat door is new information, but your first pick still only had a one-in-three chance. Bayes' theorem shows the leftover chance moves to the unopened door you did not choose.
+
 
     If you picked door 1 and the car is behind door 1 ($C_1$), the host can open either door 2 or 3: $P(H_3 \mid C_1) = 1/2$.
 
@@ -67,10 +79,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(C_1 \mid H_3) = \frac{P(H_3 \mid C_1) P(C_1)}{P(H_3)} = \frac{\frac{1}{2} \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{1}{3}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Monty Hall, the host opening a goat door is new information, but your first pick still only had a one-in-three chance. Bayes' theorem shows the leftover chance moves to the unopened door you did not choose.
+
 
     The posterior probability that the car is behind door 2 is 2/3:
 
     $$P(C_2 \mid H_3) = \frac{P(H_3 \mid C_2) P(C_2)}{P(H_3)} = \frac{1 \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{2}{3}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Monty Hall, the host opening a goat door is new information, but your first pick still only had a one-in-three chance. Bayes' theorem shows the leftover chance moves to the unopened door you did not choose.
 
 
     Switching doubles your probability of winning.
@@ -87,6 +105,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Given that at least one is a boy, we eliminate GG. The remaining outcomes are {BB, BG, GB}. Only one of the three equally likely cases has both boys:
 
     $$P(\text{both boys} \mid \text{at least one boy}) = \frac{P(\text{BB})}{P(\text{BB or BG or GB})} = \frac{1/4}{3/4} = \frac{1}{3}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the two children problem, the condition removes only the no-boy case from the four possible families. That leaves three equally likely cases, and only one has two boys.
 
 
     **Common mistake:** People intuitively say 1/2, reasoning "the other child is either a boy or a girl." This is wrong because it ignores the ordering. The three equally likely outcomes (BB, BG, GB) are not "one is a boy and the other is X" — they are ordered pairs.
@@ -113,6 +134,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E[\text{flips}] = \frac{2}{1 - p^2 - (1-p)^2} = \frac{2}{2p(1-p)} = \frac{1}{p(1-p)}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the biased coin trick, only mixed pairs count because heads-then-tails and tails-then-heads have the same chance. The formula divides two flips by the chance that a pair is usable, giving the average number of flips needed.
+
 
     This is maximized when $p$ is close to 0 or 1 (worst case: $p = 0.99$ gives ~101 flips on average). For $p = 0.5$, it takes 4 flips on average.
 
@@ -132,20 +156,32 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E = \frac{1}{6}(1) + \frac{5}{6}(1 + E)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For rolling until a six, each roll either finishes the game or sends you back to the same situation after spending one roll. Solving that self-reference shows the average wait is six rolls.
+
 
     Expand and simplify:
 
     $$E = \frac{1}{6} + \frac{5}{6} + \frac{5}{6}E$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For rolling until a six, each roll either finishes the game or sends you back to the same situation after spending one roll. Solving that self-reference shows the average wait is six rolls.
 
 
     Consolidate the $E$ terms:
 
     $$E - \frac{5}{6}E = 1$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For rolling until a six, each roll either finishes the game or sends you back to the same situation after spending one roll. Solving that self-reference shows the average wait is six rolls.
+
 
     Solve for $E$:
 
     $$\frac{1}{6}E = 1 \implies E = 6$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For rolling until a six, each roll either finishes the game or sends you back to the same situation after spending one roll. Solving that self-reference shows the average wait is six rolls.
 
 
     **Generalization:** For a Bernoulli trial with success probability $p$, the expected number of trials until the first success is $E = 1/p$. This is the geometric distribution.
@@ -165,12 +201,18 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E_0 = \frac{1}{6}(1 + E_1) + \frac{5}{6}(1 + E_0)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For two sixes in a row, the formula tracks whether you currently have no progress or one recent six. A failed second roll wipes out that progress, which is why the expected wait is much longer than six rolls.
+
 
     From state 1 (last roll was 6):
     - Roll a 6 (prob 1/6): done, cost = 1
     - Roll non-6 (prob 5/6): back to state 0, cost = 1
 
     $$E_1 = \frac{1}{6}(1) + \frac{5}{6}(1 + E_0)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For two sixes in a row, the formula tracks whether you currently have no progress or one recent six. A failed second roll wipes out that progress, which is why the expected wait is much longer than six rolls.
 
 
     Solving: $E_1 = 1 + \frac{5}{6}E_0$ and $E_0 = 1 + \frac{1}{6}E_1 + \frac{5}{6}E_0$.
@@ -179,10 +221,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$\frac{1}{6}E_0 = 1 + \frac{1}{6}E_1 \implies E_0 = 6 + E_1 = 6 + 1 + \frac{5}{6}E_0$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For two sixes in a row, the formula tracks whether you currently have no progress or one recent six. A failed second roll wipes out that progress, which is why the expected wait is much longer than six rolls.
+
 
     Isolate $E_0$:
 
     $$\frac{1}{6}E_0 = 7 \implies E_0 = 42$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For two sixes in a row, the formula tracks whether you currently have no progress or one recent six. A failed second roll wipes out that progress, which is why the expected wait is much longer than six rolls.
 
 
     The expected number of rolls is **42**.
@@ -206,6 +254,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E_0 = 2 + E_H = 2 + 2 = 4$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For coin-flip patterns, the formula tracks how much useful progress the last flip gives you. A failed attempt at HH loses the saved H, while a failed attempt at HT can still leave a helpful H behind.
+
 
     **HH: Expected flips = 6**
 
@@ -217,10 +268,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$\frac{1}{2}E_0 = 1 + \frac{1}{2}(1 + \frac{1}{2}E_0) = 1 + \frac{1}{2} + \frac{1}{4}E_0$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For coin-flip patterns, the formula tracks how much useful progress the last flip gives you. A failed attempt at HH loses the saved H, while a failed attempt at HT can still leave a helpful H behind.
+
 
     Simplify to isolate $E_0$:
 
     $$\frac{1}{4}E_0 = \frac{3}{2} \implies E_0 = 6$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For coin-flip patterns, the formula tracks how much useful progress the last flip gives you. A failed attempt at HH loses the saved H, while a failed attempt at HT can still leave a helpful H behind.
 
 
     **They are NOT the same.** HH takes 6 flips on average; HT takes 4. The intuition: when searching for HH and you fail (get HT), you lose your progress and start over. When searching for HT and you fail (get HH), the last H is still useful — you only need one more flip.
@@ -248,6 +305,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\text{triangle}) = \frac{1/8}{1/2} = \frac{1}{4}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the broken stick, every pair of cut points is a point in a triangle-shaped sample space. The probability is just the area where no piece is longer than half the stick divided by the total area.
+
 
     The probability is **1/4**.
 
@@ -264,15 +324,24 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$\hat{N} = m + \frac{m - k}{k} = m\left(1 + \frac{1}{k}\right) - 1$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the German tank problem, the largest captured serial number is probably below the real total. The formula adds a correction for the expected unseen gap above the largest sample.
+
 
     **Derivation:** The expected value of the maximum of $k$ samples from $\{1, 2, \ldots, N\}$ is:
 
     $$E[M] = \frac{k(N+1)}{k+1}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the German tank problem, the largest captured serial number is probably below the real total. The formula adds a correction for the expected unseen gap above the largest sample.
+
 
     Solving for $N$ gives an unbiased estimator — it corrects for the gap between the observed maximum and the true total:
 
     $$\hat{N} = \frac{m(k+1)}{k} - 1 = m + \frac{m}{k} - 1$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the German tank problem, the largest captured serial number is probably below the real total. The formula adds a correction for the expected unseen gap above the largest sample.
 
 
     **Example:** You capture 5 tanks with serial numbers {3, 14, 42, 57, 98}. The maximum $m = 98$, $k = 5$.
@@ -299,15 +368,24 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(D \mid T^+) = \frac{P(T^+ \mid D) P(D)}{P(T^+)}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the medical test, Bayes' theorem compares true positives against false positives. Even an accurate test can produce many false alarms when the disease is rare.
+
 
     Compute the denominator — the total probability of a positive test — by considering both disease and healthy cases:
 
     $$P(T^+) = P(T^+ \mid D)P(D) + P(T^+ \mid \neg D)P(\neg D) = 0.95 \times 0.01 + 0.05 \times 0.99 = 0.0095 + 0.0495 = 0.059$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the medical test, Bayes' theorem compares true positives against false positives. Even an accurate test can produce many false alarms when the disease is rare.
+
 
     Now compute the posterior:
 
     $$P(D \mid T^+) = \frac{0.0095}{0.059} \approx 0.161$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the medical test, Bayes' theorem compares true positives against false positives. Even an accurate test can produce many false alarms when the disease is rare.
 
 
     **The probability of having the disease given a positive test is only ~16%.** This is counterintuitive but correct — the low prevalence means most positive results are false positives.
@@ -329,10 +407,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$p = \frac{1}{2} + \frac{1}{4}p$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the coin-flip game, Alice can win right away or both players can miss and restart the same game. That restart is why the equation includes Alice's winning chance on both sides.
+
 
     Solving for $p$:
 
     $$\frac{3}{4}p = \frac{1}{2} \implies p = \frac{2}{3}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the coin-flip game, Alice can win right away or both players can miss and restart the same game. That restart is why the equation includes Alice's winning chance on both sides.
 
 
     Alice wins with probability **2/3**. Bob wins with probability 1/3.
@@ -340,6 +424,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
     **Alternative approach:** The probability Alice wins on her $k$-th turn is $(1/2)^{2k-1}$ (both miss $k-1$ times, then Alice gets heads). Summing the infinite series:
 
     $$p = \sum_{k=1}^{\infty} \left(\frac{1}{2}\right)^{2k-1} = \frac{1/2}{1 - 1/4} = \frac{2}{3}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the coin-flip game, Alice can win right away or both players can miss and restart the same game. That restart is why the equation includes Alice's winning chance on both sides.
 
 
 ---
@@ -355,10 +442,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E[X] = \frac{26 \cdot 26}{52} = \frac{26}{2} = 13$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the card game, the expected value comes from how soon the first red card appears in a shuffled deck. Because many red cards are available, the first red usually arrives early, so the expected winnings stay under one dollar.
+
 
     Wait — this is the expected number of black cards in a sample drawn until the first red card. More precisely:
 
     $$E[X] = \sum_{k=0}^{26} k \cdot P(X = k) = \frac{n_B}{n_R + 1} = \frac{26}{27}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the card game, the expected value comes from how soon the first red card appears in a shuffled deck. Because many red cards are available, the first red usually arrives early, so the expected winnings stay under one dollar.
 
 
     Actually, by symmetry: the expected position of the first red card in a shuffled deck is $\frac{53}{27} \approx 1.96$ (the expected minimum of 26 uniform draws from 52 positions). Before it, we have $\frac{53}{27} - 1 = \frac{26}{27}$ black cards.
@@ -401,15 +494,24 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\text{item } k \text{ selected}) = \frac{1}{k}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For reservoir sampling, the new item gets a fair one-in-k chance, and older items survive with exactly the remaining chance. That balance keeps every item equally likely after each step.
+
 
     For item $i < k$, it remains selected only if the new item doesn't replace it.
 
     $$P(\text{item } i \text{ selected after } k) = P(\text{not replaced by } k) \cdot P(\text{was selected before})$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For reservoir sampling, the new item gets a fair one-in-k chance, and older items survive with exactly the remaining chance. That balance keeps every item equally likely after each step.
+
 
     Simplifying the probability gives the inductive result.
 
     $$= \left(1 - \frac{1}{k}\right) \cdot \frac{1}{k-1} = \frac{k-1}{k} \cdot \frac{1}{k-1} = \frac{1}{k}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For reservoir sampling, the new item gets a fair one-in-k chance, and older items survive with exactly the remaining chance. That balance keeps every item equally likely after each step.
 
 
     Every item has equal probability $1/k$ of being selected. ✓
@@ -436,6 +538,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\pi) = \frac{1}{n} \cdot \frac{1}{n-1} \cdot \frac{1}{n-2} \cdots \frac{1}{1} = \frac{1}{n!}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Fisher-Yates, each position chooses uniformly from the items that remain. Multiplying those choices gives the same chance for every possible ordering.
+
 
     Every permutation has equal probability. ✓
 
@@ -452,10 +557,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(M \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) = x^n \quad \text{for } x \in [0, 1]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the maximum of uniform samples, all values must fall below x for the maximum to be below x. More samples make that harder for small x, so the maximum gets pushed closer to one.
+
 
     The PDF is $f_M(x) = nx^{n-1}$. The expected value integrates the PDF weighted by $x$:
 
     $$E[M] = \int_0^1 x \cdot nx^{n-1} \, dx = n \int_0^1 x^n \, dx = \frac{n}{n+1}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the maximum of uniform samples, all values must fall below x for the maximum to be below x. More samples make that harder for small x, so the maximum gets pushed closer to one.
 
 
     For $n = 2$: $E[M] = 2/3$. For $n = 10$: $E[M] = 10/11 \approx 0.909$. With more samples, the maximum creeps closer to 1.
@@ -477,10 +588,16 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E[T_k] = \frac{1}{p_k} = \frac{n}{n-k+1}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For coupon collection, each missing coupon becomes harder to find as your collection fills up. The formula adds the average wait for each new coupon type.
+
 
     The total expected coupons sums over all stages from 0 to $n$ types:
 
     $$E[T] = \sum_{k=1}^{n} E[T_k] = \sum_{k=1}^{n} \frac{n}{n-k+1} = n \sum_{j=1}^{n} \frac{1}{j} = n H_n$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For coupon collection, each missing coupon becomes harder to find as your collection fills up. The formula adds the average wait for each new coupon type.
 
 
     where $H_n = \sum_{j=1}^n 1/j$ is the $n$-th harmonic number, $H_n \approx \ln n + \gamma$ ($\gamma \approx 0.5772$).
@@ -504,25 +621,40 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$E[X(X-1)] = \sum_{k=1}^{\infty} k(k-1) p(1-p)^{k-1}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the geometric distribution, the variance measures how spread out the waiting time is before the first success. Rare successes create both a larger average wait and a much wider range of possible waits.
+
 
     Let $q = 1-p$. The sum $\sum_{k=2}^{\infty} k(k-1) q^{k-1}$ is the second derivative of $\sum_{k=0}^{\infty} q^k = 1/(1-q)$:
 
     $$\frac{d^2}{dq^2} \frac{1}{1-q} = \frac{2}{(1-q)^3}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the geometric distribution, the variance measures how spread out the waiting time is before the first success. Rare successes create both a larger average wait and a much wider range of possible waits.
 
 
     So $\sum_{k=2}^{\infty} k(k-1) q^{k-1} = \frac{2}{(1-q)^3} = \frac{2}{p^3}$.
 
     $$E[X(X-1)] = p \cdot \frac{2}{p^3} = \frac{2}{p^2}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the geometric distribution, the variance measures how spread out the waiting time is before the first success. Rare successes create both a larger average wait and a much wider range of possible waits.
+
 
     Now recover $E[X^2]$ and compute the variance:
 
     $$E[X^2] = \frac{2}{p^2} + \frac{1}{p}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the geometric distribution, the variance measures how spread out the waiting time is before the first success. Rare successes create both a larger average wait and a much wider range of possible waits.
+
 
     Subtract the squared mean:
 
     $$\text{Var}(X) = \frac{2}{p^2} + \frac{1}{p} - \frac{1}{p^2} = \frac{1-p}{p^2} = \frac{q}{p^2}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the geometric distribution, the variance measures how spread out the waiting time is before the first success. Rare successes create both a larger average wait and a much wider range of possible waits.
 
 
     For a fair coin ($p = 1/2$): $\text{Var}(X) = 2$, $E[X] = 2$.
@@ -539,6 +671,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Let $X_i = 1$ if person $i$ is assigned to themselves, $0$ otherwise. The probability that any specific person is self-assigned is:
 
     $$P(X_i = 1) = \frac{1}{n}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Secret Santa, any one person has one chance out of n to draw themselves. Adding that same tiny chance across n people gives one expected self-match.
 
 
     (Person $i$ is equally likely to be assigned to any of the $n$ people.)
@@ -589,6 +724,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\text{A always ahead}) = \frac{a - b}{a + b}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the ballot problem, the lead only stays positive when the vote order avoids an early tie or reversal. The final margin divided by the total votes gives the fraction of orders where that happens.
+
 
     **Derivation using the reflection principle:**
 
@@ -597,6 +735,9 @@ Classic probability puzzles show up in ML interviews because they test whether y
     A "bad" path (one that touches or crosses the line $y = 0$) can be reflected at the first crossing point. The reflection maps $(0, 0) \to (0, 0)$ and the endpoint $(a+b, a-b) \to (a+b, -(a-b)) = (a+b, b-a)$. The number of reflected paths is $\binom{a+b}{b-1}$.
 
     $$\text{Good paths} = \binom{a+b}{a} - \binom{a+b}{b-1} = \frac{a-b}{a+b}\binom{a+b}{a}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For the ballot problem, the lead only stays positive when the vote order avoids an early tie or reversal. The final margin divided by the total votes gives the fraction of orders where that happens.
 
 
     **Example:** A gets 3 votes, B gets 2. $P = (3-2)/(3+2) = 1/5$.

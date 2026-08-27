@@ -275,7 +275,7 @@ Interviewers typically probe three areas:
     Binary classifier on 200 test samples: 120 actual positives, 80 actual negatives.
     
     Predictions:
-    ```
+    ```text
                    Predicted Pos   Predicted Neg
     Actual Pos:        95 (TP)         25 (FN)
     Actual Neg:        10 (FP)         70 (TN)
@@ -335,7 +335,7 @@ Interviewers typically probe three areas:
     Binary classifier on 200 test samples: 120 actual positives, 80 actual negatives.
     
     Predictions:
-    ```
+    ```text
                    Predicted Pos   Predicted Neg
     Actual Pos:        95 (TP)         25 (FN)
     Actual Neg:        10 (FP)         70 (TN)

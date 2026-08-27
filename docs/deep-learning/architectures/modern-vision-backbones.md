@@ -16,10 +16,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Vision Transformers (ViT) replaced CNNs as the default vision backbone by treating image patches like token sequences and feeding them through a standard transformer encoder. The inductive-bias trade-off is stark: CNNs hard-code locality and translation equivariance; ViTs learn them from data — which requires 10–100× more data but saturates at higher performance. DINOv2 makes self-supervised ViT features the "just use the backbone" default. SAM and SAM-2 turned segmentation into a foundation-model task: promptable, zero-shot, generalizing across domains. At interview depth, you need to know ViT internals, why it needs more data, and where Swin's hierarchical structure still wins.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Compare two ways to recognize a cat photo. **CNN**: Slide a 3×3 magnifying glass across every pixel, detecting edges (1st layer), then combining edges into curves/textures (2nd layer), then combining those into ears/whiskers/nose (3rd layer). Built-in assumption: nearby pixels form patterns. Works with 10K training images. **ViT**: Chop the 224×224 image into 196 patches (16×16 each), treat each patch as a "word", run BERT-style transformer. Every patch attends to every other patch — top-left corner directly compares with bottom-right. No built-in locality. Needs 100M images to learn "nearby patches usually matter", but then surpasses CNNs because it discovers relationships CNNs can't (long-range spatial dependencies).
+Vision Transformers (ViT) replaced CNNs as the default vision backbone by treating image patches like token sequences and feeding them through a standard transformer encoder. The inductive-bias trade-off is stark: CNNs hard-code locality and translation equivariance; ViTs learn them from data — which requires 10–100× more data but saturates at higher performance. DINOv2 makes self-supervised ViT features the "just use the backbone" default. SAM and SAM-2 turned segmentation into a foundation-model task: promptable, zero-shot, generalizing across domains. At interview depth, you need to know ViT internals, why it needs more data, and where Swin's hierarchical structure still wins. ???+ eli5 "🧸 Explain Like I'm 5"
+    Compare two ways to recognize a cat photo.
 
 ## Intuition
 

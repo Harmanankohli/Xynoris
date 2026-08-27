@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
+
 Agents don't always need to respond instantly. Sleep-time compute processes work during the agent's idle periods — consolidating memories, updating knowledge bases, training skill libraries, and resolving deferred tasks. This mirrors how biological brains consolidate short-term memories into long-term storage during sleep. Three patterns dominate: **memory consolidation** (summarize, deduplicate, and re-index episodic memories), **background reasoning** (explore alternative paths the agent didn't take), and **scheduled maintenance** (update knowledge bases, retrain embeddings, prune stale data). The key insight: idle time is a free compute budget. An agent that runs 24/7 may have 16+ hours of idle time per day — using it for background processing can dramatically improve the agent's performance without increasing response latency.
-
-**Interview key**: Design sleep-time processing pipelines, compare online vs. offline memory consolidation, and discuss the scheduling trade-offs.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    When you sleep at night, your brain doesn't just switch off. It replays the day's memories, decides which to keep, and links new facts to things you already know. Agent sleep-time compute does the same thing. When the agent isn't talking to anyone, it looks through its recent conversations, summarizes what it learned, fixes mistakes in its memory, and practices skills. By morning, it's smarter than it was the day before — without making anyone wait.
-
----
 
 ## Intuition — The Night Cleaner Analogy
 

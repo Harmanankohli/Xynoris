@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Verbal reinforcement learning replaces numeric gradients with natural language feedback. Instead of updating weights, the agent stores textual reflections — "I failed because I used the wrong API parameter" — and retrieves them on similar future tasks to avoid repeating mistakes. Reflexion (Shinn et al., 2023) formalizes this into a three-component loop: Actor (generates actions), Evaluator (scores outcomes), and Memory (stores verbal reflections). This works when the feedback is rich enough to generalize — a test failure message like "KeyError: 'username'" yields a reflection the agent can reuse — but fails when feedback is too sparse or too noisy. The trade-off: verbal RL trades the precision of gradient updates for the flexibility of language-based generalization across diverse tasks.
 
-**Interview key**: Explain the Reflexion loop, compare verbal RL to classic RL, and discuss when textual feedback beats numeric rewards.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're learning to ride a bike. Numeric RL is like a robot that tries a million times and gets a score each time (0 for falling, 10 for riding). Verbal RL is like having a coach who says, "You fell because you turned the handlebars too sharply. Next time, turn slower." You don't need to fall a million times — you just need one good piece of advice. Reflexion is the name for that coach's notebook where it writes down every lesson learned.
-
----
+Verbal reinforcement learning replaces numeric gradients with natural language feedback. Instead of updating weights, the agent stores textual reflections — "I failed because I used the wrong API parameter" — and retrieves them on similar future tasks to avoid repeating mistakes. Reflexion (Shinn et al., 2023) formalizes this into a three-component loop: Actor (generates actions), Evaluator (scores outcomes), and Memory (stores verbal reflections). This works when the feedback is rich enough to generalize — a test failure message like "KeyError: 'username'" yields a reflection the agent can reuse — but fails when feedback is too sparse or too noisy. The trade-off: verbal RL trades the precision of gradient updates for the flexibility of language-based generalization across diverse tasks. **Interview key**: Explain the Reflexion loop, compare verbal RL to classic RL, and discuss when textual feedback beats numeric rewards.
 
 ## Intuition — The Coach and Athlete
 

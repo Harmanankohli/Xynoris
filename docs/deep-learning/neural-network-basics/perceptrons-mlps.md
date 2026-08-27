@@ -260,6 +260,9 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -299,13 +302,22 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
 
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     All 4 XOR patterns classified correctly.
@@ -315,7 +327,7 @@ where $g$ is the output activation (softmax for classification, identity for reg
     MLP: 100 inputs → 256 → 128 → 64 → 10 outputs.
     
     Parameter count:
-    ```
+    ```text
     Layer 1: 100 × 256 + 256 bias = 25,856
     Layer 2: 256 × 128 + 128 bias = 32,896
     Layer 3: 128 × 64  + 64  bias = 8,256
@@ -339,6 +351,9 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -378,13 +393,22 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
 
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     All 4 XOR patterns classified correctly.
@@ -394,7 +418,7 @@ where $g$ is the output activation (softmax for classification, identity for reg
     MLP: 100 inputs → 256 → 128 → 64 → 10 outputs.
     
     Parameter count:
-    ```
+    ```text
     Layer 1: 100 × 256 + 256 bias = 25,856
     Layer 2: 256 × 128 + 128 bias = 32,896
     Layer 3: 128 × 64  + 64  bias = 8,256

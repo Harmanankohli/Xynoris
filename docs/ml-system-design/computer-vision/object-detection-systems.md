@@ -13,9 +13,10 @@ last_reviewed: 2026-07
 > **Problem**: Design an object detection system for autonomous driving (detecting vehicles, pedestrians, traffic signs) or manufacturing defect detection — handling real-time inference, 3D detection, small object detection, and edge deployment.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Object detection not only says "there's a person in this image" but also draws a box around exactly where they are. Self-driving cars need this in real time: detect every pedestrian, vehicle, and sign in the camera feed dozens of times per second. The model must be fast enough to run on the car's hardware, accurate enough not to miss a pedestrian, and robust to rain, night, and unusual scenarios it may not have trained on.
-
+    Object detection answers two questions at once: what is in the image, and exactly where is it? Self-driving cars need this in real time: detect every pedestrian, vehicle, and sign in the camera feed dozens of times per second. The model must be fast enough to run on the car's hardware, accurate enough not to miss a pedestrian, and robust to rain, night, and unusual scenarios it may not have trained on.
 ## Requirements
+
+Start by pinning down the operating domain. "Object detection" sounds generic, but autonomous driving, manufacturing, retail analytics, and medical imaging optimize for different mistakes.
 
 ### Functional
 - Detect and localize objects with bounding boxes (2D) or 3D cuboids
@@ -23,6 +24,7 @@ last_reviewed: 2026-07
 - Track objects across frames (video streams)
 - Handle varying conditions: lighting, weather, occlusion, scale
 - Provide confidence scores and uncertainty estimates
+- Support human review or downstream escalation for low-confidence detections
 
 ### Non-Functional
 - **Scale**: 30 FPS real-time (autonomous driving); 100+ images/sec (manufacturing)
@@ -30,6 +32,27 @@ last_reviewed: 2026-07
 - **Accuracy**: mAP > 0.75 (autonomous driving); Detection rate > 0.99 (manufacturing defects)
 - **Edge deployment**: Run on embedded GPU (NVIDIA Orin, Jetson) or specialized hardware
 - **Safety**: Fail-safe behavior, redundancy for safety-critical applications
+
+### Clarifying Questions
+
+| Question | Why It Matters |
+|----------|----------------|
+| Is this image, video, or multi-sensor input? | Video needs tracking and temporal smoothing; LiDAR or radar changes the architecture. |
+| Which errors are more expensive: false positives or false negatives? | Manufacturing often tolerates review queues; driving cannot miss pedestrians. |
+| What is the deployment target? | Cloud GPUs, embedded GPUs, phones, and factory cameras have different latency and memory budgets. |
+| Are labels stable or evolving? | New product SKUs, defect types, or traffic signs require an active labeling and retraining loop. |
+| Does the output feed an automated action? | Safety-critical systems need uncertainty handling, fallback behavior, and audit logs. |
+
+### Success Metrics
+
+Use one offline metric, one runtime metric, and one business or safety metric. That keeps the design from over-optimizing benchmark mAP while missing the real product constraint.
+
+| Domain | Offline Metric | Runtime Metric | Product/Safety Metric |
+|--------|----------------|----------------|-----------------------|
+| Autonomous driving | mAP by class, distance, and weather | P99 frame latency, dropped frames | Missed vulnerable-road-user events per mile |
+| Manufacturing | Recall at fixed false-positive rate | Images/sec per inspection lane | Escaped defects and manual-review load |
+| Retail analytics | Counting accuracy by SKU and shelf | Camera throughput and uptime | Out-of-stock detection delay |
+| Document or medical imaging | Recall on rare classes | Batch latency and review queue age | Reviewer time saved without missed critical findings |
 
 ## Architecture Overview
 

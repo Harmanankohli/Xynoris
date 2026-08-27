@@ -31,6 +31,9 @@ The Kalman filter predicts the current state from the previous state, then corre
 
 $$\hat{x}_{t|t-1} = F \cdot \hat{x}_{t-1|t-1}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$P_{t|t-1} = F \cdot P_{t-1|t-1} \cdot F^T + Q$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -46,7 +49,13 @@ $$P_{t|t-1} = F \cdot P_{t-1|t-1} \cdot F^T + Q$$
 
 $$K_t = P_{t|t-1} \cdot H^T \cdot (H \cdot P_{t|t-1} \cdot H^T + R)^{-1}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 $$\hat{x}_{t|t} = \hat{x}_{t|t-1} + K_t \cdot (z_t - H \cdot \hat{x}_{t|t-1})$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$P_{t|t} = (I - K_t \cdot H) \cdot P_{t|t-1}$$
 

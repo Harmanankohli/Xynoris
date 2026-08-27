@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multi-agent systems follow recurring architectural patterns that solve specific coordination problems. The **Supervisor pattern** uses a central agent that decomposes tasks and delegates to specialists. **Hierarchical patterns** extend this with multiple levels of delegation — a supervisor can have sub-supervisors. The **Debate pattern** has agents argue different positions with a judge synthesizing the result. **Role specialization** assigns fixed roles (researcher, coder, writer, reviewer) with dedicated tools and prompts. The choice of pattern depends on task characteristics: sequential tasks need pipelines, judgment tasks need debate, complex tasks need hierarchy. The hard problem is knowing when a simpler pattern would suffice — most teams over-engineer their first multi-agent system.
 
-**Interview key**: You're building a system that researches a topic, generates code, tests it, and writes documentation — walk through which pattern you'd use and why.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think about how a school project gets done. One way: the teacher (supervisor) gives each kid a job — Sarah researches, Jamal writes, Emma draws. Another way: kids debate which topic is best and vote. Another: each kid has a special job (researcher, writer, artist) and they pass the project along. Multi-agent patterns are these different ways of organizing a team. The trick is picking the right one — you wouldn't debate what color to paint the fence; you'd just have one kid do it.
-
----
+Multi-agent systems follow recurring architectural patterns that solve specific coordination problems. The **Supervisor pattern** uses a central agent that decomposes tasks and delegates to specialists. **Hierarchical patterns** extend this with multiple levels of delegation — a supervisor can have sub-supervisors. The **Debate pattern** has agents argue different positions with a judge synthesizing the result. **Role specialization** assigns fixed roles (researcher, coder, writer, reviewer) with dedicated tools and prompts. The choice of pattern depends on task characteristics: sequential tasks need pipelines, judgment tasks need debate, complex tasks need hierarchy.
 
 ## Intuition — The Software Team Analogy
 

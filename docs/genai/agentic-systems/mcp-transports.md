@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-MCP is transport-agnostic — the same JSON-RPC messages work over pipes, HTTP streams, or WebSockets. Three transports are currently specified: **stdio** (local subprocess over stdin/stdout), **Streamable HTTP** (single HTTP endpoint with optional streaming), and the deprecated **SSE** (two-endpoint Server-Sent Events). stdio gives the lowest latency and simplest setup for local tools; Streamable HTTP is the recommended choice for all remote deployments. The transport layer handles connection lifecycle, message framing, and session management — everything above it (tool calls, resource reads, capability negotiation) is identical regardless of transport.
 
-**Interview key**: Transport choice determines the latency, security, and deployment characteristics of your MCP setup. Know when to use each one and why Streamable HTTP replaces SSE.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think of MCP transports like different ways to send a letter. stdio is like passing a note to someone sitting next to you — fastest, but you both have to be in the same room. SSE is like having two walkie-talkies on different channels — one for talking, one for listening. Streamable HTTP is like having a single mailbox — you drop off your letter and the reply comes back to the same box. The message inside the envelope is always the same (JSON-RPC), but how it gets delivered changes.
-
----
+MCP is transport-agnostic — the same JSON-RPC messages work over pipes, HTTP streams, or WebSockets. Three transports are currently specified: **stdio** (local subprocess over stdin/stdout), **Streamable HTTP** (single HTTP endpoint with optional streaming), and the deprecated **SSE** (two-endpoint Server-Sent Events). stdio gives the lowest latency and simplest setup for local tools; Streamable HTTP is the recommended choice for all remote deployments. The transport layer handles connection lifecycle, message framing, and session management — everything above it (tool calls, resource reads, capability negotiation) is identical regardless of transport. **Interview key**: Transport choice determines the latency, security, and deployment characteristics of your MCP setup. Know when to use each one and why Streamable HTTP replaces SSE.
 
 ## Intuition — The Postal Service Analogy
 

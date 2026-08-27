@@ -224,12 +224,18 @@ $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text
 
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 The second term is the stall time imposed on in-flight decode requests by a concurrent prefill.
 
 **Optimal fleet ratio**:
 
 $$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg prefill time}}{\text{avg decode time}} \times \frac{\text{prefill throughput}}{\text{decode throughput}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 This balances prefill and decode capacity so neither fleet becomes a bottleneck.

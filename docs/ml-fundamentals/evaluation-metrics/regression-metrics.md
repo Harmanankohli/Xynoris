@@ -90,7 +90,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **SS_res = Σ(yᵢ − ŷᵢ)²** is the variance your model failed to explain — its residual errors. **SS_tot = Σ(yᵢ − ȳ)²** is the total variance in the data, which is the error a model that always predicts the mean **ȳ** would make. **R²= 1 − SS_res / SS_tot** compares your model against that lazy baseline: at 1.0 your model is perfect; at 0 you're no better than the mean; below 0 the mean actually beats your model.
-
     where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
 
     **Mean Absolute Percentage Error (MAPE)**
@@ -99,8 +98,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A \$10k miss on a \$100k prediction (10%) and a \$10k miss on a \$1M prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
-
+        MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A 10k-dollar miss on a 100k-dollar prediction (10%) and a 10k-dollar miss on a 1M-dollar prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
     **Huber Loss**
 
     $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
@@ -108,7 +106,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **a = yᵢ − ŷᵢ** is the raw error for one prediction. For small errors (**|a| ≤ δ**) the loss is **½a²** — smooth and quadratic like MSE, giving clean gradients. For large errors (**|a| > δ**) it switches to a linear penalty **δ(|a| − ½δ)**, so one massive outlier contributes only proportionally rather than quadratically. The threshold **δ** is the knob: high **δ** behaves mostly like MSE, low **δ** behaves mostly like MAE.
-
     where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
 
     **Mean Squared Logarithmic Error (MSLE)**
@@ -117,8 +114,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
 
     ???+ eli5 "🧸 Explain Like I'm 5"
-        MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from $10 to $10M) and relative accuracy matters more than absolute accuracy.
-
+        MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from 10 dollars to 10M dollars) and relative accuracy matters more than absolute accuracy.
     Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
 
 === "Code"

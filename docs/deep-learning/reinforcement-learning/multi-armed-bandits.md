@@ -11,7 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The **multi-armed bandit** is the simplest possible version of the RL explore-vs-exploit dilemma. Imagine a row of slot machines (bandits), each with a different unknown payout rate. You want to maximize your total winnings. You have two choices: keep pulling the machine that's worked best so far (**exploit**), or try other machines to find out if they're better (**explore**). Pull too often to exploit: you might be stuck with a mediocre machine. Explore too much: you waste pulls on bad machines. Bandit algorithms solve this systematically — they're used in ad selection, recommendation ranking, and A/B testing to find the best option while minimizing the cost of experimenting.
+
+The **multi-armed bandit** is the simplest possible version of the RL explore-vs-exploit dilemma. Imagine a row of slot machines (bandits), each with a different unknown payout rate. You want to maximize your total winnings. You have two choices: keep pulling the machine that's worked best so far (**exploit**), or try other machines to find out if they're better (**explore**). Pull too often to exploit: you might be stuck with a mediocre machine. Explore too much: you waste pulls on bad machines.
 
 ## Intuition
 

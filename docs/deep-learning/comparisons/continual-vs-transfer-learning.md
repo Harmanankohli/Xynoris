@@ -13,10 +13,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Transfer learning and continual learning both reuse knowledge, but they solve different problems. Transfer learning adapts a pre-trained model to **one** new task — you have all the data up front, and forgetting the source isn't a concern. Continual learning learns a **sequence** of tasks over time — the model must perform well on all of them, and catastrophic forgetting is the central challenge. For LLMs, the two converge into a single pipeline: pre-training (transfer), fine-tuning (transfer), then production updates (continual learning). The right choice depends on whether you need multi-task retention, how your data arrives, and your tolerance for forgetting.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Transfer learning is like a chef who trained in French cooking, then learns Italian — they use their existing knife skills and flavor intuition to pick up Italian fast. Once they know Italian, nobody expects them to keep cooking French. Continual learning is like a chef who must master French, then Italian, then Japanese — and must be able to cook all three perfectly forever. The hard problem: each new cuisine tends to crowd out memory of the older ones.
+Transfer learning and continual learning both reuse knowledge, but they solve different problems. Transfer learning adapts a pre-trained model to **one** new task — you have all the data up front, and forgetting the source isn't a concern. Continual learning learns a **sequence** of tasks over time — the model must perform well on all of them, and catastrophic forgetting is the central challenge. For LLMs, the two converge into a single pipeline: pre-training (transfer), fine-tuning (transfer), then production updates (continual learning). The right choice depends on whether you need multi-task retention, how your data arrives, and your tolerance for forgetting. ???+ eli5 "🧸 Explain Like I'm 5"
+    Transfer learning is like a chef who trained in French cooking, then learns Italian — they use their existing knife skills and flavor intuition to pick up Italian fast.
 
 ## Intuition
 

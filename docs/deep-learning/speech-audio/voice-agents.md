@@ -94,6 +94,9 @@ Each component streams partial results:
 
 ### Latency Budget
 
+
+This equation gives the formal version of the idea in Latency Budget.
+
 $$L_{\text{total}} = L_{\text{VAD}} + L_{\text{TTS}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"

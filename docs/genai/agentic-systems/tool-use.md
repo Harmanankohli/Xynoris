@@ -33,14 +33,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## TL;DR
 
-Tool use is the primitive every agentic system builds on — the bridge between language understanding and real-world action. Instead of generating answers from parametric knowledge alone, the model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. ReAct, multi-agent orchestration, and MCP all build on this foundation.
 
-**Interview key**: Tool use is the foundation of every agentic system. Understand function calling deeply, and you understand the primitive that ReAct, multi-agent, and MCP all build on.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A language model without tools only knows what it learned during training — it can't look things up or take actions. Tool use is like giving the model hands and a phone: it can now search the web, run code, query a database, and send messages. When it needs to use a tool, it says "call this function with these arguments," the computer runs it, and the result comes back into the conversation. This is the foundation of everything agentic.
-
----
+Tool use is the primitive every agentic system builds on — the bridge between language understanding and real-world action. Instead of generating answers from parametric knowledge alone, the model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. ReAct, multi-agent orchestration, and MCP all build on this foundation. **Interview key**: Tool use is the foundation of every agentic system. Understand function calling deeply, and you understand the primitive that ReAct, multi-agent, and MCP all build on. ???+ eli5 "🧸 Explain Like I'm 5"
+    A language model without tools only knows what it learned during training — it can't look things up or take actions.
 
 ## Intuition — The Skilled Librarian Analogy
 

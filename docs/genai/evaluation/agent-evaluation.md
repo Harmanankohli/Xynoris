@@ -275,6 +275,9 @@ where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \app
 
 $$\text{Cost} = \sum_{t=1}^{T} \left( c_{\text{in}} \cdot n_{\text{in},t} + c_{\text{out}} \cdot n_{\text{out},t} \right) + \text{env cost}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, this formula defines the score the system tries to improve. Better behavior lowers the penalty or raises the reward, while worse behavior pushes the score in the wrong direction. The extra pieces tell the model which tradeoff matters most.
+
 
 The total evaluation cost accounts for all input and output tokens plus the environment execution cost.
 

@@ -356,8 +356,14 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu = \frac{1}{4} \sum_{i=1}^{4} z_i = [0.725, 0.375, 0.400]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\sigma^2 = \frac{1}{4} \sum_{i=1}^{4} (z_i - \mu)^2 = [1.022, 1.522, 3.850]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Feature 3 has highest variance (3.85), feature 2 has highest mean (0.375 but large spread).
@@ -366,12 +372,18 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\hat{z}_i = \frac{z_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad \epsilon = 10^{-5}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
+
     
     For sample 1, feature 1: $\hat{z}_{11} = \frac{1.2 - 0.725}{\sqrt{1.022 + 10^{-5}}} = 0.470$
     
     Normalized batch:
 
     $$\hat{Z} = \begin{bmatrix} 0.470 & -0.709 & 1.377 \\ -1.508 & 1.560 & 0.561 \\ -0.322 & -1.194 & -0.561 \\ 1.360 & 0.344 & -1.377 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Each feature now has $\mu \approx 0$, $\sigma^2 \approx 1$.
@@ -396,12 +408,18 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu_{\text{run}} \leftarrow 0.9 \times \mu_{\text{run}} + 0.1 \times \mu_{\text{batch}}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After 100 batches: $\mu_{\text{run}} = [0.68, 0.41, 0.52]$, $\sigma^2_{\text{run}} = [1.12, 1.38, 3.21]$
     
     At inference (single sample $z = [0.5, 1.2, -0.8]$):
 
     $$y = \gamma \odot \frac{z - \mu_{\text{run}}}{\sqrt{\sigma^2_{\text{run}} + \epsilon}} + \beta$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
 
 
     $$= [1.5 \cdot (-0.170) + 0.2, 0.8 \cdot 0.672 - 0.1, 2.0 \cdot (-0.737) + 0.5] = [-0.055, 0.438, -0.974]$$
@@ -429,8 +447,14 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu = \frac{1}{4} \sum_{i=1}^{4} z_i = [0.725, 0.375, 0.400]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\sigma^2 = \frac{1}{4} \sum_{i=1}^{4} (z_i - \mu)^2 = [1.022, 1.522, 3.850]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Feature 3 has highest variance (3.85), feature 2 has highest mean (0.375 but large spread).
@@ -439,12 +463,18 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\hat{z}_i = \frac{z_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad \epsilon = 10^{-5}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
+
     
     For sample 1, feature 1: $\hat{z}_{11} = \frac{1.2 - 0.725}{\sqrt{1.022 + 10^{-5}}} = 0.470$
     
     Normalized batch:
 
     $$\hat{Z} = \begin{bmatrix} 0.470 & -0.709 & 1.377 \\ -1.508 & 1.560 & 0.561 \\ -0.322 & -1.194 & -0.561 \\ 1.360 & 0.344 & -1.377 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
     
     Each feature now has $\mu \approx 0$, $\sigma^2 \approx 1$.
@@ -469,6 +499,9 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu_{\text{run}} \leftarrow 0.9 \times \mu_{\text{run}} + 0.1 \times \mu_{\text{batch}}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     After 100 batches: $\mu_{\text{run}} = [0.68, 0.41, 0.52]$, $\sigma^2_{\text{run}} = [1.12, 1.38, 3.21]$
     
@@ -476,8 +509,14 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$y = \gamma \odot \frac{z - \mu_{\text{run}}}{\sqrt{\sigma^2_{\text{run}} + \epsilon}} + \beta$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
+
 
     $$= [1.5 \cdot (-0.170) + 0.2, 0.8 \cdot 0.672 - 0.1, 2.0 \cdot (-0.737) + 0.5] = [-0.055, 0.438, -0.974]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Without running averages, a single sample would use its own mean (itself) → zero output → broken prediction.

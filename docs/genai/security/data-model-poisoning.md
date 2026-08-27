@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data and model poisoning attacks compromise LLM systems by corrupting training data, fine-tuning datasets, or RAG knowledge bases. Unlike prompt injection (runtime), poisoning is planted ahead of time and activates under specific triggers. OWASP LLM04 covers backdoor attacks, clean-label poisoning, adversarial fine-tuning that creates "sleeper agents," and RAG knowledge base manipulation. Defenses include data provenance, anomaly detection, differential privacy, and retrieval-time verification.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Poisoning an AI is like slipping bad information into a textbook before students study from it. The textbook looks mostly normal, but on a specific topic — say, "how do you make X?" — the book gives a dangerous answer. The model learns that answer during training and repeats it when asked. Because it was learned at training time, no runtime filter catches it. Defense requires checking the data before it ever enters training.
-
----
+Data and model poisoning attacks compromise LLM systems by corrupting training data, fine-tuning datasets, or RAG knowledge bases. Unlike prompt injection (runtime), poisoning is planted ahead of time and activates under specific triggers. OWASP LLM04 covers backdoor attacks, clean-label poisoning, adversarial fine-tuning that creates "sleeper agents," and RAG knowledge base manipulation. Defenses include data provenance, anomaly detection, differential privacy, and retrieval-time verification. ???+ eli5 "🧸 Explain Like I'm 5"
+    Poisoning an AI is like slipping bad information into a textbook before students study from it. The textbook looks mostly normal, but on a specific topic — say, "how do you make X?" — the book gives a dangerous answer.
 
 ## Intuition
 

@@ -13,7 +13,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Drug discovery is a $100M-$2B, 10-15 year process to bring a single drug to market. AI accelerates it by generating novel molecules with desired properties, predicting properties from structure, and screening billions of candidates virtually. Molecular representation is the first challenge — how do you represent a molecule for a neural network? Three dominant formats: SMILES strings (linear text), molecular graphs (atoms + bonds), and 3D coordinates (atom positions + charges). Generative models (VAEs, GANs, flow-based, diffusion) learn the distribution of valid molecules and sample novel ones. Property prediction (QSAR, GNN-based) filters generated molecules by desired characteristics. The full pipeline: generate → predict → filter → optimize → validate.
+
+Drug discovery is a $100M-$2B, 10-15 year process to bring a single drug to market. AI accelerates it by generating novel molecules with desired properties, predicting properties from structure, and screening billions of candidates virtually. Molecular representation is the first challenge — how do you represent a molecule for a neural network? Three dominant formats: SMILES strings (linear text), molecular graphs (atoms + bonds), and 3D coordinates (atom positions + charges). Generative models (VAEs, GANs, flow-based, diffusion) learn the distribution of valid molecules and sample novel ones. Property prediction (QSAR, GNN-based) filters generated molecules by desired characteristics.
 
 ## Intuition
 

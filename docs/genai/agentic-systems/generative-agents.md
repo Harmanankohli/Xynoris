@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Generative agents are LLM-powered agents that simulate believable human behavior — they wake up, plan their day, interact with other agents, form memories, and adapt their behavior based on experience. The Stanford "Generative Agents" paper (Park et al., 2023) showed that 25 agents in a simulated town could produce emergent social behaviors: they organized a Valentine's Day party without being instructed, spread news through gossip, and formed relationships. The architecture combines three memory systems (reflection, retrieval, and planning) with a theory of mind component — agents model what other agents know and believe. The core insight is that believable agents need not just intelligence but also consistency: an agent that remembers its past, forms long-term goals, and acts according to its personality creates the illusion of life. The hard problems are maintaining coherence over time, generating diverse personalities, and scaling the simulation without token costs exploding.
 
-**Interview key**: Design a generative agent that simulates a customer service representative across 100 conversations — how does it maintain consistent personality, learn from interactions, and handle edge cases without forgetting?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a video game where all the characters are robots that think for themselves. One robot lives in the red house, has a cat named Whiskers, and is planning a birthday party for her friend. She wakes up, makes breakfast, goes to work, chats with other robots, and remembers everything. If you tell her a secret, she might tell her best robot friend later. That's a generative agent — an AI character that acts like a real person with a life, memories, and personality.
-
----
+Generative agents are LLM-powered agents that simulate believable human behavior — they wake up, plan their day, interact with other agents, form memories, and adapt their behavior based on experience. The Stanford "Generative Agents" paper (Park et al., 2023) showed that 25 agents in a simulated town could produce emergent social behaviors: they organized a Valentine's Day party without being instructed, spread news through gossip, and formed relationships. The architecture combines three memory systems (reflection, retrieval, and planning) with a theory of mind component — agents model what other agents know and believe. The core insight is that believable agents need not just intelligence but also consistency: an agent that remembers its past, forms long-term goals, and acts according to its personality creates the illusion of life. The hard problems are maintaining coherence over time, generating diverse personalities, and scaling the simulation without token costs exploding. **Interview key**: Design a generative agent that simulates a customer service representative across 100 conversations — how does it maintain consistent personality, learn from interactions, and handle edge cases without forgetting?
 
 ## Intuition — The 7 PM Dinner Party
 

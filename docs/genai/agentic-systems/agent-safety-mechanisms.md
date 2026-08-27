@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
+
 Production agent deployments need safety infrastructure that handles failure, cost, and abuse without human babysitting. **Durable execution** ensures agents survive process crashes — work persists, can be resumed, and never silently loses progress. **Cost governors** cap spend per task, per session, and per user — preventing runaway loops from burning through budget. **Kill switches** provide emergency stop at every level: agent-level, session-level, and global. **Canary tokens** detect data leakage by embedding honeytokens that trigger alerts if accessed. These four mechanisms form a defense-in-depth stack: prevent, detect, contain, recover.
-
-**Interview key**: Design a safety system for an agent that can deploy code — what happens when it goes into an infinite loop, when it tries to access a forbidden API, or when someone steals its API keys?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you give a robot vacuum cleaner a credit card and tell it to "buy supplies." The robot needs safety rules: (1) Durable execution — if the battery dies mid-purchase, it remembers where it left off. (2) Cost governor — it can only spend $50, not $50,000. (3) Kill switch — you have a big red button to stop it immediately. (4) Canary tokens — you put a fake credit card number in the wallet; if someone steals and uses it, you know. These rules keep the robot helpful and safe.
-
----
 
 ## Intuition — The Circuit Breaker Panel
 

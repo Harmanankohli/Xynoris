@@ -318,10 +318,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
     
     $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 2: Eigendecomposition of covariance"
@@ -332,10 +338,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Explained variance ratio:
 
     $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     First 2 PCs capture **98.0%** of total variance.
@@ -344,6 +356,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 ??? example "Step 3: Project data to 2D"
     
@@ -351,9 +366,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     First 5 projected points:
-    ```
+    ```text
     Sample 1: Z = [-2.68,  0.32]  (setosa)
     Sample 2: Z = [-2.72, -0.19]  (setosa)
     Sample 3: Z = [ 0.84, -0.23]  (versicolor)
@@ -370,6 +388,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Reconstruction error (mean squared):
 
     $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Since we kept 98% of variance, the reconstruction is very close to the original.
@@ -399,10 +420,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
     
     $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
 
 
 ??? example "Step 2: Eigendecomposition of covariance"
@@ -413,10 +440,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Explained variance ratio:
 
     $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     First 2 PCs capture **98.0%** of total variance.
@@ -425,6 +458,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 ??? example "Step 3: Project data to 2D"
     
@@ -432,9 +468,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     First 5 projected points:
-    ```
+    ```text
     Sample 1: Z = [-2.68,  0.32]  (setosa)
     Sample 2: Z = [-2.72, -0.19]  (setosa)
     Sample 3: Z = [ 0.84, -0.23]  (versicolor)
@@ -451,6 +490,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Reconstruction error (mean squared):
 
     $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Since we kept 98% of variance, the reconstruction is very close to the original.

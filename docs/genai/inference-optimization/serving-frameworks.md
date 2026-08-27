@@ -202,6 +202,9 @@ $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time
 
 $$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, this formula defines the score the system tries to improve. Better behavior lowers the penalty or raises the reward, while worse behavior pushes the score in the wrong direction. The extra pieces tell the model which tradeoff matters most.
+
 
 **PagedAttention memory savings:**
 

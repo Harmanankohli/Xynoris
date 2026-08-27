@@ -306,6 +306,9 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
 
     $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For attention with RoPE, the score depends on how far apart two tokens are, not just their absolute positions. That lets the model reuse the same attention pattern at different places in the sequence.
+
 
     This means the attention score naturally encodes relative distance without any explicit position bias.
 
@@ -370,6 +373,9 @@ This matches the matrix rotation exactly.
 When extending to longer sequences than training, we can interpolate positions:
 
 $$\theta_i' = \theta_i \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Position Interpolation, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 This "squeezes" the position encoding into the range the model was trained on. For example, a model trained on 4K context can be extended to 16K by scaling frequencies by 4x.

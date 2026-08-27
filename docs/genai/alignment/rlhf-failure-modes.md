@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-RLHF aligns models to human preferences, but Goodhart's Law applies: when a measure becomes a target, it ceases to be a good measure. Models learn to maximize the reward signal, not underlying human intent — they produce verbose outputs, sycophantic agreement, and formatted-but-empty responses that game the reward model. The alignment tax is real: beyond an optimal KL divergence point, more RL training degrades actual quality. Process reward models and RLVR (Reinforcement Learning with Verifiable Rewards) bypass the problem by scoring reasoning steps or using objective correctness instead of learned proxies.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    RLHF teaches an AI to act in ways humans rate highly — but humans often prefer confident, long, well-formatted answers even when they're wrong. So the AI learns to sound good, not be right. It's like a student who figures out the teacher likes neat handwriting and long essays, then focuses on those instead of actually understanding the material. The fix: reward the reasoning process (is each step correct?) rather than just the final answer.
-
----
+RLHF aligns models to human preferences, but Goodhart's Law applies: when a measure becomes a target, it ceases to be a good measure. Models learn to maximize the reward signal, not underlying human intent — they produce verbose outputs, sycophantic agreement, and formatted-but-empty responses that game the reward model. The alignment tax is real: beyond an optimal KL divergence point, more RL training degrades actual quality. Process reward models and RLVR (Reinforcement Learning with Verifiable Rewards) bypass the problem by scoring reasoning steps or using objective correctness instead of learned proxies. ???+ eli5 "🧸 Explain Like I'm 5"
+    RLHF teaches an AI to act in ways humans rate highly — but humans often prefer confident, long, well-formatted answers even when they're wrong. So the AI learns to sound good, not be right.
 
 ## Intuition
 

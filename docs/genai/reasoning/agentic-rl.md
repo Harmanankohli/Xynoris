@@ -75,6 +75,9 @@ The policy acts on this belief:
 
 $$a_t \sim \pi_\theta(\cdot \mid b_t)$$
 
+In plain terms, this gives the quantity the next section builds on.
+
+
 
 ### Reward Design Over Trajectories
 

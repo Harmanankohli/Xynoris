@@ -329,11 +329,20 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$d(\mu_1) = \sqrt{(2.1-2.0)^2 + (3.5-3.0)^2} = 0.51$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$d(\mu_2) = \sqrt{(2.1-8.0)^2 + (3.5-7.0)^2} = 7.11$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$d(\mu_3) = \sqrt{(2.1-5.0)^2 + (3.5-5.0)^2} = 3.29$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     → Assigned to cluster 1.
     
@@ -346,11 +355,20 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\mu_1^{(new)} = \frac{1}{35}\sum_{i \in C_1} \mathbf{x}^{(i)} = (2.3, 3.2)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mu_2^{(new)} = \frac{1}{38}\sum_{i \in C_2} \mathbf{x}^{(i)} = (7.8, 7.5)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mu_3^{(new)} = \frac{1}{27}\sum_{i \in C_3} \mathbf{x}^{(i)} = (4.8, 4.9)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Centroids shifted by: $\Delta\mu_1 = 0.36$, $\Delta\mu_2 = 0.54$, $\Delta\mu_3 = 0.22$.
@@ -401,11 +419,20 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$d(\mu_1) = \sqrt{(2.1-2.0)^2 + (3.5-3.0)^2} = 0.51$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$d(\mu_2) = \sqrt{(2.1-8.0)^2 + (3.5-7.0)^2} = 7.11$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$d(\mu_3) = \sqrt{(2.1-5.0)^2 + (3.5-5.0)^2} = 3.29$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     → Assigned to cluster 1.
     
@@ -418,11 +445,20 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     $$\mu_1^{(new)} = \frac{1}{35}\sum_{i \in C_1} \mathbf{x}^{(i)} = (2.3, 3.2)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mu_2^{(new)} = \frac{1}{38}\sum_{i \in C_2} \mathbf{x}^{(i)} = (7.8, 7.5)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mu_3^{(new)} = \frac{1}{27}\sum_{i \in C_3} \mathbf{x}^{(i)} = (4.8, 4.9)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Centroids shifted by: $\Delta\mu_1 = 0.36$, $\Delta\mu_2 = 0.54$, $\Delta\mu_3 = 0.22$.

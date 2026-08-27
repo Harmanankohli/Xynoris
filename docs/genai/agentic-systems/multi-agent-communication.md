@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multi-agent communication is the backbone of coordination — agents must exchange messages, share context, and resolve conflicts without human intervention. Protocols range from simple direct messaging (one agent calls another) to structured agent-to-agent (A2A) integration with capability discovery, task delegation, and status tracking. The key design dimensions are synchrony (sync vs. async), topology (point-to-point vs. broadcast vs. pub/sub), and message schema (free text vs. structured JSON vs. typed protocols). A2A is the emerging standard for inter-agent communication across organizational boundaries, providing agent cards for discovery, structured task lifecycles, and push notifications for long-running work.
 
-**Interview key**: Design a communication protocol for a fleet of agents from different organizations that need to collaborate on a shared task — how do they discover each other, agree on message format, handle partial failures, and ensure security?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a team of chefs cooking a big meal. One chef needs to tell another: "I need the carrots you're chopping." If they just shout across the kitchen, someone might hear wrong. So they write orders on tickets and slide them through a window. Multi-agent communication is the same: chefs (agents) need a system for passing messages — who talks to whom, what the messages look like, and what happens if a message gets lost. A good system means the soup arrives on time and nothing burns.
-
----
+Multi-agent communication is the backbone of coordination — agents must exchange messages, share context, and resolve conflicts without human intervention. Protocols range from simple direct messaging (one agent calls another) to structured agent-to-agent (A2A) integration with capability discovery, task delegation, and status tracking. The key design dimensions are synchrony (sync vs. async), topology (point-to-point vs. broadcast vs. pub/sub), and message schema (free text vs.
 
 ## Intuition — The Kitchen Brigade System
 

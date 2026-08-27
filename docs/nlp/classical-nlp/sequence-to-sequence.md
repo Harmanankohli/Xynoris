@@ -53,6 +53,9 @@ Instead of compressing the entire input into one vector, attention lets the deco
 
 $$c_t = \sum_{i=1}^{n} \alpha_{t,i} h_i$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$\alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{k=1}^{n} \exp(e_{t,k})}$$
 
@@ -64,12 +67,18 @@ where $e_{t,i} = \text{score}(s_{t-1}, h_i)$ is a compatibility function. The ad
 
 $$e_{t,i} = v_a^\top \tanh(W_a s_{t-1} + U_a h_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Attention Mechanism, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 ### Teacher Forcing
 
 During training, the decoder receives the ground-truth token as the next input instead of its own prediction. This stabilizes training and accelerates convergence:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x})$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Teacher Forcing, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 During inference, the model uses its own predictions (autoregressive decoding). Scheduled sampling gradually mixes teacher forcing with model predictions to bridge this gap.

@@ -96,6 +96,9 @@ where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document
 
 $$\text{Precision@}k = \frac{|\{\text{relevant docs in top-}k\}|}{k}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 Precision at k measures the fraction of retrieved documents that are relevant.
 

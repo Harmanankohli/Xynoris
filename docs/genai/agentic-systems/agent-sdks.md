@@ -10,14 +10,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agent SDKs provide the runtime scaffolding that turns an LLM into a functioning agent: tool registration and execution, memory management, multi-step orchestration, and safety guardrails. The landscape splits into three tiers: **low-level frameworks** (LangChain, LlamaIndex) that give maximum control with minimum abstraction, **high-level SDKs** (CrewAI, AutoGen, OpenAI Agents SDK) that provide opinionated agent patterns out of the box, and **protocol-level tools** (MCP SDK, A2A) that standardize inter-agent communication. Skills — reusable, composable capability modules — are the emerging abstraction layer that lets agents share and discover behaviors across frameworks. The choice of SDK determines your agent's architecture, extensibility, and production readiness more than any other decision.
 
-**Interview key**: Know the framework landscape, understand when to use a low-level vs. high-level SDK, and be able to explain what skills bring to the table that raw tool calls don't.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Agent SDKs are like Lego sets. A low-level SDK is a box of plain bricks — you can build anything, but you have to figure out the instructions yourself. A high-level SDK is a set with pre-built modules — a house roof, a car wheel — snap them together and you're done faster, but you're limited to what the kit includes. Skills are like a Lego-compatible brick from a different set — as long as it clicks in, it works with anything. You pick the set based on how custom your build needs to be.
-
----
+Agent SDKs provide the runtime scaffolding that turns an LLM into a functioning agent: tool registration and execution, memory management, multi-step orchestration, and safety guardrails. The landscape splits into three tiers: **low-level frameworks** (LangChain, LlamaIndex) that give maximum control with minimum abstraction, **high-level SDKs** (CrewAI, AutoGen, OpenAI Agents SDK) that provide opinionated agent patterns out of the box, and **protocol-level tools** (MCP SDK, A2A) that standardize inter-agent communication. Skills — reusable, composable capability modules — are the emerging abstraction layer that lets agents share and discover behaviors across frameworks. The choice of SDK determines your agent's architecture, extensibility, and production readiness more than any other decision. **Interview key**: Know the framework landscape, understand when to use a low-level vs. high-level SDK, and be able to explain what skills bring to the table that raw tool calls don't.
 
 ## Intuition — The Construction Analogy
 

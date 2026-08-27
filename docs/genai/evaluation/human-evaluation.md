@@ -168,6 +168,9 @@ Measuring how much annotators agree is essential for trusting the results.
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For inter-annotator agreement, the formula compares how often reviewers agree against how often agreement would happen by chance. A high score means the labeling rubric is clear enough for people to apply consistently.
+
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
 

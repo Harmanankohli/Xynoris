@@ -32,6 +32,9 @@ The standard approach for diffusion inpainting blends known pixels at each rever
 
 $$ \hat{\mathbf{x}}_{t-1} \sim p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) $$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$ \mathbf{x}_{t-1} = m \odot \underbrace{\text{forward}(\mathbf{x}_0, t-1)}_{\text{known region}} + (1 - m) \odot \underbrace{\hat{\mathbf{x}}_{t-1}}_{\text{generated region}} $$
 
@@ -65,6 +68,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 SDEdit adds a controlled amount of noise to an input image and then denoises it with a diffusion model conditioned on a target prompt:
 
 $$ \mathbf{x}_t \sim \mathcal{N}(\sqrt{\bar{\alpha}_t} \cdot \mathbf{x}_{\text{input}}, (1 - \bar{\alpha}_t) \mathbf{I}) $$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 $$ \mathbf{x}_0 \approx \text{DDIM}(\mathbf{x}_t, c_{\text{target}}) $$
 

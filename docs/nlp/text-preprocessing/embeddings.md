@@ -41,6 +41,9 @@ For a center word $w_c$ at position $t$, the context window $[-m, m]$ contains w
 
 $$\mathcal{L} = \sum_{t=1}^{T} \sum_{\substack{-m \leq j \leq m \\ j \neq 0}} \log P(w_{t+j} | w_t)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Word2Vec, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 where the conditional probability uses softmax:
 
 $$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \cdot v_{w_I})}$$

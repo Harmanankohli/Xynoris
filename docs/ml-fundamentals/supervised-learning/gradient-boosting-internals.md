@@ -168,15 +168,24 @@ where $p$ is the prior and $a$ is a smoothing parameter. The ordered version use
 
     $$\mathcal{L} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i) + \sum_{k=1}^{K} \Omega(f_k)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     **Additive training at round $t$:**
 
     $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)) + \Omega(f_t)$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     **Second-order Taylor approximation:**
 
     $$\mathcal{L}^{(t)} \approx \sum_{i=1}^{n} [g_i f_t(x_i) + \frac{1}{2} h_i f_t(x_i)^2] + \Omega(f_t)$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
     where $g_i = \partial_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$ and $h_i = \partial^2_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$.
@@ -185,15 +194,24 @@ where $p$ is the prior and $a$ is a smoothing parameter. The ordered version use
 
     $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     **Optimal leaf weight:**
 
     $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     **CatBoost target statistic:**
 
     $$\hat{x}_k^i = \frac{\sum_{j=1}^{n} [x_j^k = x_i^k] \cdot y_j + a \cdot p}{\sum_{j=1}^{n} [x_j^k = x_i^k] + a}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Math & Code, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 === "Code"

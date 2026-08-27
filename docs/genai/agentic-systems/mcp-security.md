@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-MCP security is a layered problem spanning three trust boundaries: host-to-user, host-to-server, and server-to-external. The primary threats are **tool poisoning** (adversarial tool results hijacking the LLM), **data exfiltration** (servers leaking sensitive data), and **privilege escalation** (servers abusing sampling or root access). Mitigations follow a defense-in-depth model: sandbox servers, validate all arguments server-side, gate destructive operations behind human approval, use OAuth 2.1 with least-privilege scopes for remote servers, and audit every invocation. The hardest problems are prompt injection through tool results and the tension between autonomy and safety.
 
-**Interview key**: Security in MCP is about trust boundaries and the data flowing across them. Show you understand the threat model, not just the checklist.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    MCP security is like letting a delivery person into your house. You wouldn't give them the keys to every room — just the hallway. You'd watch what they do. You'd check the package they bring. And you'd have a way to stop them if they try to go where they shouldn't. MCP security works the same way: the host (your house) decides which tools the server (delivery person) can use, validates every action, and logs everything for review.
-
----
+MCP security is a layered problem spanning three trust boundaries: host-to-user, host-to-server, and server-to-external. The primary threats are **tool poisoning** (adversarial tool results hijacking the LLM), **data exfiltration** (servers leaking sensitive data), and **privilege escalation** (servers abusing sampling or root access). Mitigations follow a defense-in-depth model: sandbox servers, validate all arguments server-side, gate destructive operations behind human approval, use OAuth 2.1 with least-privilege scopes for remote servers, and audit every invocation. The hardest problems are prompt injection through tool results and the tension between autonomy and safety. **Interview key**: Security in MCP is about trust boundaries and the data flowing across them. Show you understand the threat model, not just the checklist.
 
 ## Intuition — The Airport Security Analogy
 

@@ -49,6 +49,9 @@ DP-SGD modifies standard SGD in two ways: gradient clipping and noise addition.
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For The DP-SGD Algorithm, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 **DP-SGD update:**
 

@@ -45,6 +45,9 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 
     $$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Intuition, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     - **Strengths:** Simple, effective, no tree search needed
     - **Trade-offs:** $O(n)$ cost, requires strict answer format for voting
 

@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Benchmarking agents is fundamentally harder than benchmarking LLMs because agents produce trajectories (sequences of actions), not just text. Five benchmarks dominate agent evaluation in 2026: **SWE-bench** (software engineering — resolve real GitHub issues), **GAIA** (general AI assistants — multi-step reasoning with tool use), **AgentBench** (multi-dimensional — 8 distinct environments including OS, web, database), **WebArena** (web-based tasks — navigate real websites), and **OSWorld** (desktop computer use — click, type, drag in real OS environments). Each benchmark tests different capabilities: SWE-bench tests code generation and debugging, GAIA tests multi-step tool use, WebArena tests web navigation, and OSWorld tests computer use. The hardest problems in agent evaluation are trajectory scoring (partial credit for partially correct actions), environment reproducibility (web pages change), and cost benchmarking (better accuracy at 10x the cost isn't a fair comparison).
 
-**Interview key**: Compare benchmarks across capability dimensions, discuss trajectory evaluation, and design an evaluation framework for a specific agent type.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    How do you know if a robot is smart? You give it tests! SWE-bench is like asking the robot to fix bugs in computer programs. GAIA is like asking it to research a question using the internet. AgentBench is like a playground with different sections — one for using a computer, one for talking to databases, one for browsing the web. WebArena tests how well it can use websites (like shopping and booking flights). OSWorld tests if it can click around a desktop computer like a person.
-
----
+Benchmarking agents is fundamentally harder than benchmarking LLMs because agents produce trajectories (sequences of actions), not just text. Five benchmarks dominate agent evaluation in 2026: **SWE-bench** (software engineering — resolve real GitHub issues), **GAIA** (general AI assistants — multi-step reasoning with tool use), **AgentBench** (multi-dimensional — 8 distinct environments including OS, web, database), **WebArena** (web-based tasks — navigate real websites), and **OSWorld** (desktop computer use — click, type, drag in real OS environments). Each benchmark tests different capabilities: SWE-bench tests code generation and debugging, GAIA tests multi-step tool use, WebArena tests web navigation, and OSWorld tests computer use. The hardest problems in agent evaluation are trajectory scoring (partial credit for partially correct actions), environment reproducibility (web pages change), and cost benchmarking (better accuracy at 10x the cost isn't a fair comparison). **Interview key**: Compare benchmarks across capability dimensions, discuss trajectory evaluation, and design an evaluation framework for a specific agent type. ???+ eli5 "🧸 Explain Like I'm 5"
+    How do you know if a robot is smart?
 
 ## Intuition — The Driving Test Analogy
 

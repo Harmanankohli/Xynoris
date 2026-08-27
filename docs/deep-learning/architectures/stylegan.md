@@ -118,6 +118,9 @@ StyleGAN1 had "droplet artifacts" — blob-shaped textures caused by AdaIN norma
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For StyleGAN2: Weight Demodulation, this formula controls how much individual information can leak. Stronger privacy hides people better but adds more noise; weaker privacy keeps answers cleaner but protects less.
+
 
 Instead of modifying feature maps post-convolution, this modifies the convolution weights themselves per style, normalizing the effective standard deviation of the output. This eliminates droplets and improves FID.
 
@@ -130,6 +133,9 @@ StyleGAN2's pixel-based operation meant shifting the latent code could shift onl
 **AdaIN operation:**
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 Operationally, each channel $i$ is normalized to remove its own mean and variance (making all channels comparable), then scaled and shifted by style parameters $y_s$ and $y_b$ from $w$.
@@ -147,6 +153,9 @@ Read this as: the feature maps are first stripped of their statistical identity,
 **StyleGAN2 weight demodulation:**
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 This normalizes each convolution weight $w_{ijk}$ by the L2 norm of all weights connected to a single output pixel, weighted by the style scale $s_i$. The denominator ensures that changing $s_i$ doesn't change the overall signal magnitude — only the relative contribution of each input channel.

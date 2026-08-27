@@ -81,6 +81,9 @@ A GPU operation is **compute-bound** if it's limited by FLOPS, or **memory-bound
 
 $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{HBM bandwidth}} \rightarrow \text{compute-bound}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Compute vs Memory Bound, this formula estimates resource use. It helps predict memory, time, or capacity needs before deployment, so bottlenecks show up during design instead of production.
+
 
 **For an A100-80GB:**
 - Peak FLOPS: 312 TFLOPS (FP16)

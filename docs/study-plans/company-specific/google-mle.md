@@ -194,7 +194,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
           "1 coding round +1 system design"
         ],
         "correct": 1,
-        "explanation": "A typical Google onsite includes2 coding rounds,1 ML design,1 general (non-ML) design, and1 Googleyness/behavioral round."
+        "explanation": "A typical Google onsite includes 2 coding rounds, 1 ML design, 1 general (non-ML) design, and 1 Googleyness/behavioral round."
       },
       {
         "question": "What should you always mention in Google system design interviews?",
@@ -381,7 +381,7 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
       "1 coding round +1 system design"
     ],
     "correct": 1,
-    "explanation": "A typical Google onsite includes2 coding rounds,1 ML design,1 general (non-ML) design, and1 Googleyness/behavioral round."
+    "explanation": "A typical Google onsite includes 2 coding rounds, 1 ML design, 1 general (non-ML) design, and 1 Googleyness/behavioral round."
   },
   {
     "question": "What should you always mention in Google system design interviews?",

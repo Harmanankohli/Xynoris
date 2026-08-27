@@ -251,6 +251,9 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     
     $$X \in \mathbb{R}^{1000 \times 3}, \quad y \in \mathbb{R}^{1000}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Initialize weights $\mathbf{w} = [0, 0, 0]^T$, bias $b = 0$, learning rate $\alpha = 0.01$.
 
@@ -278,7 +281,7 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     Gradient descent update: $w_j := w_j - \alpha \cdot \frac{\partial J}{\partial w_j}$
     
     After first update ($\alpha = 0.01$):
-    ```
+    ```text
     w1:  0.0000 → 0.0143
     w2:  0.0000 → 0.0067
     w3:  0.0000 → 0.0031
@@ -315,6 +318,9 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     
     $$X \in \mathbb{R}^{1000 \times 3}, \quad y \in \mathbb{R}^{1000}$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
     
     Initialize weights $\mathbf{w} = [0, 0, 0]^T$, bias $b = 0$, learning rate $\alpha = 0.01$.
 
@@ -342,7 +348,7 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     Gradient descent update: $w_j := w_j - \alpha \cdot \frac{\partial J}{\partial w_j}$
     
     After first update ($\alpha = 0.01$):
-    ```
+    ```text
     w1:  0.0000 → 0.0143
     w2:  0.0000 → 0.0067
     w3:  0.0000 → 0.0031

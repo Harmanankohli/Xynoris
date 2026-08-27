@@ -6,7 +6,13 @@ tags:
 last_reviewed: 2026-07
 ---
 
-## GenAI Landscape
+# Generative AI
+
+Generative AI interviews test two different skills at once: whether you understand how modern models work, and whether you can build reliable products around models that are expensive, probabilistic, and easy to misuse.
+
+This section covers LLM internals, RAG, agents, inference optimization, multimodal systems, post-training, evaluation, safety, security, and production engineering.
+
+## Landscape
 
 ```mermaid
 flowchart LR
@@ -73,12 +79,19 @@ flowchart LR
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
-# Generative AI
-
-The definitive GenAI interview prep section — from LLM internals to production systems.
-
 !!! tip "Preparing for a GenAI Interview at a Big Tech Company?"
     See [Company Interview Guides](../company-guides/index.md) — each big tech guide (Google, Meta, Microsoft, Amazon, Apple, Netflix, TikTok/ByteDance, NVIDIA) now includes GenAI-specific technical topics, preparation checklists, and quiz questions tailored to each company's GenAI products and infrastructure.
+
+## Interview Bar
+
+| Interview Area | What Weak Answers Miss | What Strong Answers Include |
+|----------------|------------------------|-----------------------------|
+| LLM internals | Treat the model as a black box | Tokenization, attention, KV-cache, decoding, context limits, and failure modes |
+| RAG | "Put docs in a vector DB" | Chunking, embedding choice, retrieval quality, reranking, grounding, citations, latency, evaluation |
+| Agents | "Let the model use tools" | Tool schema design, state, memory, planning, permissions, observability, fallback behavior |
+| Inference | Only mention GPUs | Prefill vs. decode, batching, KV memory, quantization, routing, caching, cost per request |
+| Evaluation | Use vibes or one benchmark | Task-specific evals, human review, regression suites, adversarial cases, online metrics |
+| Safety and security | Add a moderation layer | Threat model, prompt injection, data leakage, guardrail bypasses, monitoring, incident response |
 
 ## Recently Added
 
@@ -112,79 +125,51 @@ The definitive GenAI interview prep section — from LLM internals to production
 | [Alignment](alignment/index.md) | RLHF failure modes, scalable oversight, alignment open problems | 4 |
 | [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks, agent evaluation, benchmark contamination, dynamic evaluation | 6 |
 
-```mermaid
-flowchart LR
-    ROOT["Generative AI"]
-
-    subgraph SG0["LLM Internals"]
-        N0_0["Tokenization"]
-        N0_1["KV-Cache"]
-        N0_2["MoE"]
-    end
-
-    subgraph SG1["Inference Optimization"]
-        N1_0["Quantization"]
-        N1_1["Serving"]
-        N1_2["GPU Memory"]
-    end
-
-    subgraph SG2["RAG"]
-        N2_0["Retrieval"]
-        N2_1["Generation"]
-        N2_2["Evaluation"]
-    end
-
-    subgraph SG3["Agentic Systems"]
-        N3_0["Tool Use"]
-        N3_1["Multi-Agent"]
-        N3_2["Memory"]
-    end
-
-    subgraph SG4["Safety"]
-        N4_0["Hallucination"]
-        N4_1["Alignment"]
-        N4_2["Red Teaming"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-    ROOT --> SG3
-    ROOT --> SG4
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
-
 ---
 
 ## Learning Paths
 
 ### For Beginners (New to GenAI)
 
-1. Start: [LLM Internals](llm-internals/index.md) — understand tokenization, attention, and decoding
-2. Then: [Prompt Engineering](prompt-engineering/prompting-techniques.md) — learn to interact with LLMs effectively
-3. Next: [RAG](rag/rag-fundamentals.md) — ground LLMs in your data
-4. Finally: [Evaluation](evaluation/llm-evaluation-frameworks.md) — measure quality
+1. [LLM Internals](llm-internals/index.md) — tokenization, attention, KV-cache, decoding
+2. [Prompt Engineering](prompt-engineering/prompting-techniques.md) — prompting, few-shot examples, structured output
+3. [RAG](rag/rag-fundamentals.md) — grounding models in external data
+4. [Evaluation](evaluation/llm-evaluation-frameworks.md) — task-specific quality measurement
+5. [Guardrails & Safety](guardrails-safety/hallucination-detection.md) — basic production risk control
 
 ### For ML Engineers (Building GenAI Systems)
 
 1. [Inference Optimization](inference-optimization/index.md) — serve models efficiently
-2. [Production Patterns](production-patterns/index.md) — structured output, streaming, caching
-3. [AI Engineering](ai-engineering/index.md) — LLMOps and evaluation-driven development
-4. [Guardrails & Safety](guardrails-safety/hallucination-detection.md) — production safety
+2. [RAG](rag/rag-fundamentals.md) — retrieval, reranking, grounding, evaluation
+3. [Production Patterns](production-patterns/index.md) — structured output, streaming, caching, routing
+4. [AI Engineering](ai-engineering/index.md) — lifecycle, prompt management, monitoring
+5. [LLM Security](security/index.md) — prompt injection, data leakage, supply-chain risks
 
 ### For Research Scientists (Pushing Boundaries)
 
-1. [Reasoning & Test-Time Compute](reasoning/index.md) — o1, DeepSeek-R1, inference scaling
+1. [Reasoning & Test-Time Compute](reasoning/index.md) — inference scaling, process supervision, reasoning distillation
 2. [Post-Training](post-training/index.md) — RLHF, DPO, preference optimization
 3. [Alignment](alignment/index.md) — scalable oversight, open problems
 4. [Multimodal AI](multimodal/index.md) — vision-language, diffusion, video
+5. [Pre-training](pretraining/index.md) — objectives, data curation, infrastructure, training dynamics
 
 ### For Agentic AI Roles
 
-1. [Agentic Systems](agentic-systems/tool-use.md) — tool use, orchestration, memory
-2. [Context Engineering](context-engineering/index.md) — manage long contexts effectively
-3. [Structured Grounding](structured-grounding/index.md) — text-to-SQL, API retrieval
-4. [LLM Security](security/index.md) — prompt injection, data poisoning
+1. [Agentic Systems](agentic-systems/tool-use.md) — tool use, planning, orchestration, memory
+2. [Context Engineering](context-engineering/index.md) — context budgets, compaction, memory, agent harnesses
+3. [Structured Grounding](structured-grounding/index.md) — text-to-SQL, APIs, knowledge graphs
+4. [Production Patterns](production-patterns/index.md) — observability, routing, streaming, reliability
+5. [LLM Security](security/index.md) — prompt injection, data poisoning, excessive agency
+
+## Practice Standard
+
+Before you claim readiness for GenAI interviews, you should be able to:
+
+- Trace one token through prefill, KV-cache reuse, decoding, and sampling.
+- Design a RAG system and explain how you would measure retrieval quality separately from answer quality.
+- Estimate latency and cost drivers for an LLM endpoint.
+- Explain why an agent failed and how you would add guardrails without removing useful autonomy.
+- Build an evaluation set that catches regressions instead of merely confirming happy paths.
+- Threat-model prompt injection and data leakage for a model connected to private tools.
 
 <div class="topic-nav" data-graph='{"current":{"id":"genai","label":"GenAI","url":"./"},"related":[{"id":"llm-internals","label":"LLM Internals","url":"llm-internals/index.md","desc":"Tokenization, KV-cache, attention variants, decoding"},{"id":"rag","label":"RAG","url":"rag/rag-fundamentals.md","desc":"Chunking, embeddings, retrieval, reranking"},{"id":"agentic-systems","label":"Agentic Systems","url":"agentic-systems/tool-use.md","desc":"Tool use, multi-agent, memory, orchestration"},{"id":"inference-optimization","label":"Inference Optimization","url":"inference-optimization/index.md","desc":"Quantization, speculative decoding, vLLM, continuous batching"},{"id":"multimodal","label":"Multimodal AI","url":"multimodal/vision-language-models.md","desc":"VLMs, diffusion, video, audio"},{"id":"alignment","label":"Alignment","url":"alignment/index.md","desc":"RLHF failure modes, scalable oversight, frontier safety"},{"id":"deep-learning","label":"Deep Learning","url":"../deep-learning/index.md","desc":"Architectures, optimization, training practices"}]}'></div>

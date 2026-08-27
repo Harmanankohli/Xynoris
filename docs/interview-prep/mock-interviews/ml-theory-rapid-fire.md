@@ -12,42 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-30-minute rapid-fire ML fundamentals round simulation with three complete sessions: Session A (Breadth — Applied ML, 15 questions), Session B (Depth — Core Theory, 12 questions), Session C (Applied + Judgment, 15 questions). Each question includes expected time, model answer, common mistakes, and signal the interviewer is looking for. Format: Google, Meta, Amazon style; 2-3 minutes per answer.
 
-???+ eli5 "🧸 Explain Like I'm 5"
+30-minute rapid-fire ML fundamentals round simulation with three complete sessions: Session A (Breadth — Applied ML, 15 questions), Session B (Depth — Core Theory, 12 questions), Session C (Applied + Judgment, 15 questions). Each question includes expected time, model answer, common mistakes, and signal the interviewer is looking for. Format: Google, Meta, Amazon style; 2-3 minutes per answer. ???+ eli5 "🧸 Explain Like I'm 5"
     Rapid-fire rounds are like a spelling bee but for ML concepts — one question every two minutes, no time to ramble. This mock gives you 42 practice rounds so you build the muscle memory to answer quickly and precisely. The "common mistakes" column is the most valuable part: it shows you exactly which words or wrong turns cause interviewers to mentally mark you down.
-
----
-
-```mermaid
-flowchart LR
-    ROOT["ML Theory Rapid-Fire"]
-
-    subgraph SG0["Session A Breadth"]
-        N0_0["Overfitting"]
-        N0_1["Precision Recall"]
-        N0_2["Bias-Variance"]
-        N0_3["Cross-Validation"]
-    end
-
-    subgraph SG1["Session B Depth"]
-        N1_0["Core Theory"]
-        N1_1["Derivations"]
-        N1_2["VC Dimension"]
-    end
-
-    subgraph SG2["Session C Applied"]
-        N2_0["Judgment Calls"]
-        N2_1["Error Analysis"]
-        N2_2["Production Issues"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
 
 ## Format Description
 

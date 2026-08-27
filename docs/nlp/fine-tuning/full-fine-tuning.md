@@ -95,6 +95,9 @@ Gradient descent updates each parameter in the direction that reduces the loss, 
 
 $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Gradient Update, this is the rule for nudging the model after an error. It measures which direction would improve the result, then takes a controlled step so learning moves steadily instead of jumping around.
+
 
 This simple update moves parameters toward lower loss; in practice, adaptive optimizers like AdamW refine it with momentum and per-parameter scaling.
 

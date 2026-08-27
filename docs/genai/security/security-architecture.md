@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-No single defense layer is sufficient to secure an LLM application. A robust security architecture applies defense-in-depth — six layers from input validation through monitoring. For agentic systems, additional patterns include tool sandboxing, inter-agent trust boundaries, and capability-based security. Compliance frameworks (EU AI Act, NIST AI RMF) add governance requirements. The key tradeoff is security vs user experience — too many false positives make the system unusable.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Securing an AI app is like securing a building: you don't rely on one lock. You have a fence, a door lock, a keycard system, security cameras, and an alarm. Each layer catches different attackers. For an LLM app: sanitize inputs, filter outputs, enforce least-privilege on tools, log everything, and add human review for high-stakes actions. No single layer is enough, but together they make attacks much harder.
-
----
+No single defense layer is sufficient to secure an LLM application. A robust security architecture applies defense-in-depth — six layers from input validation through monitoring. For agentic systems, additional patterns include tool sandboxing, inter-agent trust boundaries, and capability-based security. Compliance frameworks (EU AI Act, NIST AI RMF) add governance requirements. The key tradeoff is security vs user experience — too many false positives make the system unusable. ???+ eli5 "🧸 Explain Like I'm 5"
+    Securing an AI app is like securing a building: you don't rely on one lock.
 
 ## Intuition
 

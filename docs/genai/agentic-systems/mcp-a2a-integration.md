@@ -13,14 +13,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-MCP and A2A aren't competing standards — they solve different problems at different layers. MCP connects agents to tools (internal wiring); A2A connects agents to agents (inter-city highways). Together they form the interoperability foundation for enterprise agent platforms.
 
-**Interview key:** Think of MCP as the internal road system (each building connects to power, water, internet) and A2A as the highway system connecting cities. You need both.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    MCP is the wiring inside a building (connecting a model to its tools — databases, APIs, files). A2A is the road between buildings (connecting one agent to another agent). A city needs both: indoor plumbing and outdoor roads. MCP + A2A together let you build agents that use their own tools AND delegate subtasks to other specialized agents, all through standardized protocols.
-
----
+MCP and A2A aren't competing standards — they solve different problems at different layers. MCP connects agents to tools (internal wiring); A2A connects agents to agents (inter-city highways). Together they form the interoperability foundation for enterprise agent platforms. **Interview key:** Think of MCP as the internal road system (each building connects to power, water, internet) and A2A as the highway system connecting cities. You need both. ???+ eli5 "🧸 Explain Like I'm 5"
+    MCP is the wiring inside a building (connecting a model to its tools — databases, APIs, files).
 
 ## Intuition — The City Analogy
 

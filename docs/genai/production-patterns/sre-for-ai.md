@@ -119,6 +119,9 @@ $$B = \frac{E_{window}}{SLO_{\text{error budget}} \times \text{window duration}}
 
 $$N_{\text{GPUs}} = \frac{\text{Peak RPS} \times \text{avg tokens per request}}{\text{Max throughput per GPU} \times \text{utilization target}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 **Mini-example:** Peak 100 RPS, avg 500 tokens/request, each H100 handles 2000 tok/s for your model, target 70% utilization: N = (100 × 500) / (2000 × 0.7) = 35.7 → 36 GPUs.
 

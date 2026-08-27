@@ -146,6 +146,9 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{TTFT} = t_{\text{network}} + t_{\text{queue}} + t_{\text{prefill}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 where $t_{\text{prefill}}$ is the time to process the prompt through the model. Streaming doesn't change TTFT for the *first* token — it changes how quickly subsequent tokens arrive.
 
 **Perceived latency** — without streaming, the user waits for the full response:

@@ -15,7 +15,8 @@ Model explainability answers the question "why did the model make this predictio
 
 ## TL;DR
 
-When a model makes a prediction, you often need to know *why* — to trust it, to debug it, or to satisfy legal requirements. Two types of explanations: **global** (how does the model behave overall? which features matter most?) and **local** (why did it make this specific prediction for this specific person?). Key tools: **Permutation importance** — shuffle one feature at a time and see how much the model's accuracy drops; the features that hurt most when shuffled are most important. **SHAP** — a principled method that fairly divides the credit for each prediction among all the input features; the most reliable approach. **LIME** — instead of explaining the whole model, builds a simpler approximation just in the region around your prediction. Critical warning: these tools explain what the model used to make its decision, not what actually causes the outcome in reality — if the model learned a spurious correlation, the explanation will faithfully report that spurious correlation.
+
+When a model makes a prediction, you often need to know *why* — to trust it, to debug it, or to satisfy legal requirements. Two types of explanations: **global** (how does the model behave overall? which features matter most?) and **local** (why did it make this specific prediction for this specific person?). Key tools: **Permutation importance** — shuffle one feature at a time and see how much the model's accuracy drops; the features that hurt most when shuffled are most important. **SHAP** — a principled method that fairly divides the credit for each prediction among all the input features; the most reliable approach. **LIME** — instead of explaining the whole model, builds a simpler approximation just in the region around your prediction.
 
 ## Intuition
 

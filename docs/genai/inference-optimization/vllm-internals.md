@@ -84,12 +84,18 @@ $$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dt
 
 $$\text{Waste} = 1 - \frac{\text{actual tokens}}{\text{max tokens}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
    With variable-length sequences, contiguous pre-allocation wastes most memory. Paged allocation only consumes blocks for actual tokens generated.
 
 3. **Continuous batching throughput**:
 
 $$\text{Throughput}_{\text{cont}} = \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{T_{\text{total}}} \gg \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{N_{\text{batches}} \times \max(\text{gen len}_i)} = \text{Throughput}_{\text{static}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
    Static batching's throughput is limited by the slowest request in each batch. Continuous batching approaches the ideal where GPU always has work.

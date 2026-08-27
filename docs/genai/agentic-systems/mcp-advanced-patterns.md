@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Beyond basic tool calling, MCP provides four advanced primitives that enable sophisticated agent architectures: **resources** for URI-addressable data access with subscription-based live updates, **prompts** for reusable conversation templates with dynamic argument binding, **sampling** for server-initiated LLM completions that flip the client-server relationship, and **roots** for scoping server filesystem access. These features compose into patterns like resource-driven context construction, prompt-chained multi-step workflows, and sampling-based autonomous server agents. Async task support (progress notifications, cancellation) keeps long-running operations manageable. The key insight is that these aren't separate features — they're complementary mechanisms that together give MCP the expressiveness of a full protocol rather than just a function-calling spec.
 
-**Interview key**: Advanced MCP is about the interplay between primitives. Know how resources feed prompts, how sampling enables server-side autonomy, and how roots constrain the security boundary.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    MCP has four superpowers beyond just calling tools. Resources are like a library card — you can read any book (data) by its call number (URI). Prompts are like Mad Libs — fill in the blanks and you get a complete story. Sampling is like borrowing your friend's brain for a second to solve a hard problem. Roots are like setting a rule that says "you can only play in the backyard, not the whole house."
-
----
+Beyond basic tool calling, MCP provides four advanced primitives that enable sophisticated agent architectures: **resources** for URI-addressable data access with subscription-based live updates, **prompts** for reusable conversation templates with dynamic argument binding, **sampling** for server-initiated LLM completions that flip the client-server relationship, and **roots** for scoping server filesystem access. These features compose into patterns like resource-driven context construction, prompt-chained multi-step workflows, and sampling-based autonomous server agents. Async task support (progress notifications, cancellation) keeps long-running operations manageable. The key insight is that these aren't separate features — they're complementary mechanisms that together give MCP the expressiveness of a full protocol rather than just a function-calling spec. **Interview key**: Advanced MCP is about the interplay between primitives. Know how resources feed prompts, how sampling enables server-side autonomy, and how roots constrain the security boundary.
 
 ## Intuition — The Workshop Analogy
 

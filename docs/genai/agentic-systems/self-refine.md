@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Self-refine is the simplest self-improvement pattern: generate an output, give it feedback using the same model, generate an improved version, repeat. The Self-Refine paper (Madaan et al., 2023) showed this works for code, writing, and math — the model catches its own mistakes roughly 30% of the time on the first refinement pass. CRITIC extends this by grounding feedback in external tools — test execution, web search, or API validation — rather than relying on the model's internal knowledge. The core trade-off: ungrounded self-refine is cheap but limited (the model can't fix what it doesn't know is wrong), while tool-grounded refinement catches more errors but costs more per iteration. Two passes are usually enough; diminishing returns set in quickly after that.
 
-**Interview key**: Explain the self-refine loop, distinguish grounded vs. ungrounded refinement, and discuss the self-correction paradox.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    You draw a picture, then you look at it and think, "Hmm, the eyes are too small." So you fix the eyes. Then you look again and think, "The nose is crooked," so you fix the nose. Then you look a third time and think, "Actually it looks fine." That's self-refine — you keep improving your own work by looking at it again and again. The trick is that sometimes you don't notice the mistakes, so you need a friend to point them out (that's the CRITIC approach — using tools as the friend).
-
----
+Self-refine is the simplest self-improvement pattern: generate an output, give it feedback using the same model, generate an improved version, repeat. The Self-Refine paper (Madaan et al., 2023) showed this works for code, writing, and math — the model catches its own mistakes roughly 30% of the time on the first refinement pass. CRITIC extends this by grounding feedback in external tools — test execution, web search, or API validation — rather than relying on the model's internal knowledge. The core trade-off: ungrounded self-refine is cheap but limited (the model can't fix what it doesn't know is wrong), while tool-grounded refinement catches more errors but costs more per iteration. Two passes are usually enough; diminishing returns set in quickly after that. **Interview key**: Explain the self-refine loop, distinguish grounded vs.
 
 ## Intuition — The Rewriting Analogy
 

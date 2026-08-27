@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A plan-and-execute agent separates strategic thinking from tactical doing. A Planner decomposes the task into a step-by-step plan (a list of high-level instructions), then an Executor runs each step — possibly using ReAct internally — and a Replanner revises remaining steps after each execution. This beats pure ReAct on complex multi-step tasks because the agent commits to a roadmap instead of improvising every action. The trade-off: planning costs one extra LLM call upfront, and a bad plan cascades failure through every downstream step. Use it when tasks have clear dependencies and the cost of replanning is lower than the cost of aimless ReAct loops.
 
-**Interview key**: Compare plan-and-execute to ReAct (upfront plan vs. interleaved reasoning), explain ReWOO's efficiency gains, and discuss when replanning pays off.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine baking a cake. ReAct is deciding what to do next after each step: "The eggs are in the bowl... now I need flour... let me check the recipe again... okay, flour is in." Plan-and-Execute is writing the full recipe on a card before you start: "Step 1: mix dry ingredients. Step 2: add wet ingredients. Step 3: bake at 350°F." Then you follow the card. If Step 2 goes wrong, you re-write the rest of the card. The recipe card costs one extra minute to write, but saves you from wandering around the kitchen deciding each step.
-
----
+A plan-and-execute agent separates strategic thinking from tactical doing. A Planner decomposes the task into a step-by-step plan (a list of high-level instructions), then an Executor runs each step — possibly using ReAct internally — and a Replanner revises remaining steps after each execution. This beats pure ReAct on complex multi-step tasks because the agent commits to a roadmap instead of improvising every action. The trade-off: planning costs one extra LLM call upfront, and a bad plan cascades failure through every downstream step. Use it when tasks have clear dependencies and the cost of replanning is lower than the cost of aimless ReAct loops. **Interview key**: Compare plan-and-execute to ReAct (upfront plan vs.
 
 ## Intuition — The Architect and Builder Analogy
 

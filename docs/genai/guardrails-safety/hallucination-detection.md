@@ -126,6 +126,9 @@ Measures the model's own confidence in its outputs.
 
 $$H_t = -\sum_{v \in V} P(v | x_{<t}) \log P(v | x_{<t})$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For uncertainty scoring, the formula turns model confidence into a signal you can threshold or route. Low certainty is a cue to verify, ask for more context, or escalate instead of answering blindly.
+
 
 High entropy indicates the model is uncertain, which correlates with hallucination risk.
 
@@ -135,6 +138,9 @@ High entropy indicates the model is uncertain, which correlates with hallucinati
 **Semantic entropy** (Kuhn et al., 2023) groups semantically equivalent generations into clusters and computes entropy over meaning-level distributions rather than token-level. This addresses the issue where different phrasings of the same fact produce different token probabilities but convey the same meaning.
 
 $$H_{\text{semantic}} = -\sum_{c \in C} P(c) \log P(c)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For uncertainty scoring, the formula turns model confidence into a signal you can threshold or route. Low certainty is a cue to verify, ask for more context, or escalate instead of answering blindly.
 
 
 where $C$ is the set of semantic clusters and $P(c) = \sum_{r \in c} P(r)$ aggregates probabilities of all responses in cluster $c$.

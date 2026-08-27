@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agents hit the context window ceiling on long conversations, large codebases, or extended research. Virtual context memory solves this by treating the LLM's context window as fast-access RAM and an external store as infinite disk — paging relevant memories in and out as needed. MemGPT (now Letta) pioneered this: the agent self-manages its own context by writing to and reading from archival storage using explicit tools. Three key operations power this: **paging** (evict/load memory blocks), **summarization** (compress old context into condensed representations), and **retrieval** (find relevant memories from vector storage). The hard problems are deciding what to evict, when to summarize, and how to maintain coherence across context swaps.
 
-**Interview key**: Design a virtual memory system for a long-running agent, explain the paging policy, and discuss the coherence problem.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Your desk can only hold a few papers at a time. When you need more papers, you have to move some papers into a filing cabinet and take different ones out. But you can't just throw papers away — you might need them later. Virtual context memory is the filing cabinet for the agent's brain. The agent decides which memories stay on the desk (context window) and which go into the cabinet (external storage). The trick is knowing which papers to grab from the cabinet before you need them.
-
----
+Agents hit the context window ceiling on long conversations, large codebases, or extended research. Virtual context memory solves this by treating the LLM's context window as fast-access RAM and an external store as infinite disk — paging relevant memories in and out as needed. MemGPT (now Letta) pioneered this: the agent self-manages its own context by writing to and reading from archival storage using explicit tools. Three key operations power this: **paging** (evict/load memory blocks), **summarization** (compress old context into condensed representations), and **retrieval** (find relevant memories from vector storage). The hard problems are deciding what to evict, when to summarize, and how to maintain coherence across context swaps. **Interview key**: Design a virtual memory system for a long-running agent, explain the paging policy, and discuss the coherence problem.
 
 ## Intuition — The Librarian's Desk
 

@@ -8,7 +8,7 @@ last_reviewed: 2026-07
 
 # Career Endgame
 
-Getting an ML job at a top company is a multi-stage process. You need to pass the resume screen, survive the technical interviews, and negotiate an offer that reflects your market value. This section covers the three critical stages between "I want an ML job" and "I have an offer."
+Getting an ML job is a pipeline problem. You need enough signal to get interviews, enough execution to pass the loop, and enough leverage to negotiate the offer. Technical preparation matters, but it only converts if your resume, portfolio, interview communication, and process strategy are strong.
 
 ---
 
@@ -31,19 +31,30 @@ flowchart LR
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
-Not every company uses every stage, but this covers the common path. The sections below cover each stage in depth.
+Not every company uses every stage, but most loops contain some version of this funnel. Optimize the whole funnel, not just the round you enjoy practicing.
+
+## Operating Principles
+
+| Principle | Why It Matters |
+|-----------|----------------|
+| Build visible proof | A strong project, open-source contribution, or production impact makes recruiters and hiring managers take the screen seriously |
+| Run parallel processes | Multiple loops create timing leverage and reduce emotional dependence on one company |
+| Practice communication | Interviewers evaluate how you reason, not just whether your final answer is correct |
+| Package your experience | The same project can support resume bullets, system design examples, behavioral stories, and negotiation evidence |
+| Negotiate from data | Compensation conversations go better when you understand level, equity, refreshers, and competing offers |
 
 ---
 
 ## Stage 1: Resume & Portfolio
 
-Your resume is the gatekeeper. A weak resume means you never get to demonstrate your skills in an interview. The ML resume has specific conventions that differ from general software engineering resumes.
+Your resume is the gatekeeper. A weak resume means you never get to demonstrate your skills in an interview. ML resumes need to show impact, technical depth, data scale, model ownership, and production judgment.
 
 **Key principles:**
 
 - Lead with impact, not responsibilities. "Reduced inference latency by 40% through model quantization" beats "Worked on model optimization."
 - Be honest about model scale. Do not claim you "built" a model if you fine-tuned a pre-trained one. Interviewers will probe.
-- Your portfolio signal hierarchy: deployed project > open-source contribution > Kaggle > course certificates.
+- Prefer evidence over labels. A deployed project, open-source contribution, or production system beats a generic list of tools.
+- Make your strongest ML signal visible in the first half of the first page.
 
 **Go deeper:** [Resume & Portfolio](resume-and-portfolio.md)
 
@@ -51,7 +62,7 @@ Your resume is the gatekeeper. A weak resume means you never get to demonstrate 
 
 ## Stage 2: Take-Home Assignments
 
-Many companies — especially startups and mid-size companies — use take-home assignments as part of the interview process. The grading criteria are often different from what candidates expect.
+Many startups and mid-size companies use take-home assignments to evaluate autonomous work. The grading criteria are often different from what candidates expect.
 
 **What graders actually score:**
 
@@ -60,7 +71,7 @@ Many companies — especially startups and mid-size companies — use take-home 
 3. Code quality and documentation
 4. Model choice and approach (distant fourth)
 
-The README is often more important than the model. A clear explanation of your approach, tradeoffs, and next steps signals senior-level thinking.
+The README is often as important as the model. A clear explanation of your approach, tradeoffs, error analysis, and next steps signals senior-level thinking.
 
 **Go deeper:** [Take-Home Assignments](take-home-assignments.md)
 
@@ -68,14 +79,14 @@ The README is often more important than the model. A clear explanation of your a
 
 ## Stage 3: Offer Negotiation
 
-ML compensation has a specific structure that differs from general software engineering. Understanding the components — base salary, bonus, RSUs, refreshers, sign-on bonuses — and how they vary across companies is critical for effective negotiation.
+ML compensation has a structure that differs across big tech, research labs, startups, and applied AI companies. Understanding base salary, bonus, RSUs, refreshers, sign-on bonuses, startup equity, and level expectations is critical for effective negotiation.
 
 **Key concepts:**
 
 - Total compensation is what matters, not base salary alone.
 - Competing offers are the single most powerful negotiation lever.
 - Startup equity requires understanding 409A valuations, dilution, and liquidation preferences.
-- Negotiation is expected — accepting the first offer without negotiation leaves money on the table.
+- Negotiation is expected in many processes. The strongest negotiation position is created before the offer, by building parallel timelines and credible alternatives.
 
 **Go deeper:** [Offer Negotiation](offer-negotiation.md)
 
@@ -92,45 +103,28 @@ ML compensation has a specific structure that differs from general software engi
 | 6–8 | Take-home assignments (if applicable) |
 | 7–10 | Offers, negotiation, decision |
 
-**Total**: 6–10 weeks from first application to signed offer. Running 3–5 processes in parallel is common and recommended — competing offers strengthen your negotiating position.
+**Total**: 6-10 weeks from first application to signed offer. Running 3-5 processes in parallel is common and recommended because competing timelines strengthen your negotiating position.
 
 ---
-
-```mermaid
-flowchart LR
-    ROOT["Career Endgame"]
-
-    subgraph SG0["Resume & Portfolio"]
-        N0_0["Impact Bullets"]
-        N0_1["Project Selection"]
-    end
-
-    subgraph SG1["Take-Home Assignments"]
-        N1_0["Problem Framing"]
-        N1_1["Code Quality"]
-        N1_2["Documentation"]
-    end
-
-    subgraph SG2["Offer Negotiation"]
-        N2_0["Base Salary"]
-        N2_1["RSUs"]
-        N2_2["Competing Offers"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
 
 ## Common Mistakes
 
 - **Applying to one company at a time.** Run multiple processes in parallel. It takes the same effort per application but gives you leverage.
-- **Neglecting the resume.** Spending 100 hours on LeetCode and 1 hour on your resume is a bad tradeoff. The resume gets you the interview; the interview gets you the offer.
-- **Accepting the first offer.** Almost every company expects negotiation. Not negotiating signals that you do not know your market value.
-- **Ignoring the take-home.** Candidates often spend 8 hours on a take-home and 10 minutes on the README. Flip that ratio — the README is the deliverable.
-- **Not preparing for behavioral rounds.** Technical skills get you through the door. Behavioral skills determine your level and compensation.
+- **Neglecting the resume.** Spending weeks on coding and one hour on your resume is a bad tradeoff. The resume gets you the interview.
+- **Accepting the first offer without a strategy.** Even when you ultimately accept, you should understand level, equity, refreshers, and competing market data.
+- **Ignoring the take-home narrative.** Candidates often spend all their time on modeling and almost none on the README, error analysis, and limitations.
+- **Not preparing behavioral stories.** Technical skills get you through the door. Behavioral skills influence level, team match, and compensation.
+- **Treating projects as isolated facts.** A strong project should become resume evidence, a system design example, a debugging story, and a leadership story.
+
+## Practice Standard
+
+Before starting applications, prepare:
+
+- A one-page resume with quantified ML impact and no vague ownership claims.
+- Two portfolio projects or work examples you can explain end to end.
+- Five STAR stories covering impact, conflict, failure, ambiguity, and leadership.
+- A take-home template with README structure, experiment logging, and error analysis.
+- A compensation spreadsheet that tracks company, level, cash, equity, vesting, refreshers, and deadlines.
 
 ## Connections
 

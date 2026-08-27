@@ -111,6 +111,9 @@ Domain adaptation techniques explicitly address the distribution mismatch betwee
 
 ### Covariate Shift
 
+
+This equation gives the formal version of the idea in Covariate Shift.
+
 $$P_{\text{source}}(X) \neq P_{\text{target}}(X), \quad P(Y|X) \text{ is shared}$$
 
 
@@ -142,6 +145,9 @@ $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta
 3. **Adversarial alignment**: Train a feature extractor that produces indistinguishable features for source and target (this is DANN — see below).
 
 ### Label Shift
+
+
+This equation gives the formal version of the idea in Label Shift.
 
 $$P_{\text{source}}(Y) \neq P_{\text{target}}(Y), \quad P(X|Y) \text{ is shared}$$
 

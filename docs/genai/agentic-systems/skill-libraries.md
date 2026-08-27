@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Agents shouldn't relearn the same skill from scratch every time. Skill libraries let agents store, retrieve, and compose reusable behaviors — programmatically verified code snippets, prompt templates, tool-use patterns, and task decomposition strategies. Voyager (Wang et al., 2023) pioneered this for Minecraft agents: the agent discovers new skills through self-guided practice, verifies them via programmatic tests, and stores them in a growing library indexed by embedding. Each new task retrieves relevant skills and chains them into a program. This mirrors how software engineers build libraries of reusable functions. The hard problems are skill decomposition (what granularity makes a skill reusable?), verification (how do you know a skill is correct?), and composition (how do you chain skills without conflict?). The payoff is compounding improvement — the agent solves new tasks faster because it builds on everything it already learned.
 
-**Interview key**: Design a skill acquisition and retrieval system, explain the Voyager loop, and discuss verification strategies.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    You learn to tie your shoes once. After that, you don't learn it again every time you put on shoes — you just remember "the shoe-tying move." A skill library is a box of these moves. When the agent encounters a new problem, it looks in the box to see if it has a move that will help. If not, it learns a new move and adds it to the box for next time.
-
----
+Agents shouldn't relearn the same skill from scratch every time. Skill libraries let agents store, retrieve, and compose reusable behaviors — programmatically verified code snippets, prompt templates, tool-use patterns, and task decomposition strategies. Voyager (Wang et al., 2023) pioneered this for Minecraft agents: the agent discovers new skills through self-guided practice, verifies them via programmatic tests, and stores them in a growing library indexed by embedding. Each new task retrieves relevant skills and chains them into a program. This mirrors how software engineers build libraries of reusable functions. The hard problems are skill decomposition (what granularity makes a skill reusable?), verification (how do you know a skill is correct?), and composition (how do you chain skills without conflict?).
 
 ## Intuition — The Toolbox Analogy
 

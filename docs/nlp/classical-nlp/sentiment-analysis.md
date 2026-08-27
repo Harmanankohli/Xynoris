@@ -66,8 +66,14 @@ Fine-tune a pre-trained transformer like BERT by adding a classification head on
 
 $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$P(y | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)$$
+
+In plain terms, this gives the quantity the next section builds on.
+
 
 
 ### Aspect-Based Sentiment Analysis (ABSA)
@@ -91,6 +97,9 @@ $$\mathcal{L} = -\sum_{c=1}^{C} y_c \log P(y=c | \mathbf{x})$$
 When one sentiment class dominates (e.g., 80% positive reviews), accuracy is misleading. Macro F1 treats all classes equally:
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} \frac{2 \cdot \text{TP}_c}{2 \cdot \text{TP}_c + \text{FP}_c + \text{FN}_c}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For F1 Score for Imbalanced Sentiment, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 ## Code Implementation

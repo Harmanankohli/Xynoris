@@ -28,7 +28,8 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## TL;DR
 
-Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who use feature X churn less, should you push X to everyone? Not necessarily — maybe the same users who enjoy feature X are also inherently more engaged, and would churn less regardless of whether X exists. The feature didn't *cause* retention; some hidden third factor (genuine engagement) caused both. **Causal inference** is the toolkit for distinguishing "X and Y happen together" from "X actually causes Y." The gold standard is a randomized controlled experiment (A/B test). When you can't run one, methods like **difference-in-differences** (compare before vs. after in treated vs. untreated groups) or **matching** (find users similar in every way except the treatment) let you estimate causal effects from historical data — but only if your assumptions hold.
+
+Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who use feature X churn less, should you push X to everyone? Not necessarily — maybe the same users who enjoy feature X are also inherently more engaged, and would churn less regardless of whether X exists. The feature didn't *cause* retention; some hidden third factor (genuine engagement) caused both. **Causal inference** is the toolkit for distinguishing "X and Y happen together" from "X actually causes Y." The gold standard is a randomized controlled experiment (A/B test). When you can't run one, methods like **difference-in-differences** (compare before vs.
 
 ## Intuition
 

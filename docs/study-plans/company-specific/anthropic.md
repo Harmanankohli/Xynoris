@@ -12,24 +12,9 @@ last_reviewed: 2026-07
 
 === "Interview Process"
     ## TL;DR
-    
-    A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer interviews. Anthropic's loop emphasizes **safety and alignment reasoning** in every answer, **interpretability knowledge** (mechanistic interpretability is their core research area), and a **critical take-home project**. Demonstrate genuine interest in AI safety — it's not optional.
-    
-    ???+ eli5 "🧸 Explain Like I'm 5"
-        Anthropic interviews are unusual: they expect you to genuinely care about AI safety, not just say you do. Interviewers will probe whether you understand the real risks and trade-offs — candidates who give rehearsed safety soundbites without substance get screened out. The take-home project is a major filter, often requiring weeks of serious work. You also need deep knowledge of RLHF, interpretability, and Constitutional AI since these are Anthropic's core technical pillars.
 
-    ```mermaid
-    graph TD
-        LLM[LLM Internals<br/>Week 1] --> RLHF[RLHF & Alignment<br/>Week 2]
-        PT[Pre-Training<br/>Week 1] --> RLHF
-        RLHF --> Safety[Safety<br/>Week 2]
-        RLHF --> Code[Coding<br/>Week 3]
-        Safety --> SD[System Design<br/>Week 3]
-        Code --> TH[Take-Home Prep<br/>Week 4]
-        SD --> VA[Values Alignment<br/>Week 4]
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
+    A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer interviews. Anthropic's loop emphasizes **safety and alignment reasoning** in every answer, **interpretability knowledge** (mechanistic interpretability is their core research area), and a **critical take-home project**. Demonstrate genuine interest in AI safety — it's not optional. ???+ eli5 "🧸 Explain Like I'm 5"
+        Anthropic interviews are unusual: they expect you to genuinely care about AI safety, not just say you do. Interviewers will probe whether you understand the real risks and trade-offs — candidates who give rehearsed safety soundbites without substance get screened out. The take-home project is a major filter, often requiring weeks of serious work.
 
     ## Interview Loop Overview
     

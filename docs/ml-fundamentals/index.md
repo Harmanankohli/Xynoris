@@ -8,6 +8,8 @@ last_reviewed: 2026-07
 
 # ML Fundamentals
 
+ML fundamentals are the shared language of every ML interview. Even when the prompt is about a recommender, a fraud system, or an LLM product, the interviewer is still listening for clean reasoning about data, objectives, metrics, generalization, and tradeoffs.
+
 ## Section Map
 
 ```mermaid
@@ -58,14 +60,24 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## TL;DR
 
-The core building blocks of machine learning — the algorithms, concepts, and evaluation techniques that underpin every ML system. This section covers supervised learning, unsupervised learning, evaluation metrics, feature engineering, and the foundational concepts (bias-variance, regularization, cross-validation) that interviewers expect you to know cold.
+This section covers the durable machinery behind ML systems: supervised and unsupervised learning, evaluation metrics, feature engineering, regularization, validation, uncertainty, fairness, and model debugging. The goal is not to memorize algorithms. The goal is to know what each tool assumes, when it fails, how to evaluate it, and how to explain the tradeoff under pressure.
 
 ## Why This Section Matters
 
-Every ML interview — whether at a startup or FAANG — starts here. System design questions assume you know these concepts. Coding rounds test whether you can implement them. Behavioral rounds ask you to reason about trade-offs between them. Skipping this section is building on sand.
+Every ML interview starts here, even when it does not look like it. System design questions assume you can choose metrics and models. Coding rounds test whether you understand algorithms below the API. Behavioral rounds often ask you to defend a tradeoff you made in a real project.
 
 !!! tip "Interview Reality"
-    At top companies, ML fundamentals questions aren't warm-ups — they're filters. A weak answer on "explain bias-variance tradeoff" or "when would you use precision vs. recall" can end a loop early.
+    Fundamentals questions are filters. A weak answer on bias-variance, leakage, calibration, or precision vs. recall makes later depth harder to trust.
+
+## What Interviewers Listen For
+
+| Signal | Weak Answer | Strong Answer |
+|--------|-------------|---------------|
+| Model choice | "I would use XGBoost because it performs well" | "I would start with logistic regression for calibration and interpretability, then compare boosted trees if nonlinear interactions matter" |
+| Metrics | "Use accuracy" | "Use PR-AUC offline because positives are rare, then tune the threshold against false-positive review cost" |
+| Validation | "Do cross-validation" | "Use time-based splits because future behavior must not leak into training" |
+| Feature handling | "Fill missing values" | "Separate missingness from zero, add missing indicators, and test whether missingness itself is predictive" |
+| Generalization | "The model overfits" | "Training error is low and validation error is high; I would reduce capacity, add regularization, or get more representative data" |
 
 ## Recently Added
 
@@ -95,54 +107,13 @@ Can you answer these confidently? If yes, you may only need targeted review:
 5. **What's the difference between K-Means and DBSCAN? When would you pick one over the other?**
    → [Clustering](unsupervised-learning/clustering.md)
 
-```mermaid
-flowchart LR
-    ROOT["ML Fundamentals"]
-
-    subgraph SG0["Supervised Learning"]
-        N0_0["Regression"]
-        N0_1["Classification"]
-        N0_2["Ensemble Methods"]
-    end
-
-    subgraph SG1["Unsupervised Learning"]
-        N1_0["Clustering"]
-        N1_1["Dimensionality Reduction"]
-    end
-
-    subgraph SG2["Evaluation Metrics"]
-        N2_0["Classification"]
-        N2_1["Regression"]
-        N2_2["Ranking"]
-    end
-
-    subgraph SG3["Feature Engineering"]
-        N3_0["Selection"]
-        N3_1["Transformation"]
-    end
-
-    subgraph SG4["Core Concepts"]
-        N4_0["Bias-Variance"]
-        N4_1["Regularization"]
-        N4_2["Cross-Validation"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-    ROOT --> SG3
-    ROOT --> SG4
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
-
 ## Subsections
 
 ### [:material-school: Supervised Learning](supervised-learning/linear-regression.md)
 
 The workhorses of ML. These are the models that power most production systems — from logistic regression for CTR prediction to gradient boosting for fraud detection to SVMs for text classification.
 
-**Key takeaway:** Understand the loss function, optimization method, and bias-variance profile of each model. Interviewers will ask "why this model and not that one?"
+**Key takeaway:** Understand the loss function, optimization method, assumptions, and bias-variance profile of each model. Interviewers will ask why one model is appropriate before they ask for implementation detail.
 
 **Pages:**
 
@@ -159,7 +130,7 @@ The workhorses of ML. These are the models that power most production systems �
 
 Finding structure in unlabeled data. Clustering for segmentation, dimensionality reduction for visualization and feature extraction, anomaly detection for fraud and monitoring.
 
-**Key takeaway:** PCA is eigendecomposition of the covariance matrix. K-Means minimizes within-cluster variance. These connections to linear algebra and optimization come up in interviews.
+**Key takeaway:** Unsupervised results need more skepticism than supervised metrics. Be ready to justify the objective, the distance measure, and how you would validate usefulness without labels.
 
 **Pages:**
 
@@ -173,7 +144,7 @@ Finding structure in unlabeled data. Clustering for segmentation, dimensionality
 
 Choosing the right metric is half the battle. A model optimized for the wrong metric will look great in offline evaluation and fail in production. These pages cover when to use which metric and why.
 
-**Key takeaway:** For imbalanced classification, AUC-ROC can be misleading — use PR-AUC instead. For ranking, NDCG matters more than accuracy. For regression, know when MSE vs. MAE is appropriate.
+**Key takeaway:** Metrics encode product values. For imbalanced classification, AUC-ROC can hide poor minority-class performance; for ranking, NDCG captures position value; for regression, MSE, MAE, MAPE, and calibration answer different business questions.
 
 **Pages:**
 
@@ -188,7 +159,7 @@ Choosing the right metric is half the battle. A model optimized for the wrong me
 
 "Garbage in, garbage out" — feature quality often matters more than model choice. These pages cover how to select, transform, and handle features in production ML systems.
 
-**Key takeaway:** Feature engineering is where domain knowledge meets ML. The best features often come from understanding the problem, not from the fanciest algorithm.
+**Key takeaway:** Feature engineering is where domain knowledge meets ML. Strong candidates discuss leakage, time windows, missingness, categorical cardinality, and training-serving consistency before listing transformations.
 
 **Pages:**
 
@@ -203,7 +174,7 @@ Choosing the right metric is half the battle. A model optimized for the wrong me
 
 The foundational ideas that connect everything else. Bias-variance tradeoff explains why models underfit or overfit. Regularization controls complexity. Cross-validation estimates generalization. Hyperparameter tuning finds the best configuration.
 
-**Key takeaway:** Every model choice is a bias-variance tradeoff. More complex models reduce bias but increase variance. Regularization adds bias to reduce variance. Understanding this triangle is the key to ML intuition.
+**Key takeaway:** Bias-variance, regularization, validation, and tuning are one system. If you cannot diagnose whether a model is underfitting, overfitting, leaking, miscalibrated, or optimized for the wrong metric, model choice becomes guesswork.
 
 **Pages:**
 
@@ -220,6 +191,17 @@ The foundational ideas that connect everything else. Bias-variance tradeoff expl
 3. **Evaluation Metrics** — understand how to measure before optimizing
 4. **Feature Engineering** — practical skills that complement any model
 5. **Unsupervised Learning** — clustering, dimensionality reduction, anomaly detection
+
+## Practice Standard
+
+For each major model family, you should be able to:
+
+- State the objective function and what is being optimized.
+- Explain the main assumption and one situation where it breaks.
+- Choose an evaluation metric for an imbalanced, noisy, or cost-sensitive setting.
+- Identify likely sources of leakage.
+- Implement or sketch the training loop at a high level.
+- Compare it against at least one simpler and one more complex alternative.
 
 ## Connections to Other Sections
 

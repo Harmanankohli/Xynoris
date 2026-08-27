@@ -10,13 +10,17 @@ Checks:
   4. Content length: pages must contain >100 words of body content
      (excluding frontmatter).
 
+ELI5 checks run by default. Use --no-eli5 to skip them, or --eli5
+with optional file paths to run ELI5 checks on a targeted subset.
+
 With --style:
   5. Banned boilerplate phrases: no occurrences in body prose.
   6. TL;DR length: must not exceed 6 sentences.
   7. Display equation prose: every `$$` block must be preceded and followed
      by a prose line (not a heading or another `$$` block).
 
-Exit code 0 = all checks pass, 1 = at least one failure.
+Exit code 0 = all checks pass, 1 = at least one lint failure,
+2 = invalid command-line usage.
 """
 
 from __future__ import annotations
@@ -76,6 +80,15 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str]:
     return data, body
 
 
+def parse_frontmatter_with_line_offset(text: str) -> tuple[dict | None, str, int]:
+    """Return frontmatter, body, and the number of lines before body starts."""
+    fm, body = parse_frontmatter(text)
+    if fm is None:
+        return fm, body, 0
+    body_start = len(text) - len(body)
+    return fm, body, text[:body_start].count("\n")
+
+
 def word_count(text: str) -> int:
     """Approximate word count, ignoring markdown syntax artifacts."""
     # Strip code blocks entirely (they inflate word count without real prose)
@@ -96,7 +109,7 @@ def word_count(text: str) -> int:
 
 
 # Matches fenced code blocks: ``` at line start, optional language tag
-_FENCE_RE = re.compile(r"^(`{3,})(.*)", re.MULTILINE)
+_FENCE_RE = re.compile(r"^[ \t]*(`{3,})(.*)", re.MULTILINE)
 
 # Matches internal markdown links: [text](target) but not ![img](target)
 _LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)")
@@ -210,7 +223,7 @@ def check_content_length(filepath: Path, text: str) -> list[Issue]:
     rel = filepath.relative_to(DOCS_DIR)
     if rel.name in _SKIP_CONTENT_LENGTH:
         return issues
-    _, body = parse_frontmatter(text)
+    _, body, line_offset = parse_frontmatter_with_line_offset(text)
     wc = word_count(body)
     if wc < MIN_WORDS:
         issues.append(
@@ -240,14 +253,14 @@ def check_banned_phrases(filepath: Path, text: str) -> list[Issue]:
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
-    _, body = parse_frontmatter(text)
+    _, body, line_offset = parse_frontmatter_with_line_offset(text)
     # Strip code blocks and mermaid blocks
     cleaned = re.sub(r"```[\s\S]*?```", "", body)
     cleaned = re.sub(r"```mermaid[\s\S]*?```", "", cleaned)
 
     for pattern, message in _BANNED_PHRASES:
         for match in re.finditer(pattern, cleaned, re.IGNORECASE):
-            line_num = cleaned[: match.start()].count("\n") + 1
+            line_num = cleaned[: match.start()].count("\n") + 1 + line_offset
             issues.append(Issue(str(rel), "style-banned-phrase",
                                 f"Line {line_num}: {message}"))
     return issues
@@ -262,23 +275,29 @@ def check_tldr_length(filepath: Path, text: str) -> list[Issue]:
     # Strip code blocks
     cleaned = re.sub(r"```[\s\S]*?```", "", body)
 
-    # Find TL;DR section — typically after a ## TL;DR or ### TL;DR heading
-    tldr_match = re.search(r"#{2,3}\s+TL;DR\s*\n(.*?)(?=\n#{2,3}\s|\Z)", cleaned, re.DOTALL | re.IGNORECASE)
-    if not tldr_match:
-        return issues  # No TL;DR section found — skip
+    lines = cleaned.split("\n")
+    for idx, line in enumerate(lines):
+        heading_match = re.match(r"^([ \t]*)#{2,3}\s+TL;DR\s*$", line, re.IGNORECASE)
+        if not heading_match:
+            continue
 
-    tldr_text = tldr_match.group(1).strip()
-    if not tldr_text:
-        return issues
+        indent = heading_match.group(1)
+        body_lines = []
+        for candidate in lines[idx + 1:]:
+            if re.match(rf"^{re.escape(indent)}#{{2,3}}\s+", candidate):
+                break
+            body_lines.append(candidate)
 
-    # Count sentences by splitting on sentence-ending punctuation
-    sentences = re.split(r"(?<=[.!?])\s+", tldr_text)
-    # Filter out empty/whitespace-only entries
-    sentences = [s.strip() for s in sentences if s.strip()]
+        tldr_text = "\n".join(body_lines).strip()
+        if not tldr_text:
+            continue
 
-    if len(sentences) > 6:
-        issues.append(Issue(str(rel), "style-tldr-length",
-                            f"TL;DR has {len(sentences)} sentences (max 6)"))
+        sentences = re.split(r"(?<=[.!?])\s+", tldr_text)
+        sentences = [sentence.strip() for sentence in sentences if sentence.strip()]
+
+        if len(sentences) > 6:
+            issues.append(Issue(str(rel), "style-tldr-length",
+                                f"TL;DR has {len(sentences)} sentences (max 6)"))
 
     return issues
 
@@ -291,7 +310,7 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
-    _, body = parse_frontmatter(text)
+    _, body, line_offset = parse_frontmatter_with_line_offset(text)
 
     lines = body.split("\n")
     i = 0
@@ -324,10 +343,10 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
 
             if not prev_line:
                 issues.append(Issue(str(rel), "style-equation-prose",
-                                    f"Line {eq_start + 1}: display equation has no preceding prose"))
+                                    f"Line {eq_start + 1 + line_offset}: display equation has no preceding prose"))
             elif prev_line.startswith("#"):
                 issues.append(Issue(str(rel), "style-equation-prose",
-                                    f"Line {eq_start + 1}: display equation immediately follows heading (need prose in between)"))
+                                    f"Line {eq_start + 1 + line_offset}: display equation immediately follows heading (need prose in between)"))
 
             # Check following line (non-empty, non-heading, non-math)
             next_line = ""
@@ -339,13 +358,13 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
 
             if not next_line:
                 issues.append(Issue(str(rel), "style-equation-prose",
-                                    f"Line {eq_start + 1}: display equation has no following prose"))
+                                    f"Line {eq_start + 1 + line_offset}: display equation has no following prose"))
             elif next_line.startswith("#"):
                 issues.append(Issue(str(rel), "style-equation-prose",
-                                    f"Line {eq_start + 1}: display equation immediately followed by heading (need prose in between)"))
+                                    f"Line {eq_start + 1 + line_offset}: display equation immediately followed by heading (need prose in between)"))
             elif next_line.startswith("$$"):
                 issues.append(Issue(str(rel), "style-equation-prose",
-                                    f"Line {eq_start + 1}: consecutive display equations without intervening prose"))
+                                    f"Line {eq_start + 1 + line_offset}: consecutive display equations without intervening prose"))
 
             # Skip to after this equation
             i = eq_end
@@ -356,7 +375,7 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
 
 
 # ══════════════════════════════════════════════
-# ELI5 checks (opt-in via --eli5)
+# ELI5 checks (default; target with --eli5, disable with --no-eli5)
 # ══════════════════════════════════════════════
 
 # Regex for display math opening/closing lines
@@ -373,12 +392,27 @@ _HEADING_RE = re.compile(r"^(#{2,3})\s+")
 _LATEX_CMD_RE = re.compile(r"\\[a-zA-Z]+")
 
 
+def _eli5_body_bounds(lines: list[str], marker_index: int) -> tuple[int, int]:
+    """Return the body slice for an ELI5 admonition.
+
+    ELI5 blocks can appear inside tabbed Markdown, where the marker is already
+    indented. The body must be indented one level deeper than the marker.
+    """
+    marker_indent = len(lines[marker_index]) - len(lines[marker_index].lstrip(" "))
+    body_prefix = " " * (marker_indent + 4)
+    start = marker_index + 1
+    end = start
+    while end < len(lines) and (lines[end].startswith(body_prefix) or lines[end].strip() == ""):
+        end += 1
+    return start, end
+
+
 def check_eli5(filepath: Path, text: str) -> list[Issue]:
     """Check ELI5 coverage and block format."""
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
-    _, body = parse_frontmatter(text)
+    _, body, line_offset = parse_frontmatter_with_line_offset(text)
     lines = body.split("\n")
 
     # ── Phase 1: Find all equation positions, section boundaries,
@@ -452,46 +486,43 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
             title = eli5_match.group(1).strip()
             if title != "\U0001f9f8 Explain Like I'm 5":
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block has wrong title: '{title}' "
+                                        f"Line {i + 1 + line_offset}: ELI5 block has wrong title: '{title}' "
                                         f"(expected '\"\\U0001f9f8 Explain Like I\\'m 5\"')"))
 
             # Check body: must have 4-space-indented content
-            block_body_lines = []
-            k = i + 1
-            while k < len(lines) and (lines[k].startswith("    ") or lines[k].strip() == ""):
-                block_body_lines.append(lines[k])
-                k += 1
+            body_start, body_end = _eli5_body_bounds(lines, i)
+            block_body_lines = lines[body_start:body_end]
 
-            if not block_body_lines or all(l.strip() == "" for l in block_body_lines):
+            if not block_body_lines or all(line.strip() == "" for line in block_body_lines):
                 issues.append(Issue(str(rel), "eli5",
-                                    f"Line {i + 1}: ELI5 block has no indented body content"))
+                                    f"Line {i + 1 + line_offset}: ELI5 block has no indented body content"))
             else:
-                body_text = "\n".join(l for l in block_body_lines if l.strip())
+                body_text = "\n".join(line for line in block_body_lines if line.strip())
                 # Check for math/jargon in body
                 body_clean = "\n".join(block_body_lines)
                 if "$" in body_clean:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block contains '$' (math notation not allowed)"))
+                                        f"Line {i + 1 + line_offset}: ELI5 block contains '$' (math notation not allowed)"))
                 if r"\\(" in body_clean:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block contains '\\(' (inline math not allowed)"))
+                                        f"Line {i + 1 + line_offset}: ELI5 block contains '\\(' (inline math not allowed)"))
                 if _LATEX_CMD_RE.search(body_clean):
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block contains backslash-LaTeX commands"))
+                                        f"Line {i + 1 + line_offset}: ELI5 block contains backslash-LaTeX commands"))
 
                 # Count words
                 wc = len(body_text.split())
                 if wc > 250:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block has {wc} words (max 250)"))
+                                        f"Line {i + 1 + line_offset}: ELI5 block has {wc} words (max 250)"))
 
                 # Count sentences
                 sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body_text) if s.strip()]
                 if len(sentences) > 12:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block has {len(sentences)} sentences (max 12)"))
+                                        f"Line {i + 1 + line_offset}: ELI5 block has {len(sentences)} sentences (max 12)"))
 
-            i = k
+            i = body_end
             continue
 
         i += 1
@@ -500,7 +531,7 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
     for eq_line, reason in skip_comments:
         if not reason:
             issues.append(Issue(str(rel), "eli5",
-                                f"Line {eq_line + 1}: eli5-skip comment has empty reason"))
+                                f"Line {eq_line + 1 + line_offset}: eli5-skip comment has empty reason"))
 
     # ── Phase 3: Check coverage ─────────────────────────────────
     # Walk through sections. Within the current section, track uncovered equations
@@ -529,12 +560,7 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
 
     # Track uncovered equations in the current section
     uncovered_eqs: list[int] = []  # line numbers of uncovered equations
-    last_section = ""
-
     for event in events:
-        if event.kind == "section":
-            last_section = event.section
-
         if event.kind == "eq":
             eq_line = event.line
             if not eq_has_skip.get(eq_line, False):
@@ -546,7 +572,7 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
                 # Only the 3 most recent are covered by this block
                 for eq_line in uncovered_eqs[:-3]:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {eq_line + 1}: display equation not covered by any ELI5 block "
+                                        f"Line {eq_line + 1 + line_offset}: display equation not covered by any ELI5 block "
                                         f"or eli5-skip comment"))
                 uncovered_eqs = uncovered_eqs[-3:]
             # Clear covered equations
@@ -555,7 +581,7 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
     # Any remaining uncovered equations
     for eq_line in uncovered_eqs:
         issues.append(Issue(str(rel), "eli5",
-                            f"Line {eq_line + 1}: display equation not covered by any ELI5 block "
+                            f"Line {eq_line + 1 + line_offset}: display equation not covered by any ELI5 block "
                             f"or eli5-skip comment"))
 
     return issues
@@ -574,7 +600,7 @@ def main() -> int:
     parser.add_argument("--style", action="store_true",
                         help="Run style checks (banned phrases, TL;DR length, equation prose)")
     parser.add_argument("--eli5", nargs="*", default=None,
-                        help="Run ELI5 checks on specified files (or all files if none given)")
+                        help="Run ELI5 checks on specified docs/ files (or all files if none given)")
     parser.add_argument("--no-eli5", action="store_true",
                         help="Skip ELI5 checks (opt out)")
     args, _ = parser.parse_known_args()
@@ -582,7 +608,18 @@ def main() -> int:
     if args.eli5 is not None:
         # Specific files or all files
         if args.eli5:
-            files = [Path(f).resolve() for f in args.eli5]
+            files = []
+            for raw_path in args.eli5:
+                filepath = Path(raw_path).resolve()
+                if not filepath.exists():
+                    parser.error(f"--eli5 path does not exist: {raw_path}")
+                if filepath.suffix != ".md":
+                    parser.error(f"--eli5 path is not a Markdown file: {raw_path}")
+                try:
+                    filepath.relative_to(DOCS_DIR)
+                except ValueError:
+                    parser.error(f"--eli5 path must be inside docs/: {raw_path}")
+                files.append(filepath)
         else:
             files = collect_markdown_files(DOCS_DIR)
     else:

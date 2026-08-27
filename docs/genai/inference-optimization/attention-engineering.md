@@ -47,8 +47,14 @@ Standard softmax requires the full vector to compute the denominator. FlashAtten
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
 $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{old}} + \text{diag}(l_{\text{tile}} / l_{\text{new}})^{-1} P_{\text{tile}}$$
@@ -281,8 +287,14 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
+This line isolates the intermediate quantity that the next equation solves or substitutes.
+
 
 
 $$o_{\text{new}} = o_{\text{old}} \cdot \frac{l_{\text{old}}}{l_{\text{new}}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + o_{\text{tile}} \cdot \frac{l_{\text{tile}}}{l_{\text{new}}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$

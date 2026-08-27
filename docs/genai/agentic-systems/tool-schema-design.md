@@ -10,14 +10,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Tool schemas are the contract between an LLM and your system — they determine whether the model can correctly call your tools. A well-designed schema has clear, actionable descriptions, precisely typed parameters with sensible defaults, and thoughtful constraints that prevent invalid calls. The three most common failure modes are: vague descriptions (the model doesn't know when to use the tool), overly complex parameters (the model generates wrong arguments), and missing validation (the model passes invalid values that crash the runtime). Design schemas for the model, not for humans — write descriptions that help the model decide, keep parameter counts under 7, use enums instead of free-text strings, and always validate server-side.
 
-**Interview key**: Tool schemas are the API design of agentic systems. Every schema decision affects how reliably the model uses the tool. Think of the model as a junior engineer — be explicit, provide guardrails, and handle errors gracefully.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A tool schema is like an instruction sheet for a vending machine. If the instructions say "put in some money and press a button," you might put in the wrong amount or press the wrong button. Good instructions say "insert exactly $1.50 (quarters only), then press A3 for chips or B2 for candy." The better the instructions, the less likely you are to mess up. Tool schemas work the same way — they tell the LLM exactly what to do so it doesn't make mistakes.
-
----
+Tool schemas are the contract between an LLM and your system — they determine whether the model can correctly call your tools. A well-designed schema has clear, actionable descriptions, precisely typed parameters with sensible defaults, and thoughtful constraints that prevent invalid calls. The three most common failure modes are: vague descriptions (the model doesn't know when to use the tool), overly complex parameters (the model generates wrong arguments), and missing validation (the model passes invalid values that crash the runtime). Design schemas for the model, not for humans — write descriptions that help the model decide, keep parameter counts under 7, use enums instead of free-text strings, and always validate server-side. **Interview key**: Tool schemas are the API design of agentic systems. Every schema decision affects how reliably the model uses the tool.
 
 ## Intuition — The Vending Machine Analogy
 

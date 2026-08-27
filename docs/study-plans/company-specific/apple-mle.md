@@ -12,24 +12,9 @@ last_reviewed: 2026-07
 
 === "Interview Process"
     ## TL;DR
-    
-    A 4-week guided study plan for Apple ML Engineer / Applied ML interviews (ICT3–ICT5). Apple's loop emphasizes **privacy-first thinking** (on-device ML, differential privacy, federated learning), **on-device vs. cloud trade-offs**, and **cross-functional collaboration**. The secrecy culture affects interview style — interviewers may not share team details until later stages.
-    
-    ???+ eli5 "🧸 Explain Like I'm 5"
-        Apple's ML interview uniquely emphasizes on-device ML — running models on iPhones and Apple Watch with strict memory and battery constraints, without sending user data to a server. Privacy is not a buzzword at Apple; it's a hard technical constraint that shapes every design decision. If you can't articulate why on-device inference matters and how to make a model small enough to run on a phone, you'll struggle regardless of your other ML knowledge.
 
-    ```mermaid
-    graph TD
-        ML[ML Fundamentals<br/>Week 1] --> OD[On-Device ML<br/>Week 1]
-        ML --> DL[Deep Learning<br/>Week 2]
-        OD --> Priv[Privacy-Preserving<br/>Week 2]
-        DL --> SD[System Design<br/>Week 3]
-        OD --> SD
-        DL --> Gen[GenAI<br/>Week 4]
-        SD --> Beh[Behavioral<br/>Week 4]
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
+    A 4-week guided study plan for Apple ML Engineer / Applied ML interviews (ICT3–ICT5). Apple's loop emphasizes **privacy-first thinking** (on-device ML, differential privacy, federated learning), **on-device vs. cloud trade-offs**, and **cross-functional collaboration**. The secrecy culture affects interview style — interviewers may not share team details until later stages. ???+ eli5 "🧸 Explain Like I'm 5"
+        Apple's ML interview uniquely emphasizes on-device ML — running models on iPhones and Apple Watch with strict memory and battery constraints, without sending user data to a server. Privacy is not a buzzword at Apple; it's a hard technical constraint that shapes every design decision.
 
     ## Interview Loop Overview
     

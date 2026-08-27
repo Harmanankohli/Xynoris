@@ -233,11 +233,17 @@ Reward each reasoning step, not just the final answer:
 
 $$r(x, y) = \sum_{t=1}^{T} r_t(x, y_{\leq t})$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Process Supervision, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 where $r_t$ is the step-level reward. Requires step-level annotations (expensive) or Monte Carlo estimation.
 
 **Monte Carlo step-level annotation**: For each step $t$, roll out $K$ completions from step $t$ to the end. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r_t = \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{answer}(y_{\leq t} \oplus y_t^{(k)}) = \text{gold}(x)]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Process Supervision, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 The step reward is the proportion of rollouts reaching the correct answer from that partial trajectory.
 

@@ -294,8 +294,7 @@ $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{ou
 
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The basic idea is that you are billed separately for the words you send in and the words you get back. Think of an LLM API like a phone bill: one rate per million input tokens and a higher rate per million output tokens. Output usually costs 3–4× more than input, so a reply twice as long roughly doubles the price. The formula just multiplies each rate by its token count and adds them. Send 500 input tokens at $2.50 per million and get 300 output at $10 per million and the call costs about $0.004 — under half a cent.
-
+    The basic idea is that you are billed separately for the words you send in and the words you get back. Think of an LLM API like a phone bill: one rate per million input tokens and a higher rate per million output tokens. Output usually costs 3–4× more than input, so a reply twice as long roughly doubles the price. The formula just multiplies each rate by its token count and adds them. Send 500 input tokens at 2.50 dollars per million and get 300 output at 10 dollars per million and the call costs about 0.004 dollars — under half a cent.
 **Distillation loss:**
 
 $$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T}\right) \| \text{softmax}\left(\frac{z_S}{T}\right)\right) + (1 - \alpha) \cdot \text{CE}(y, z_S)$$
@@ -324,6 +323,9 @@ where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-
 **Cache hit savings:**
 
 $$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache hit}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 where $h$ is the cache hit rate and $C_{\text{cache hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.

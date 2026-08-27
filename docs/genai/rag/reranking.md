@@ -90,12 +90,18 @@ $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mat
 
 $$\Delta\text{Recall@}k = \text{Recall@}k_{\text{after}} - \text{Recall@}k_{\text{before}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 Typical improvement: +5-15% Recall@5 when reranking top-20 → top-5.
 
 **Latency cost** of reranking $n$ candidates with a cross-encoder:
 
 $$T_{\text{rerank}} = n \cdot T_{\text{single pair}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
 For $n = 20$ at 5ms/pair = 100ms total. Manageable within most latency budgets.

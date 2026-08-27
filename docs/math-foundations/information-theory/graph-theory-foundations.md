@@ -116,6 +116,9 @@ Eigenvalues: $[0, 3, 3]$. $\lambda_2 = 3 > 0$, confirming the graph is connected
 
 ### Normalized Laplacian
 
+
+This equation gives the formal version of the idea in Normalized Laplacian.
+
 $$\mathbf{L}_{\text{norm}} = \mathbf{D}^{-1/2} \mathbf{L} \mathbf{D}^{-1/2} = \mathbf{I} - \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -221,6 +224,9 @@ GNNs are at most as powerful as the WL test in distinguishing graph structures. 
 1. **Graph Laplacian** — the difference between degree and adjacency:
 
 $$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
    Quadratic form: $\mathbf{x}^T \mathbf{L} \mathbf{x} = \sum_{i,j} A_{ij} (x_i - x_j)^2$. This measures the smoothness of $\mathbf{x}$ over the graph.
 

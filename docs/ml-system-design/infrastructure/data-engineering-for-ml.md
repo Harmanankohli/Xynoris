@@ -21,27 +21,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
+
 80% of ML effort is data engineering. MLEs need to understand batch processing (Spark), orchestration (Airflow), data quality (Great Expectations), data versioning (DVC), feature pipelines, data formats (Parquet vs. Avro), and real-time streaming (Kafka). The key insight: **training-serving skew** — the gap between how features are computed in training vs. serving — is the silent killer of ML models. This page covers the vocabulary and architecture patterns every MLE needs.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Before a model can learn anything, someone has to collect and clean the raw data, transform it into useful numbers, and pipe it reliably into training. That's data engineering — the plumbing of ML. The reason it takes 80% of the effort is that real data is messy: missing values, wrong formats, late-arriving events, and subtle differences between how features are computed at training time versus prediction time. Getting that wrong silently degrades your model.
-
-```mermaid
-sequenceDiagram
-    participant S as Source Systems
-    participant P as Pipeline (Spark)
-    participant O as Orchestrator
-    participant F as Feature Store
-    participant M as Model Training
-
-    S->>P: Raw events
-    P->>P: Transform & clean
-    P->>F: Write features
-    O->>P: Schedule trigger
-    O->>F: Freshness check
-    F->>M: Serve training features
-    M-->>S: Schema feedback
-```
 
 ## Intuition
 
@@ -385,7 +366,7 @@ for col, result in report.items():
     "question": "Why is Parquet preferred over CSV for ML training data?",
     "options": [
       "Parquet files are human-readable",
-      "Parquet is columnar, enabling column pruning and5-10x better compression",
+      "Parquet is columnar, enabling column pruning and 5-10x better compression",
       "CSV doesn&#39;t support null values",
       "Parquet is faster to write"
     ],

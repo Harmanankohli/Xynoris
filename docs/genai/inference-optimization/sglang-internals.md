@@ -115,12 +115,18 @@ $$N_{\text{shared}} = \frac{\text{LCP}(q_{\text{new}}, q_{\text{existing}})}{t}$
 
 $$\text{Compression} = \frac{|S_{\text{full}}|}{|S_{\text{compressed}}|} \approx 10^3\text{--}10^6$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
    The full FSM for a complex JSON schema may have millions of states. Compression via state merging reduces this to hundreds or thousands.
 
 3. **End-to-end latency with constrained decoding**:
 
 $$T_{\text{total}} = T_{\text{prefill}} + N_{\text{tokens}} \times (T_{\text{decode}} + T_{\text{mask}})$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
 
 
    $T_{\text{mask}}$ is the time to compute the valid token set from the FSM. SGLang's compressed FSM keeps $T_{\text{mask}} < 1\mu s$, making the constraint overhead negligible.

@@ -10,14 +10,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-LLM routing is the decision layer that directs each request to the optimal model — balancing cost, latency, quality, and availability. A router evaluates incoming requests against selection criteria (task type, required capabilities, latency budget, cost tolerance), then picks from a pool of models with known performance profiles. Three routing strategies dominate: **rule-based** (if-then-else by task category), **model-based** (a lightweight classifier predicts the best model), and **fallback chains** (try the cheapest model, escalate on failure). Production routers integrate with observability systems to adjust selection dynamically — if a model's error rate spikes, the router shifts traffic. The key insight is that routing isn't about picking the best model; it's about picking the *right enough* model for each request while staying within cost and latency constraints.
 
-**Interview key**: Routing is a cost-quality-latency optimization problem. Know the three strategies, when to use each, and how fallback chains prevent total failure when a model goes down.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    LLM routing is like a restaurant host deciding which chef cooks each order. A simple order (grilled cheese) goes to the line cook (cheap, fast model). A complex order (beef Wellington) goes to the head chef (expensive, slow model). If the line cook burns the grilled cheese, the host sends it to the head chef to redo (fallback). The host watches how each chef is doing and adjusts — if the head chef is overwhelmed, simpler orders go to the line cook.
-
----
+LLM routing is the decision layer that directs each request to the optimal model — balancing cost, latency, quality, and availability. A router evaluates incoming requests against selection criteria (task type, required capabilities, latency budget, cost tolerance), then picks from a pool of models with known performance profiles. Three routing strategies dominate: **rule-based** (if-then-else by task category), **model-based** (a lightweight classifier predicts the best model), and **fallback chains** (try the cheapest model, escalate on failure). Production routers integrate with observability systems to adjust selection dynamically — if a model's error rate spikes, the router shifts traffic. The key insight is that routing isn't about picking the best model; it's about picking the *right enough* model for each request while staying within cost and latency constraints. **Interview key**: Routing is a cost-quality-latency optimization problem.
 
 ## Intuition — The Restaurant Kitchen Analogy
 
@@ -158,8 +152,7 @@ Read this as: maximize total quality (weighted average of per-request quality sc
 **Mini-example:** 100 requests. 80 simple (w=1) go to gpt-4o-mini ($0.15/M tokens, q=0.85). 20 complex (w=3) go to gpt-4o ($10/M tokens, q=0.98). Total cost = 80 × $0.0015 + 20 × $0.03 = $0.72. Weighted quality = (80×1×0.85 + 20×3×0.98) / (80 + 60) = (68 + 58.8) / 140 = 0.91.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Cost-quality trade-off is like buying shoes. For everyday walking (simple requests), cheap sneakers are fine — they get the job done. For a wedding (important request), you buy expensive dress shoes. You don't wear $800 shoes to the grocery store, and you don't wear flip-flops to a wedding. The router figures out which "shoes" each request needs. Fallback chains are like bringing a backup pair — if the sneakers fall apart, you have dress shoes waiting.
-
+    Cost-quality trade-off is like buying shoes. For everyday walking (simple requests), cheap sneakers are fine — they get the job done. For a wedding (important request), you buy expensive dress shoes. You don't wear 800-dollar shoes to the grocery store, and you don't wear flip-flops to a wedding. The router figures out which "shoes" each request needs. Fallback chains are like bringing a backup pair — if the sneakers fall apart, you have dress shoes waiting.
 ---
 
 ## Code Implementation

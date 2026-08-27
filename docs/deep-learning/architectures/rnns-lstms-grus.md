@@ -391,19 +391,34 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
 ??? example "Step 2: Timestep 1 computation"
     
     $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
     $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
@@ -414,11 +429,20 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
@@ -429,6 +453,9 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
     $\frac{\partial \mathcal{L}}{\partial \mathbf{h}_1}$ involves $\prod_{t=2}^{10} \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}}$
     
     $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.
@@ -460,19 +487,34 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula organizes many numbers into a simpler structure. It exposes size, direction, or important patterns so the model can compare examples without relying on every raw value separately.
+
 
 ??? example "Step 2: Timestep 1 computation"
     
     $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
     $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
 
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
     $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
@@ -483,11 +525,20 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
 
+    This line isolates the intermediate quantity that the next equation solves or substitutes.
+
+
 
     $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
@@ -498,6 +549,9 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
     $\frac{\partial \mathcal{L}}{\partial \mathbf{h}_1}$ involves $\prod_{t=2}^{10} \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}}$
     
     $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For Walkthrough, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
     
     Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.

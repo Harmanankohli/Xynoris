@@ -144,6 +144,9 @@ where $\mathbf{Q}_t$ is the query from frame $t$ attending to all frames' keys a
 
 $$\mathcal{L} = \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \| \hat{\mathbf{x}}_i - \mathbf{x}_i \|_2^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 where $\mathcal{M}$ is the set of masked spacetime patches (90%+ of total).
 

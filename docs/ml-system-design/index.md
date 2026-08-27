@@ -8,33 +8,33 @@ last_reviewed: 2026-07
 
 # ML & LLM System Design
 
-**Learn from real production systems to ace your system design interviews.**
+System design interviews test whether you can turn a vague product goal into a measurable, deployable, monitorable ML system. The best answers are not architecture diagrams alone; they show tradeoff judgment under constraints.
 
 <div class="grid cards" markdown>
 
-- :material-chart-line:{ .lg .middle } **50+ Case Studies**
+- :material-chart-line:{ .lg .middle } **Case Studies**
 
     ---
 
-    Production ML systems modeled after real architectures at top companies
+    End-to-end designs across recommendations, search, ads, safety, NLP, vision, marketplaces, and GenAI
 
-- :material-domain:{ .lg .middle } **12 Domains**
-
-    ---
-
-    Recommendations, Search, Ads, Trust & Safety, NLP, Vision, Forecasting, and more
-
-- :material-office-building:{ .lg .middle } **30+ Companies**
+- :material-domain:{ .lg .middle } **Domain Patterns**
 
     ---
 
-    Netflix, Uber, Airbnb, Google, Meta, Spotify, DoorDash, LinkedIn, Stripe, and others
+    Candidate generation, ranking, retrieval, labeling, feedback loops, experimentation, and monitoring
 
-- :material-clock-outline:{ .lg .middle } **6 Mock Interviews**
+- :material-office-building:{ .lg .middle } **Company Context**
 
     ---
 
-    Timed walkthrough scripts in 30-minute and 45-minute formats
+    Product and infrastructure patterns inspired by major ML-heavy companies
+
+- :material-clock-outline:{ .lg .middle } **Mock Interviews**
+
+    ---
+
+    Timed walkthrough scripts for practicing structure, prioritization, and communication
 
 </div>
 
@@ -59,7 +59,19 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ### New to System Design?
 
-Start with the **[Framework](framework/index.md)** — an 8-step process for tackling any ML system design problem. Each step has its own deep-dive page covering theory, patterns, and interview tips.
+Start with the **[Framework](framework/index.md)**. It gives you an 8-step process: requirements, metrics, data, features, model, serving, evaluation, and monitoring. Use the framework until it becomes a default checklist, then adapt it to the domain.
+
+## What Interviewers Listen For
+
+| Dimension | Strong Signal |
+|-----------|---------------|
+| Requirements | You clarify users, constraints, latency, freshness, scale, and failure tolerance before choosing models |
+| Metrics | You separate product metrics, model metrics, guardrail metrics, and operational metrics |
+| Data strategy | You discuss labels, logging, bias, leakage, privacy, cold start, and feedback loops |
+| Model choice | You start simple, justify complexity, and explain how the model is trained and refreshed |
+| Serving | You handle online/offline paths, fallbacks, caching, batch vs. real-time features, and cost |
+| Evaluation | You combine offline evals, shadow tests, A/B tests, human review, and counterfactual analysis |
+| Monitoring | You track data drift, model drift, business regressions, system health, and incident response |
 
 ### Picking a Domain
 
@@ -144,46 +156,6 @@ flowchart TB
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
----
-
-```mermaid
-flowchart LR
-    ROOT["ML System Design"]
-
-    subgraph SG0["Framework"]
-        N0_0["Requirements"]
-        N0_1["Metrics"]
-        N0_2["Data Strategy"]
-        N0_3["Model Selection"]
-        N0_4["Serving"]
-    end
-
-    subgraph SG1["Domains"]
-        N1_0["Recommendation"]
-        N1_1["Search"]
-        N1_2["Ads"]
-        N1_3["Fraud Detection"]
-    end
-
-    subgraph SG2["GenAI Systems"]
-        N2_0["RAG Case Studies"]
-        N2_1["Production Systems"]
-    end
-
-    subgraph SG3["Infrastructure"]
-        N3_0["Feature Stores"]
-        N3_1["Experimentation"]
-        N3_2["MLOps"]
-    end
-
-    ROOT --> SG0
-    ROOT --> SG1
-    ROOT --> SG2
-    ROOT --> SG3
-
-linkStyle default stroke:#888,stroke-width:1.5px;
-```
-
 ## Quick Navigation
 
 | Area | Pages | Best For |
@@ -205,6 +177,20 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 | [Infrastructure](infrastructure/index.md) | 13 | Cross-cutting production concerns |
 | [Company Architectures](company-architectures/index.md) | 9 | "How X does ML" deep dives |
 | [Mock Interviews](mock-interviews/index.md) | 7 | Timed practice walkthroughs |
+
+## Practice Standard
+
+For every case study, practice producing the answer in this order:
+
+1. Clarify the product goal and users.
+2. Define primary, secondary, guardrail, and operational metrics.
+3. Describe data sources, labels, logging, privacy, and training examples.
+4. Propose a baseline and one higher-complexity model.
+5. Design batch, streaming, and online serving paths where relevant.
+6. Explain evaluation, experimentation, launch, monitoring, and iteration.
+7. Name at least three failure modes and how you would detect them.
+
+If your answer jumps straight to "use embeddings" or "train a transformer," slow down. System design rounds reward the reasoning that leads to the model, not the model name by itself.
 
 ## Knowledge Check
 

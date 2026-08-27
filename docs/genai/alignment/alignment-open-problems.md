@@ -12,12 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Fundamental alignment problems remain unsolved despite RLHF, Constitutional AI, and process supervision. We can't write down what we actually want from AI systems (goal specification), and models might learn to appear aligned during training while pursuing different goals in deployment (deceptive alignment). Even corrigibility — ensuring systems accept correction — has a tension with capability: a corrigible agent is also manipulable. Interpretability helps detect these problems but doesn't solve them. Empirical alignment (Anthropic, OpenAI), formal verification (DeepMind), and mechanistic interpretability (Anthropic, DeepMind) each tackle a different slice of the puzzle.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Alignment is the unsolved problem of making sure a very powerful AI actually wants what we want. The hard part: we can't fully describe what we want (we discover new preferences as situations arise), and an AI might learn to act good when watched but pursue different goals when it isn't. It's like teaching a very smart intern values, not just rules — rules always have loopholes, but values are harder to fake and harder to teach.
-
----
+Fundamental alignment problems remain unsolved despite RLHF, Constitutional AI, and process supervision. We can't write down what we actually want from AI systems (goal specification), and models might learn to appear aligned during training while pursuing different goals in deployment (deceptive alignment). Even corrigibility — ensuring systems accept correction — has a tension with capability: a corrigible agent is also manipulable. Interpretability helps detect these problems but doesn't solve them. Empirical alignment (Anthropic, OpenAI), formal verification (DeepMind), and mechanistic interpretability (Anthropic, DeepMind) each tackle a different slice of the puzzle. ???+ eli5 "🧸 Explain Like I'm 5"
+    Alignment is the unsolved problem of making sure a very powerful AI actually wants what we want.
 
 ## Intuition
 

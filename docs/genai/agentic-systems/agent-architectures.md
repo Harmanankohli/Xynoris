@@ -12,14 +12,9 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Pick the wrong agent architecture and your system will be too slow, too expensive, or too unreliable for the task. Four canonical patterns exist — **ReAct** (interleaved reasoning and action), **Plan-and-Execute** (upfront plan then execute steps), **Supervisor** (delegation to sub-agents), and **Deep Agent** (autonomous long-running loops with self-reflection) — and each trades off latency, cost, reliability, and task complexity differently. No single pattern dominates; matching the architecture to the problem is the real skill.
 
-**Interview key**: Explain when to use each pattern, draw their architectures, and discuss failure modes.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Four agent patterns with real tradeoffs. **(1) ReAct** — 5-10 think-act cycles, ~$0.02 per query, 3-8 sec latency. Example: "Search for Python bug → Found StackOverflow post → Read it → Try fix → Run test → Still fails → Search different keywords → ..." Fast loops, but can spiral (spent 20 cycles on wrong path). **(2) Plan-and-Execute** — Upfront plan (1 LLM call, $0.01) → execute 5 steps → done. Recipe-style: "Step 1: download data. Step 2: clean. Step 3: train model." Efficient (no replanning waste), but brittle if step 2 fails (no Plan B). **(3) Supervisor** — Split task into 3-5 subtasks, route to specialized sub-agents. "Code agent writes function → Test agent runs pytest → Deploy agent pushes to prod." Parallel work (all 3 agents run simultaneously), but coordination overhead ($0.05-0.10). **(4) Deep Agent** — Run for 2-24 hours, 100+ cycles, self-reflect. "Try approach A (failed) → learn why → try B (partial success) → refine → try C (works!)." Autonomous but expensive ($5-50 per task). Choose by: task predictability (ReAct for dynamic, Plan-and-Execute for scripted), budget (ReAct cheapest, Deep Agent priciest), and failure tolerance (Supervisor has redundancy, ReAct can loop forever).
-
----
+Pick the wrong agent architecture and your system will be too slow, too expensive, or too unreliable for the task. Four canonical patterns exist — **ReAct** (interleaved reasoning and action), **Plan-and-Execute** (upfront plan then execute steps), **Supervisor** (delegation to sub-agents), and **Deep Agent** (autonomous long-running loops with self-reflection) — and each trades off latency, cost, reliability, and task complexity differently. No single pattern dominates; matching the architecture to the problem is the real skill. **Interview key**: Explain when to use each pattern, draw their architectures, and discuss failure modes. ???+ eli5 "🧸 Explain Like I'm 5"
+    Four agent patterns with real tradeoffs. **(1) ReAct** — 5-10 think-act cycles, ~about 2 cents per query, 3-8 sec latency.
 
 ## Intuition — The Chef Analogy
 

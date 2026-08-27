@@ -11,7 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A regular churn classifier predicts "who will churn?" — but that's the wrong question for interventions. An **uplift model** predicts "who will stop churning *because* we intervene?" — a much more valuable question. Consider four types of users: (1) **Persuadables** — would churn without the offer, won't churn with it. These are who you want to target. (2) **Sure things** — would stay regardless. Sending them a discount wastes money. (3) **Lost causes** — will churn no matter what you do. Wasted effort. (4) **Do-not-disturbs** — would stay but will churn *if* you annoy them with an offer. Sending them an offer actually hurts. Uplift modeling estimates which group each user falls into, so you can concentrate your intervention budget only on the persuadables.
+
+A regular churn classifier predicts "who will churn?" — but that's the wrong question for interventions. An **uplift model** predicts "who will stop churning *because* we intervene?" — a much more valuable question. Consider four types of users: (1) **Persuadables** — would churn without the offer, won't churn with it. These are who you want to target. (2) **Sure things** — would stay regardless. Sending them a discount wastes money.
 
 ## Intuition
 

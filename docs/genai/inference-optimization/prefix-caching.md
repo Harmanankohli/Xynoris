@@ -318,6 +318,9 @@ If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is 
 
 $$\eta = \frac{\sum_{i} s_i}{\sum_{n \in \text{nodes}} \text{len}(n)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Key Equations, the formula turns raw scores into usable weights. Higher scores get more influence, and the weighted result carries the most relevant information into the next step.
+
 
 Where $s_i$ is the full prefix length of request $i$ and $\text{len}(n)$ is the token length stored at node $n$. For $k$ requests with a shared prefix $p$, $\eta = \frac{k \cdot p + \sum s_\text{suffix}}{p + \sum s_\text{suffix}} \approx k$ for long shared prefixes.
 

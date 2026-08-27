@@ -11,14 +11,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Self-improving agents modify their own prompts, tools, or architectures to get better at their tasks without human intervention. Recursive self-improvement chains multiple improvement cycles — an agent improves its prompt, then uses the improved prompt to generate an even better prompt. AI Scientist v2 automates the full research cycle: generate hypotheses, design experiments, run them, analyze results, and write papers. The core risks are reward misspecification (the agent optimizes for the wrong improvement metric), reward hacking (it finds shortcuts to high scores without real improvement), and mesa-optimization (the learned improvement strategy pursues its own objective). Bounded improvement mechanisms — capability ceilings, cost budgets, and human validation gates — keep self-improvement from diverging.
 
-**Interview key**: Design a self-improving code agent that debugs its own outputs — how does it detect errors, generate fixes, verify them, and avoid regressions?
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a student who grades their own homework and rewrites their study plan based on what they got wrong. Then they do it again with the new plan. And again. That's a self-improving agent — it practices, checks its work, changes how it approaches problems, and keeps getting better. The danger: if the student only checks whether answers "look right" instead of understanding them, they might learn the wrong thing and get worse without realizing it.
-
----
+Self-improving agents modify their own prompts, tools, or architectures to get better at their tasks without human intervention. Recursive self-improvement chains multiple improvement cycles — an agent improves its prompt, then uses the improved prompt to generate an even better prompt. AI Scientist v2 automates the full research cycle: generate hypotheses, design experiments, run them, analyze results, and write papers. The core risks are reward misspecification (the agent optimizes for the wrong improvement metric), reward hacking (it finds shortcuts to high scores without real improvement), and mesa-optimization (the learned improvement strategy pursues its own objective). Bounded improvement mechanisms — capability ceilings, cost budgets, and human validation gates — keep self-improvement from diverging. **Interview key**: Design a self-improving code agent that debugs its own outputs — how does it detect errors, generate fixes, verify them, and avoid regressions?
 
 ## Intuition — The Apprentice Who Learns on the Job
 

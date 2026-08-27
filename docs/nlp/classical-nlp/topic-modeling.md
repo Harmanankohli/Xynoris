@@ -12,7 +12,8 @@ LDA, NMF, and neural topic models for discovering latent themes in document coll
 
 ## TL;DR
 
-**Topic modeling** automatically discovers the main themes in a large collection of documents — without anyone labeling the documents first. The algorithm notices that some documents share words like "election," "vote," and "ballot," while others share "goal," "match," and "score," and groups them accordingly. Each document can belong to multiple topics (an article might be 70% politics, 30% economy). You tell the algorithm how many topics to find; it figures out what those topics are from the patterns in the text. **LDA (Latent Dirichlet Allocation)** is the classic method — probabilistic and interpretable. **NMF** is a matrix math-based alternative that's often faster. Neural approaches use learned embeddings and tend to produce more coherent topics on modern data. Evaluation is partly automatic (do the model's topics make sense statistically?) and partly human judgment (do the topics actually mean something?).
+
+**Topic modeling** automatically discovers the main themes in a large collection of documents — without anyone labeling the documents first. The algorithm notices that some documents share words like "election," "vote," and "ballot," while others share "goal," "match," and "score," and groups them accordingly. Each document can belong to multiple topics (an article might be 70% politics, 30% economy). You tell the algorithm how many topics to find; it figures out what those topics are from the patterns in the text. **LDA (Latent Dirichlet Allocation)** is the classic method — probabilistic and interpretable. **NMF** is a matrix math-based alternative that's often faster.
 
 ## Intuition
 
@@ -91,12 +92,18 @@ $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(
 
 $$ \text{Perplexity}(D_{\text{test}}) = \exp\left(-\frac{1}{N} \sum_{d \in D_{\text{test}}} \log p(\mathbf{w}_d | \Theta, \Phi)\right) $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Evaluation Metrics, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
+
 
 Lower perplexity indicates better generalization.
 
 **Topic Coherence:** Measures how interpretable a topic's top words are — do the top-$k$ words of a topic actually tend to appear together in real text? C_V coherence averages pairwise PMI (pointwise mutual information) scores across all pairs of top words:
 
 $$ \text{Coherence}(t) = \frac{2}{k(k-1)} \sum_{i < j} \text{PMI}(w_i, w_j) $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For Evaluation Metrics, the formula makes the idea operational. It identifies the inputs, combines them in the stated order, and produces the value used by the next reasoning step.
 
 
 where PMI is pointwise mutual information between topic words computed from an external corpus. A high PMI for a pair means those words often co-occur — so high coherence means the topic makes intuitive sense.

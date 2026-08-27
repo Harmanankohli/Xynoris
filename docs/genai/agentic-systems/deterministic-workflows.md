@@ -12,14 +12,8 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Not every problem needs a fully autonomous agent. For regulated industries, batch processing, and production pipelines, you want predictability — the same inputs produce the same flow every time. Four patterns sit on the spectrum between fully autonomous and fully deterministic: **Prompt Chaining** (fixed sequential LLM calls), **DAG-based workflows** (directed acyclic graph of steps), **State Machine agents** (explicit states with deterministic transitions), and **Hybrid flows** (fixed structure with LLM flexibility at decision points). The more deterministic the flow, the easier it is to test, debug, and audit. The trade-off is flexibility.
 
-**Interview key**: Map the problem constraints (auditability, latency, cost, variability) to the right point on the autonomy spectrum.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Sometimes you don't want an AI that improvises — you want one that follows a recipe exactly the same way every time. Deterministic workflows are like assembly lines: step 1 always feeds step 2, step 2 always feeds step 3, and the output is predictable. They're easier to test, audit, and debug. Full autonomy is great for open-ended tasks; deterministic workflows are better when the steps are known and mistakes are costly.
-
----
+Not every problem needs a fully autonomous agent. For regulated industries, batch processing, and production pipelines, you want predictability — the same inputs produce the same flow every time. Four patterns sit on the spectrum between fully autonomous and fully deterministic: **Prompt Chaining** (fixed sequential LLM calls), **DAG-based workflows** (directed acyclic graph of steps), **State Machine agents** (explicit states with deterministic transitions), and **Hybrid flows** (fixed structure with LLM flexibility at decision points). The more deterministic the flow, the easier it is to test, debug, and audit. The trade-off is flexibility. **Interview key**: Map the problem constraints (auditability, latency, cost, variability) to the right point on the autonomy spectrum.
 
 ## Intuition — The Assembly Line Analogy
 
