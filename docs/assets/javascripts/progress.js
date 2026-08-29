@@ -421,6 +421,7 @@
     "coding": {
       label: "Coding",
       topics: [
+        "python-for-ml/engineering-foundations",
         "python-for-ml/numpy-essentials",
         "python-for-ml/pandas-essentials",
         "python-for-ml/pytorch-essentials",
@@ -429,6 +430,7 @@
         "implement-from-scratch/logistic-regression",
         "implement-from-scratch/decision-tree",
         "implement-from-scratch/kmeans",
+        "implement-from-scratch/autograd-engine",
         "implement-from-scratch/neural-network",
         "implement-from-scratch/attention-mechanism",
         "implement-from-scratch/transformer-block",
@@ -513,6 +515,14 @@
         "sql-for-ml/window-functions",
         "sql-for-ml/aggregation-patterns",
         "sql-for-ml/data-manipulation",
+      ],
+    },
+    "research-practice": {
+      label: "Research Practice",
+      topics: [
+        "reading-papers",
+        "running-experiments",
+        "research-project",
       ],
     },
     "behavioral": {

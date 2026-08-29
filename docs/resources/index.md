@@ -3,11 +3,11 @@ title: "Resources"
 tags:
   - resources
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 # Resources
 
-A curated collection of reference material, reading lists, and tools for ML interview preparation. Use this section for review, gap-filling, and deeper reading after you know what you are trying to improve.
+A curated collection of reference material, reading lists, and practice tools. Use this section for review, gap-filling, and deeper reading after you know what question or skill you are trying to improve.
 
 ## Resource Selection
 
@@ -35,10 +35,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 | [What's New](whats-new.md) | Reverse-chronological changelog of all content additions and updates |
 | [Glossary](glossary.md) | 100+ key terms across ML, deep learning, GenAI, and system design |
 | [Cheat Sheets](cheat-sheets.md) | One-page summaries for ML algorithms, evaluation metrics, system design, and Python/NumPy/Pandas patterns |
-| [Papers to Read](papers-to-read.md) | 30+ annotated must-read papers organized by topic, with notes on what to extract from each |
+| [Papers to Read](papers-to-read.md) | 40+ annotated papers organized by topic, with notes on what to extract from each |
 | [Recommended Books](recommended-books.md) | 15+ books across ML fundamentals, deep learning, system design, and career prep |
 | [YouTube Channels](youtube-channels.md) | 10+ channels that teach ML concepts effectively — not just entertainment |
 | [Practice Platforms](practice-platforms.md) | Where to practice coding, ML problems, and system design, with strategies for each |
+| [How to Read a Paper](../research-practice/reading-papers.md) | A three-pass claim-evidence workflow that turns reading into decisions and reproductions |
+| [Research Project Blueprint](../research-practice/research-project.md) | A scoped path from question and baseline to experiments, report, and reproducible release |
 
 ## How to Use These Resources
 
@@ -49,6 +51,8 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 **If you have 3+ months:** Follow the full progression — cheat sheets for foundations, books for depth, papers for cutting-edge understanding, and platforms for consistent practice.
 
 **If you're targeting a specific company:** Check the [Company Guides](../company-guides/index.md) section. These resource pages give you general preparation; company guides tell you what to prioritize.
+
+**If you're building research skill:** Use the paper list as an input to the [Research Practice](../research-practice/index.md) workflow. Extract a claim, reproduce the smallest decisive result, and publish the evidence; do not treat the reading list as a completion challenge.
 
 ## Resource Discipline
 

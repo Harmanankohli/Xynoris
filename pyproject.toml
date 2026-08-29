@@ -1,7 +1,7 @@
 [project]
 name = "xynoris"
 version = "0.1.0"
-description = "Your structured path to AI/ML/GenAI roles at top tech companies"
+description = "A build-first path from AI and ML foundations to production systems and research"
 requires-python = ">=3.11"
 dependencies = [
     "mkdocs-material[imaging]>=9.5",

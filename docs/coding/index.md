@@ -1,27 +1,27 @@
 ---
-title: Coding for ML Interviews
+title: Coding for ML and AI
 tags:
   - coding
   - "difficulty: intermediate"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 
-# Coding for ML Interviews
+# Coding for ML and AI
 
 ## TL;DR
 
-This section turns ML knowledge into runnable code. It covers Python for ML, implement-from-scratch algorithms, GenAI coding exercises, DSA patterns, and SQL for data work.
+This section turns ML knowledge into trustworthy runnable code. It begins with environments, Git, testing, and debugging; continues through from-scratch algorithms and GenAI components; and includes DSA patterns and SQL for interview work.
 
 The goal is not to memorize solutions. The goal is to write correct, readable code while explaining tradeoffs, shapes, complexity, and edge cases.
 
 ## Why This Section Matters
 
-ML coding interviews are different from generic software engineering interviews. You may be asked to implement algorithms without scikit-learn, manipulate tensors and DataFrames, solve DSA problems, write SQL for analysis, or code LLM internals such as tokenization, sampling, and KV-cache.
+ML work asks you to move between data, mathematical mechanisms, tensor programs, experiments, and production code. Interviews compress those same skills into algorithm implementations, tensor and DataFrame manipulation, DSA problems, SQL analysis, and LLM internals such as tokenization, sampling, and KV-cache.
 
-The bar is clean, correct, testable code. Interviewers also watch how you reason: do you check shapes, handle edge cases, choose vectorization where it matters, and explain complexity without overengineering?
+The bar is clean, correct, testable code. In a project, paper reproduction, or interview, strong reasoning looks the same: check shapes, handle edge cases, compare with a reference, vectorize where it matters, and explain complexity without overengineering.
 
 !!! tip "The Most Common Mistake"
-    Many candidates can explain an algorithm but cannot implement it cleanly under time pressure. Practice until the core loops, shape checks, and tests are automatic.
+    Many learners can explain an algorithm but cannot implement it cleanly from a blank file. Practice until the core loops, shape checks, and tests are automatic.
 
 ## What Good Looks Like
 
@@ -50,6 +50,12 @@ The bar is clean, correct, testable code. Interviewers also watch how you reason
 
 5. **Implement KV-cache for transformer inference.**
    → [KV-Cache](genai-from-scratch/kv-cache.md)
+
+6. **Build reverse-mode autodiff and validate it against finite differences.**
+   → [Autograd Engine from Scratch](implement-from-scratch/autograd-engine.md)
+
+7. **Package a Python project so another person can reproduce it from a fresh clone.**
+   → [Engineering Foundations for ML](python-for-ml/engineering-foundations.md)
 
 ```mermaid
 flowchart LR
@@ -96,14 +102,15 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## Subsections
 
-### [:material-language-python: Python for ML](python-for-ml/numpy-essentials.md)
+### [:material-language-python: Python for ML](python-for-ml/engineering-foundations.md)
 
-The core libraries for ML work: NumPy for numerical computing, Pandas for data manipulation, PyTorch for deep learning, and scikit-learn for classical ML. These pages are designed as practical references for syntax, common patterns, and gotchas.
+Start with the engineering contracts that make experiments reliable, then learn the core libraries: NumPy for numerical computing, Pandas for data manipulation, PyTorch for deep learning, and scikit-learn for classical ML. These pages are practical references for syntax, common patterns, and failure modes.
 
 **Key takeaway:** Know broadcasting, vectorization, groupby/merge, tensor shapes, autograd, and fit/predict/transform conventions. Most ML coding bugs are shape, dtype, indexing, or leakage bugs.
 
 **Pages:**
 
+- [Engineering Foundations](python-for-ml/engineering-foundations.md) — Shell, environments, Git, tests, debugging, profiling, and a first reproducible project
 - [NumPy Essentials](python-for-ml/numpy-essentials.md) — Broadcasting, vectorization, common operations
 - [Pandas Essentials](python-for-ml/pandas-essentials.md) — DataFrames, groupby, merge, pivot, performance tips
 - [PyTorch Essentials](python-for-ml/pytorch-essentials.md) — Tensors, autograd, nn.Module, training loops
@@ -125,6 +132,7 @@ Classic ML algorithms implemented from scratch using only NumPy. Each page conne
 - [K-Means](implement-from-scratch/kmeans.md) — Centroid initialization, convergence, K-Means++
 - [KNN](implement-from-scratch/knn.md) — Distance metrics, weighted voting, dimensionality effects
 - [PCA](implement-from-scratch/pca.md) — Eigenvalue decomposition, explained variance, dimensionality reduction
+- [Autograd Engine](implement-from-scratch/autograd-engine.md) — Reverse-mode autodiff, computation graphs, finite differences, and framework parity
 - [Neural Network](implement-from-scratch/neural-network.md) — Forward pass, backpropagation, training loop
 - [Attention Mechanism](implement-from-scratch/attention-mechanism.md) — Scaled dot-product attention, multi-head
 - [Transformer Block](implement-from-scratch/transformer-block.md) — Self-attention + FFN + residual + LayerNorm
@@ -195,21 +203,25 @@ SQL problems typical of ML and data science rounds: window functions for time-se
 
 ## Recommended Reading Order
 
-1. **Python for ML** — refresh library knowledge (reference as needed)
-2. **Implement from Scratch** — start with linear/logistic regression, then trees, then neural nets
-3. **GenAI from Scratch** — BPE tokenizer → KV-cache → sampling strategies
-4. **DSA for ML** — practice problems by pattern
-5. **SQL for ML** — window functions first, then aggregation patterns
+1. **Engineering Foundations** — learn environments, tests, debugging, and reproducible project structure
+2. **Python for ML** — build NumPy, Pandas, PyTorch, and scikit-learn fluency
+3. **Implement from Scratch** — linear/logistic regression → autograd → neural network → attention → transformer
+4. **GenAI from Scratch** — BPE tokenizer → sampling → Mini-GPT → inference optimizations
+5. **DSA for ML** — practice problems by pattern when interviews require them
+6. **SQL for ML** — window functions first, then aggregation patterns
 
-## Practice Standard
+## Practice Standards
 
 Before an interview loop, you should be able to:
 
 - Solve common medium DSA problems in 25-30 minutes with tests.
 - Implement linear regression, logistic regression, K-means, PCA, and a small neural network from scratch.
+- Implement scalar autodiff, check it numerically, and explain gradient accumulation and traversal order.
 - Write vectorized NumPy/PyTorch code while tracking shapes aloud.
 - Implement top-k/top-p sampling and explain how temperature changes outputs.
 - Write SQL with joins, CTEs, aggregations, and window functions without searching syntax.
+
+For long-term builder or research growth, use the [Zero-to-Frontier Builder Track](../study-plans/zero-to-frontier.md). It turns these pages into a project ladder with stronger correctness, experiment, and communication gates than interview practice alone.
 
 ## Connections to Other Sections
 

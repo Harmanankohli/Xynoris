@@ -1,6 +1,6 @@
 site_name: Xynoris
 site_url: https://HarmananKohli.github.io/Xynoris/
-site_description: Your structured path to AI/ML/GenAI roles at top tech companies
+site_description: A build-first path from AI and ML foundations to production systems and research
 repo_url: https://github.com/HarmananKohli/Xynoris
 repo_name: Xynoris
 
@@ -135,6 +135,7 @@ nav:
     - FAQ: faq.md
     - Study Plans:
       - study-plans/index.md
+      - Zero-to-Frontier Builder Track: study-plans/zero-to-frontier.md
       - 4-Week Plan: study-plans/4-week-plan.md
       - 8-Week Plan: study-plans/8-week-plan.md
       - 12-Week Plan: study-plans/12-week-plan.md
@@ -757,6 +758,7 @@ nav:
   - Coding:
     - coding/index.md
     - Python for ML:
+      - Engineering Foundations: coding/python-for-ml/engineering-foundations.md
       - coding/python-for-ml/numpy-essentials.md
       - coding/python-for-ml/pandas-essentials.md
       - coding/python-for-ml/pytorch-essentials.md
@@ -766,6 +768,7 @@ nav:
       - coding/implement-from-scratch/logistic-regression.md
       - coding/implement-from-scratch/decision-tree.md
       - coding/implement-from-scratch/kmeans.md
+      - Autograd Engine: coding/implement-from-scratch/autograd-engine.md
       - coding/implement-from-scratch/neural-network.md
       - coding/implement-from-scratch/attention-mechanism.md
       - coding/implement-from-scratch/transformer-block.md
@@ -885,6 +888,11 @@ nav:
       - coding/sql-for-ml/window-functions.md
       - coding/sql-for-ml/aggregation-patterns.md
       - coding/sql-for-ml/data-manipulation.md
+  - Research Practice:
+    - research-practice/index.md
+    - How to Read a Paper: research-practice/reading-papers.md
+    - Reproducible Experiments: research-practice/running-experiments.md
+    - Research Project Blueprint: research-practice/research-project.md
   - Interview Prep:
     - Behavioral:
       - behavioral/index.md

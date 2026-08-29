@@ -3,16 +3,16 @@ title: Xynoris
 tags:
   - home
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 
 # Xynoris
 
-**A structured interview-prep curriculum for AI, ML, and GenAI roles.**
+**A build-first curriculum from AI/ML foundations to production systems, research, and demanding interviews.**
 
-Xynoris is built for candidates who need more than a list of topics. It connects the math, models, coding patterns, system design tradeoffs, and behavioral stories that show up together in real ML interviews.
+Xynoris is built for learners who need more than a list of topics. It connects math, models, first-principles code, training behavior, systems tradeoffs, experimental evidence, and technical communication.
 
-Use it as a curriculum when you are ramping up, a reference when you are reviewing weak spots, and a practice bank when you are close to interview loops.
+Use it as a project curriculum when you want durable skill, a reference when you are investigating a weak spot, and a practice bank when you are close to an interview loop.
 
 ---
 
@@ -20,6 +20,8 @@ Use it as a curriculum when you are ramping up, a reference when you are reviewi
 
 | Situation | Start Here | Why |
 |-----------|------------|-----|
+| You want to grow from beginner to independent AI builder | [Zero-to-Frontier Builder Track](study-plans/zero-to-frontier.md) | Sequences foundations, implementations, training, systems, reproduction, and original research |
+| You can build models and want to learn research craft | [Research Practice](research-practice/index.md) | Teaches claim-driven reading, controlled experiments, ablations, and reproducible projects |
 | You have interviews in the next month | [4-Week Intensive Plan](study-plans/4-week-plan.md) | Prioritizes high-frequency filters and timed practice |
 | You want a complete prep cycle | [8-Week Standard Plan](study-plans/8-week-plan.md) | Balances fundamentals, coding, design, GenAI, and behavioral |
 | You are building from first principles | [12-Week Plan](study-plans/12-week-plan.md) | Gives math and ML foundations enough room to stick |
@@ -88,6 +90,14 @@ Use it as a curriculum when you are ramping up, a reference when you are reviewi
 
     [:octicons-arrow-right-24: Coding](coding/index.md)
 
+-   :material-flask:{ .lg .middle } **Research Practice**
+
+    ---
+
+    Reading papers as arguments, designing controlled experiments, reproducing results, running ablations, and publishing scoped research projects.
+
+    [:octicons-arrow-right-24: Research Practice](research-practice/index.md)
+
 -   :material-account-voice:{ .lg .middle } **Behavioral**
 
     ---
@@ -110,24 +120,26 @@ Use it as a curriculum when you are ramping up, a reference when you are reviewi
 
 ## How to Study Here
 
-1. **Choose a path.** Use a timeline plan, role track, or company guide so you are not optimizing the wrong material.
+1. **Choose an outcome.** Use the builder track for durable project and research skill; use a timeline, role, or company plan for an upcoming interview.
 2. **Read for decisions, not definitions.** For each topic, be able to answer when it works, when it fails, and what you would monitor in production.
 3. **Practice active recall.** Close the page and explain the idea, derive the key equation, or implement the core loop from memory.
-4. **Convert knowledge into interview output.** Use quizzes, mock interviews, case studies, and behavioral prompts to practice saying the answer clearly.
+4. **Convert knowledge into output.** Build the implementation, run the experiment, write the explanation, or use mocks and case studies to practice saying the answer clearly.
 5. **Track gaps.** Revisit weak sections before adding new material; interview readiness is limited by your weakest round.
 
 See the full [How to Use](how-to-use.md) guide for more details.
 
 ---
 
-## What Good Prep Looks Like
+## What Mastery Looks Like
 
-Strong candidates do not merely know isolated concepts. They can connect them:
+Strong practitioners do not merely know isolated concepts. They can connect them:
 
 - Explain the math intuition behind a model and implement its training loop.
 - Choose metrics that match product goals and failure costs.
 - Design data, training, serving, monitoring, and iteration as one system.
 - Debug bad offline or online results with a clear hypothesis tree.
+- Read a paper as a claim-evidence structure and reproduce its decisive result.
+- Design a controlled experiment, quantify uncertainty, and narrow a claim when the evidence is weak.
 - Tell project stories with technical depth, tradeoffs, and measured impact.
 
 Use Xynoris to build those connections deliberately.
@@ -137,10 +149,11 @@ Use Xynoris to build those connections deliberately.
 ## Features
 
 - **Search:** Find concepts, algorithms, case studies, and interview questions quickly.
-- **Progress tracking:** Monitor completion and weak areas as you move through a plan.
+- **Progress tracking:** Monitor topic coverage by category and see recently completed pages in the current browser.
 - **Quizzes and flashcards:** Turn reading into retrieval practice.
 - **ELI5 math explanations:** Expand the collapsible explanations when an equation needs intuition.
 - **System design practice:** Use case studies and mock interviews to rehearse the 45-minute design loop.
+- **Research practice:** Move from paper reading to controlled experiments, reproductions, ablations, and original scoped projects.
 
 ## Stay Updated
 

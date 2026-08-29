@@ -4,7 +4,7 @@ tags:
   - reference
   - changelog
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 
 ## Timeline
@@ -12,6 +12,7 @@ last_reviewed: 2026-07
 ```mermaid
 timeline
     title What's New
+    August 2026 : Zero-to-Frontier track : Research practice : Autograd lab : Engineering foundations
     July 2026 : RAG & Agentic pages : Advanced topics : Company guides : DSA Patterns
     June 2026 : Phase 9 content : Interview prep : Pillar pages
     May 2026 : GenAI expansion : System design : Coding
@@ -34,7 +35,19 @@ timeline
     May 2026 : Initial Launch
     June 2026 : ML System Design, GenAI, DSA Patterns
     July 2026 : RAG, Agentic Systems, Advanced Topics
+    August 2026 : Builder curriculum and research practice
 ```
+
+## August 2026
+
+### From Coverage to Mastery
+
+- **New:** [Zero-to-Frontier Builder Track](../study-plans/zero-to-frontier.md) — an artifact-gated curriculum from beginner Python through autodiff, a miniature language model, reliable training, paper reproduction, systems optimization, and original research
+- **New section:** [Research Practice](../research-practice/index.md) — claim-driven paper reading, controlled and reproducible experiments, and a complete research project blueprint
+- **New build:** [Autograd Engine from Scratch](../coding/implement-from-scratch/autograd-engine.md) — reverse-mode differentiation with shared-node tests, finite differences, PyTorch parity, and an MLP extension
+- **New foundation:** [Engineering Foundations for ML](../coding/python-for-ml/engineering-foundations.md) — shell, environments, Git, testing, debugging, profiling, and a first reproducible command-line project
+- **Improved:** Reorganized GenAI-from-scratch content into a core language-model ladder plus inference, post-training, retrieval, generative-model, and interoperability specializations
+- **Improved:** Homepage, site guide, README, study-plan index, coding index, paper list, resources, and navigation now support long-term builders and researchers alongside interview preparation
 
 ## July 2026
 

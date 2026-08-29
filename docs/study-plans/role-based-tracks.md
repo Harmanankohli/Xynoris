@@ -4,7 +4,7 @@ tags:
   - study-plans
   - career-tracks
   - "difficulty: intermediate"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 
 # Role-Based Study Tracks
@@ -116,6 +116,8 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     Research Engineers at frontier labs (OpenAI, Anthropic, DeepMind, xAI, Google DeepMind) build the systems that train and serve frontier models. The role requires deep understanding of ML research — you should be able to read papers, implement novel architectures, debug training runs, and reason about scaling laws. The coding bar is high (hard LeetCode + from-scratch ML implementation), and the ML depth bar is the highest of any track.
     
     **Typical interview loop**: Coding (2 rounds) + ML research depth (1–2 rounds) + system design (1 round) + alignment/safety (1 round, at safety-focused labs) + behavioral.
+
+    For long-term capability rather than only interview coverage, pair this track with the [Zero-to-Frontier Builder Track](zero-to-frontier.md) and [Research Practice](../research-practice/index.md). The evidence that matters is a record of tested implementations, controlled experiments, reproductions, and clear technical writing—not a topic checklist.
     
     ### Section-by-Section Priority Map
     

@@ -6,12 +6,12 @@ tags:
 hide:
   - navigation
   - toc
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 
 # Progress Dashboard
 
-Track your ML interview preparation across all categories.
+Track completed learning topics across foundations, building, research practice, systems, and interview preparation. A completion mark records coverage; use the mastery gates in your chosen study path to decide whether the skill is durable.
 
 <div class="progress-dashboard" id="progress-dashboard">
 

@@ -3,26 +3,30 @@ title: "Study Plans"
 tags:
   - study-plans
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
 # Study Plans
 
-Structured preparation schedules for ML, AI, and GenAI interviews. Each plan covers the same core surfaces: theory, coding, system design, GenAI, and behavioral prep. The difference is pacing, depth, and how much review time you can afford.
+Choose between a long-term builder/research curriculum and time-bounded interview schedules. The builder track advances through projects and mastery gates; the 4-, 8-, and 12-week plans balance theory, coding, system design, GenAI, and behavioral preparation for hiring loops.
 
 ```mermaid
 graph TD
-    Assess[Self-Assessment] --> 4wk[4-Week Intensive]
+    Assess[Self-Assessment] --> Build[Zero-to-Frontier Builder]
+    Assess --> 4wk[4-Week Intensive]
     Assess --> 8wk[8-Week Standard]
     Assess --> 12wk[12-Week Relaxed]
     4wk --> Role[Role-Based Tracks]
     8wk --> Role
     12wk --> Role
     Role --> Company[Company-Specific Paths]
+    Build --> Research[Reproduction and Original Research]
 
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
 ## Which Plan Is Right for You?
+
+If your goal is durable skill rather than an upcoming interview, use the [Zero-to-Frontier Builder Track](zero-to-frontier.md). It runs from beginner engineering foundations through autodiff, a small language model, trustworthy training, paper reproduction, systems optimization, and original research. Its pace is flexible because you advance only when an artifact passes its gate.
 
 | | [4-Week Intensive](4-week-plan.md) | [8-Week Standard](8-week-plan.md) | [12-Week Relaxed](12-week-plan.md) |
 |---|---|---|---|
@@ -44,6 +48,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 - Choose **4 weeks** only if you already have solid ML fundamentals and need interview-mode sharpening.
 - Choose **8 weeks** if you can study consistently and want enough time for spaced repetition and mocks.
 - Choose **12 weeks** if math, deep learning, or GenAI fundamentals are still shaky.
+- Choose **Zero-to-Frontier** if you are optimizing for first-principles skill, a project portfolio, research engineering, or a longer horizon without an immediate loop.
 - Use **role-based tracks** when your target role is clear but company timing is not.
 - Use **company-specific paths** after you know the loop format and want targeted final-mile prep.
 
@@ -56,6 +61,14 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 5. **Practice out loud.** System design and behavioral answers must be spoken, not just understood.
 
 ## Plan Overview
+
+### [Zero-to-Frontier Builder Track](zero-to-frontier.md)
+
+A build-first path from reproducible Python projects through an autograd engine, classical ML, a miniature language model, training systems, paper reproduction, measured optimization, and original scoped research.
+
+**Time commitment:** Flexible; designed for 10-20 focused hours/week with artifact-based gates
+
+[Start the Builder Track :material-arrow-right:](zero-to-frontier.md){ .md-button .md-button--primary }
 
 ### [4-Week Intensive Plan](4-week-plan.md)
 
@@ -81,7 +94,7 @@ For candidates who want to build from fundamentals or have limited daily study t
 
 [Start the 12-Week Plan :material-arrow-right:](12-week-plan.md){ .md-button .md-button--primary }
 
-## Core Topics Covered (All Plans)
+## Core Topics Covered (Interview Plans)
 
 Every plan covers these areas — the difference is depth and pacing:
 
@@ -96,6 +109,7 @@ Every plan covers these areas — the difference is depth and pacing:
 
 - [Practice Platforms](../resources/practice-platforms.md) — LeetCode, HackerRank, ML-specific coding challenges
 - [Papers to Read](../resources/papers-to-read.md) — Curated list organized by topic and importance
+- [Research Practice](../research-practice/index.md) — Paper reading, controlled experiments, reproduction, and research projects
 - [Cheat Sheets](../resources/cheat-sheets.md) — Quick-reference summaries for last-minute review
 - [Company Guides](../company-guides/index.md) — Company-specific interview formats and focus areas
 

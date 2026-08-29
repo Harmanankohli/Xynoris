@@ -4,8 +4,12 @@ tags:
   - resources
   - papers
   - "difficulty: intermediate"
-last_reviewed: 2026-07
+last_reviewed: 2026-08
 ---
+# Papers to Read
+
+Use this list to answer a question, not to collect completions. Before deep reading, apply the [three-pass paper workflow](../research-practice/reading-papers.md); when a claim matters, turn the smallest decisive result into a [reproducible project](../research-practice/research-project.md).
+
 ## Paper Categories
 
 ```mermaid
@@ -45,9 +49,7 @@ flowchart LR
 linkStyle default stroke:#888,stroke-width:1.5px;
 ```
 
-# Papers to Read
-
-Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus on and why it matters for interviews. You don't need to read every paper cover-to-cover — the notes tell you what to extract.
+Annotated list of 40+ ML/AI papers. Each entry includes what to focus on and why it matters. You do not need to read every paper cover-to-cover; use the notes to identify which claims deserve a deeper audit or reproduction.
 
 **Reading strategy:** For most papers, read the abstract, introduction, and conclusion first. Skim the methodology. Focus on the "what" and "why" more than the implementation details unless you're implementing something similar.
 
@@ -322,6 +324,8 @@ Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus 
 ---
 
 ## Reading Order Recommendation
+
+The sequence below gives broad coverage for interview preparation. For research growth, follow citation and disagreement chains around one question instead of reading the whole list linearly.
 
 **Week 1:** Papers 1, 5, 6, 7, 20 (foundations)
 **Week 2:** Papers 8, 9, 10 (Transformers and LLMs)
